@@ -2367,3 +2367,54 @@ window.closeBrandModal = closeBrandModal;
 window.saveBrand = saveBrand;
 window.deleteCurrentBrand = deleteCurrentBrand;
 window.deleteBrandById = deleteBrandById;
+
+/* ==========================================================================
+   PASSWORD MANAGEMENT
+   ========================================================================== */
+function updateAdminPassword() {
+  const currentInput = document.getElementById('admin-current-password');
+  const newInput = document.getElementById('admin-new-password');
+  const alertEl = document.getElementById('password-change-alert');
+
+  if (!currentInput || !newInput) return;
+
+  const currentVal = currentInput.value.trim();
+  const newVal = newInput.value.trim();
+  const existingPass = localStorage.getItem('vyaaptam_admin_passcode') || 'vyaaptam2026';
+
+  if (!currentVal) {
+    if (alertEl) {
+      alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-red-100 text-red-800 border border-red-200 block';
+      alertEl.textContent = 'Please enter your current password.';
+    }
+    return;
+  }
+
+  if (currentVal !== existingPass) {
+    if (alertEl) {
+      alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-red-100 text-red-800 border border-red-200 block';
+      alertEl.textContent = 'Current password is incorrect. Please try again.';
+    }
+    return;
+  }
+
+  if (newVal.length < 6) {
+    if (alertEl) {
+      alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200 block';
+      alertEl.textContent = 'New password must be at least 6 characters long.';
+    }
+    return;
+  }
+
+  localStorage.setItem('vyaaptam_admin_passcode', newVal);
+  currentInput.value = '';
+  newInput.value = '';
+
+  if (alertEl) {
+    alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200 block';
+    alertEl.textContent = '✓ Password updated successfully! Use your new password next time you sign in.';
+  }
+}
+
+window.updateAdminPassword = updateAdminPassword;
+

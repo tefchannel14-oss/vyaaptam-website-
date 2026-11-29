@@ -554,6 +554,37 @@
               </div>
             </div>
 
+            <!-- 5. Admin Security & Password Management -->
+            <div class="card p-6 sm:p-8 space-y-6">
+              <div class="flex items-center justify-between pb-3 border-b border-line">
+                <div class="flex items-center gap-2">
+                  <span class="grid size-7 place-items-center rounded-lg bg-magenta/10 text-magenta font-semibold text-xs">05</span>
+                  <h2 class="text-lg font-semibold text-ink">Admin Security & Password</h2>
+                </div>
+                <span class="text-xs text-muted">Manage Studio Access</span>
+              </div>
+              
+              <div id="password-change-alert" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="admin-current-password" class="form-label text-xs">Current Password</label>
+                  <input type="password" id="admin-current-password" class="form-input text-sm" placeholder="Enter current password"/>
+                </div>
+                <div>
+                  <label for="admin-new-password" class="form-label text-xs">New Secret Password</label>
+                  <input type="password" id="admin-new-password" class="form-input text-sm" placeholder="Enter new strong password"/>
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                <p class="text-[11px] text-muted">Use a strong password (minimum 6 characters) to protect your studio data.</p>
+                <button type="button" onclick="updateAdminPassword()" class="btn-brand text-xs py-2 px-5">
+                  Update Password
+                </button>
+              </div>
+            </div>
+
             <div class="flex justify-end pt-2">
               <button type="submit" class="btn-brand py-3 px-8 text-sm flex items-center gap-2">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
