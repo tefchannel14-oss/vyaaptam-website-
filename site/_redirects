@@ -1,4 +1,11 @@
 # ------------------------------------------------------------------------------
+# Domain Canonicalization (Strict 1 Canonical Version: www -> non-www)
+# ------------------------------------------------------------------------------
+https://www.vyaaptam.com/*     https://vyaaptam.com/:splat        301!
+http://www.vyaaptam.com/*      https://vyaaptam.com/:splat        301!
+http://vyaaptam.com/*          https://vyaaptam.com/:splat        301!
+
+# ------------------------------------------------------------------------------
 # 301 Permanent Redirects: SEO Link Juice & Backlink Preservation
 # ------------------------------------------------------------------------------
 /about-us                      /about                             301!
@@ -40,6 +47,7 @@
 /services/marketing-automation/ /services/marketing-automation-services 301!
 /marketing-automation          /services/marketing-automation-services 301!
 /automation                    /services/marketing-automation-services 301!
+/blog/7-proven-secrets-to-hiring-the-right-marketing-agency /blog/how-to-choose-a-digital-marketing-company-in-ahmedabad 301!
 /feed                          /blog                              301!
 /rss                           /blog                              301!
 
@@ -61,3 +69,8 @@
 /locations                     /locations.html                    200
 /admin                         /admin.html                        200
 /assets/*                      /assets/vyaaptam-client.js         200
+
+# ------------------------------------------------------------------------------
+# Custom 404 Page Rule
+# ------------------------------------------------------------------------------
+/*                             /404.html                          404

@@ -10,4 +10,3 @@ Crawl-delay: 1
 
 # Sitemaps
 Sitemap: https://vyaaptam.com/sitemap.xml
-Sitemap: https://www.vyaaptam.com/sitemap.xml

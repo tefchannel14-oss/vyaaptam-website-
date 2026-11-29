@@ -72,6 +72,15 @@ async function handleApi(req, res, handler) {
 }
 
 const server = http.createServer((req, res) => {
+  const host = req.headers['host'] || '';
+  if (host.startsWith('www.')) {
+    res.writeHead(301, {
+      'Location': 'https://' + host.replace(/^www\./i, '') + req.url,
+      'Cache-Control': 'public, max-age=31536000'
+    });
+    return res.end();
+  }
+
   const parsedUrl = url.parse(req.url, true);
   let pathname = parsedUrl.pathname;
 
@@ -138,6 +147,7 @@ const server = http.createServer((req, res) => {
     '/company-incorporation': '/services/company-registration',
     '/feed': '/blog',
     '/rss': '/blog',
+    '/blog/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
     '/ahmedabad': '/digital-marketing-agency-in-ahmedabad',
     '/delhi': '/digital-marketing-agency-in-delhi',
     '/amroha': '/digital-marketing-agency-in-amroha',
@@ -202,6 +212,11 @@ const server = http.createServer((req, res) => {
       }
 
       // 404 Fallback
+      const notFoundPath = path.join(SITE_DIR, '404.html');
+      if (fs.existsSync(notFoundPath)) {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return fs.createReadStream(notFoundPath).pipe(res);
+      }
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end('<h1>404 Not Found</h1><p>The page requested was not found.</p><a href="/">Return Home</a>');
     }
