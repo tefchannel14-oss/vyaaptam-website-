@@ -61,7 +61,7 @@
   </div>
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-40 transition-all duration-300 border-b border-line bg-paper/95 backdrop-blur-md">
+  <header class="sticky top-0 z-40 transition-all duration-300 border-b border-line bg-paper">
     <div class="container-x flex h-[72px] items-center justify-between gap-6">
       <a aria-label="Vyaaptam home" href="/" class="flex items-center gap-3">
         <img src="/img/vyaaptam-logo.png" alt="Vyaaptam — Digital Marketing Agency" width="347" height="102" class="h-9 sm:h-11 w-auto"/>
@@ -639,9 +639,11 @@
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         filterBtns.forEach(b => {
-          b.className = 'filter-btn rounded-full px-4 py-2 text-xs font-semibold transition bg-sand hover:bg-line text-ink';
+          b.classList.remove('active', 'bg-ink', 'text-paper');
+          b.classList.add('bg-sand', 'text-ink');
         });
-        btn.className = 'filter-btn active rounded-full px-4 py-2 text-xs font-semibold transition bg-ink text-paper';
+        btn.classList.remove('bg-sand', 'text-ink');
+        btn.classList.add('active', 'bg-ink', 'text-paper');
 
         const filter = btn.getAttribute('data-filter');
         cards.forEach(card => {
