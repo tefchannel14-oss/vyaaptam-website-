@@ -137,7 +137,13 @@ const server = http.createServer((req, res) => {
     '/gst-filing': '/services/gst-itr',
     '/company-incorporation': '/services/company-registration',
     '/feed': '/blog',
-    '/rss': '/blog'
+    '/rss': '/blog',
+    '/ahmedabad': '/digital-marketing-agency-in-ahmedabad',
+    '/delhi': '/digital-marketing-agency-in-delhi',
+    '/amroha': '/digital-marketing-agency-in-amroha',
+    '/services/marketing-automation': '/services/marketing-automation-services',
+    '/marketing-automation': '/services/marketing-automation-services',
+    '/automation': '/services/marketing-automation-services'
   };
 
   const cleanPath = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;

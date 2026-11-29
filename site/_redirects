@@ -30,6 +30,16 @@
 /website-development           /services/custom-web-development   301!
 /gst-filing                    /services/gst-itr                  301!
 /company-incorporation         /services/company-registration     301!
+/ahmedabad                     /digital-marketing-agency-in-ahmedabad 301!
+/ahmedabad/                    /digital-marketing-agency-in-ahmedabad 301!
+/delhi                         /digital-marketing-agency-in-delhi 301!
+/delhi/                        /digital-marketing-agency-in-delhi 301!
+/amroha                        /digital-marketing-agency-in-amroha 301!
+/amroha/                       /digital-marketing-agency-in-amroha 301!
+/services/marketing-automation /services/marketing-automation-services 301!
+/services/marketing-automation/ /services/marketing-automation-services 301!
+/marketing-automation          /services/marketing-automation-services 301!
+/automation                    /services/marketing-automation-services 301!
 /feed                          /blog                              301!
 /rss                           /blog                              301!
 
@@ -45,11 +55,9 @@
 /blog                          /blog.html                         200
 /blog/:slug                    /blog/:slug.html                   200
 /contact                       /contact.html                      200
-/ahmedabad                     /ahmedabad.html                    200
-/amroha                        /amroha.html                       200
-/delhi                         /delhi.html                        200
+/digital-marketing-agency-in-ahmedabad /digital-marketing-agency-in-ahmedabad.html 200
+/digital-marketing-agency-in-delhi     /digital-marketing-agency-in-delhi.html 200
+/digital-marketing-agency-in-amroha    /digital-marketing-agency-in-amroha.html 200
 /locations                     /locations.html                    200
-/marketing-automation          /services/marketing-automation.html 301!
-/automation                    /services/marketing-automation.html 301!
 /admin                         /admin.html                        200
 /assets/*                      /assets/vyaaptam-client.js         200
