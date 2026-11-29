@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Vyaaptam Luxury Theme & SXO Stylesheet
+   Supports Light Mode, Dark Midnight Mode, and 3-Level Responsiveness
+   ========================================================================== */
+
+/* Smooth color transitions */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dark Mode Variables Override */
+html.dark, [data-theme="dark"] {
+  --color-paper: #0c0a18;
+  --color-sand: #16122b;
+  --color-line: #262045;
+  --color-ink: #f5f3ff;
+  --color-ink-soft: #e2ddf8;
+  --color-muted: #a39cb8;
+  --color-violet-soft: #231842;
+  --color-orange-soft: #381a10;
+}
+
+html.dark body {
+  background-color: #0c0a18 !important;
+  color: #f5f3ff !important;
+}
+
+html.dark header {
+  background-color: rgba(12, 10, 24, 0.96) !important;
+  border-color: #262045 !important;
+}
+
+html.dark header .bg-paper {
+  background-color: transparent !important;
+}
+
+html.dark .card,
+html.dark .bg-white {
+  background-color: #151128 !important;
+  border-color: #262045 !important;
+  color: #f5f3ff !important;
+}
+
+html.dark .hover\:bg-sand:hover {
+  background-color: #221c3b !important;
+}
+
+html.dark .bg-sand,
+html.dark .bg-sand\/30,
+html.dark .bg-sand\/40,
+html.dark .bg-sand\/50,
+html.dark .bg-sand\/60,
+html.dark .bg-sand\/70 {
+  background-color: rgba(22, 18, 43, 0.75) !important;
+  border-color: #262045 !important;
+}
+
+html.dark .border-line {
+  border-color: #262045 !important;
+}
+
+html.dark .text-ink {
+  color: #f5f3ff !important;
+}
+
+html.dark .text-muted {
+  color: #a39cb8 !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #1b1535 !important;
+  color: #f5f3ff !important;
+  border-color: #312856 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #797194 !important;
+}
+
+html.dark #mobile-nav {
+  background-color: #0c0a18 !important;
+}
+
+html.dark .team-card,
+html.dark .portfolio-card {
+  background-color: #151128 !important;
+  border-color: #2b234d !important;
+}
+
+html.dark .team-front,
+html.dark .team-back {
+  color: #f5f3ff !important;
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-sand);
+  color: var(--color-ink);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.theme-toggle-btn:hover {
+  transform: rotate(15deg) scale(1.08);
+  border-color: var(--color-orange);
+}
+
+html.dark .theme-toggle-btn {
+  background: #1e183a;
+  color: #fbbf24;
+  border-color: #3b3068;
+}
+
+/* Services Mega Dropdown */
+.services-mega-menu {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+html.dark .services-mega-menu {
+  box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}

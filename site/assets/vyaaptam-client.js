@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initSmartBlogLeadPopup();
   initAnalytics();
   initMonkeyMascotCursor();
+  initThemeController();
+  initServicesMegaDropdown();
 });
 
 /* ==========================================================================
@@ -1082,4 +1084,161 @@ function initMonkeyMascotCursor() {
     requestAnimationFrame(animate);
   }
   requestAnimationFrame(animate);
+}
+
+/* ==========================================================================
+   16. THEME BRIGHTNESS & DARK MODE CONTROLLER
+   Instant theme persistence, smooth transitions, and high-contrast toggle.
+   ========================================================================== */
+function applyStoredTheme() {
+  try {
+    const stored = localStorage.getItem('vyaaptam_theme');
+    const isDark = stored ? stored === 'dark' : false;
+    document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  } catch(e) {}
+}
+applyStoredTheme();
+
+function initThemeController() {
+  // Ensure theme CSS is attached
+  if (!document.getElementById('vyaaptam-theme-css')) {
+    const link = document.createElement('link');
+    link.id = 'vyaaptam-theme-css';
+    link.rel = 'stylesheet';
+    link.href = '/assets/vyaaptam-theme.css';
+    document.head.appendChild(link);
+  }
+
+  // Inject Theme Switcher Button into Desktop & Tablet Header
+  const headerContainer = document.querySelector('header .container-x');
+  if (headerContainer && !document.getElementById('vyaaptam-theme-toggle-btn')) {
+    const isDark = document.documentElement.classList.contains('dark');
+    const toggleBtn = document.createElement('button');
+    toggleBtn.id = 'vyaaptam-theme-toggle-btn';
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'theme-toggle-btn ml-1 shrink-0';
+    toggleBtn.setAttribute('aria-label', 'Toggle light / dark theme');
+    toggleBtn.title = 'Switch Theme (Day / Midnight)';
+    toggleBtn.innerHTML = isDark ? '☀️' : '🌙';
+
+    toggleBtn.addEventListener('click', () => {
+      const willBeDark = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', willBeDark);
+      document.documentElement.setAttribute('data-theme', willBeDark ? 'dark' : 'light');
+      localStorage.setItem('vyaaptam_theme', willBeDark ? 'dark' : 'light');
+      toggleBtn.innerHTML = willBeDark ? '☀️' : '🌙';
+    });
+
+    const mobileBtn = headerContainer.querySelector('button[aria-controls="mobile-nav"]');
+    if (mobileBtn) {
+      headerContainer.insertBefore(toggleBtn, mobileBtn);
+    } else {
+      headerContainer.appendChild(toggleBtn);
+    }
+  }
+}
+
+/* ==========================================================================
+   17. SERVICES MULTI-CATEGORY MEGA-DROPDOWN MENU
+   Adds a 3-pillar services menu with live sub-category links & mobile accordion.
+   ========================================================================== */
+function initServicesMegaDropdown() {
+  const servicesLink = document.querySelector('nav[aria-label="Main"] a[href="/services"]');
+  if (!servicesLink) return;
+
+  const li = servicesLink.closest('li');
+  if (!li || li.classList.contains('has-mega-menu')) return;
+
+  li.classList.add('has-mega-menu', 'relative', 'group');
+  servicesLink.className = 'rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink inline-flex items-center gap-1.5 font-medium';
+  servicesLink.innerHTML = `
+    <span>Services</span>
+    <svg class="transition-transform duration-200 group-hover:rotate-180 size-3.5 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+  `;
+
+  // Mega dropdown container
+  const dropdown = document.createElement('div');
+  dropdown.className = 'invisible group-hover:visible opacity-0 group-hover:opacity-100 transition-all duration-200 transform translate-y-2 group-hover:translate-y-0 absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[840px] z-50 pointer-events-none group-hover:pointer-events-auto';
+  dropdown.innerHTML = `
+    <div class="services-mega-menu card p-6 sm:p-7 bg-white/98 dark:bg-[#151128]/98 backdrop-blur-xl border border-line dark:border-[#2a224a] shadow-2xl rounded-3xl text-left">
+      <div class="grid grid-cols-3 gap-6">
+        <!-- 1. Digital Marketing -->
+        <div>
+          <div class="flex items-center gap-2 pb-2.5 mb-2.5 border-b border-line dark:border-white/10">
+            <span class="grid size-7 place-items-center rounded-lg bg-brand/10 text-brand text-xs font-bold">📈</span>
+            <span class="font-bold text-xs uppercase tracking-wider text-brand">Growth &amp; Marketing</span>
+          </div>
+          <ul class="space-y-1 text-xs">
+            <li><a href="/services/seo" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">SEO &amp; Local Maps 3-Pack</span><span class="text-[11px] text-muted block">#1 rankings &amp; organic traffic</span></a></li>
+            <li><a href="/services/performance-marketing" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Performance Ads (Google &amp; Meta)</span><span class="text-[11px] text-muted block">High ROAS acquisition funnels</span></a></li>
+            <li><a href="/services/meme-marketing" class="block p-2 rounded-xl bg-brand/5 border border-brand/20 hover:bg-brand/10 transition"><span class="font-bold text-brand block flex items-center justify-between">Meme &amp; Viral Marketing <span class="text-[10px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">HOT</span></span><span class="text-[11px] text-muted block">Viral culture &amp; reels recall</span></a></li>
+            <li><a href="/services/social-media-marketing" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Social Media Marketing</span><span class="text-[11px] text-muted block">Brand authority &amp; community</span></a></li>
+            <li><a href="/services/content-marketing" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Content &amp; Copywriting</span><span class="text-[11px] text-muted block">High-converting sales copy</span></a></li>
+            <li><a href="/services/branding" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Branding &amp; Visual Identity</span><span class="text-[11px] text-muted block">Logos, guidelines &amp; typography</span></a></li>
+          </ul>
+        </div>
+
+        <!-- 2. Web & Engineering -->
+        <div>
+          <div class="flex items-center gap-2 pb-2.5 mb-2.5 border-b border-line dark:border-white/10">
+            <span class="grid size-7 place-items-center rounded-lg bg-orange/10 text-orange text-xs font-bold">💻</span>
+            <span class="font-bold text-xs uppercase tracking-wider text-orange">Web &amp; Engineering</span>
+          </div>
+          <ul class="space-y-1 text-xs">
+            <li><a href="/services/custom-web-development" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Custom Web Engineering</span><span class="text-[11px] text-muted block">Ultra-fast sub-second web systems</span></a></li>
+            <li><a href="/services/shopify-store" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Shopify E-Commerce Stores</span><span class="text-[11px] text-muted block">1-click checkouts &amp; high CRO</span></a></li>
+            <li><a href="/services/wordpress-development" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">WordPress Websites</span><span class="text-[11px] text-muted block">Custom themes &amp; easy CMS</span></a></li>
+            <li><a href="/services/mobile-app-development" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Mobile App Development</span><span class="text-[11px] text-muted block">iOS &amp; Android React Native apps</span></a></li>
+          </ul>
+        </div>
+
+        <!-- 3. Legal & Corporate Compliance -->
+        <div>
+          <div class="flex items-center gap-2 pb-2.5 mb-2.5 border-b border-line dark:border-white/10">
+            <span class="grid size-7 place-items-center rounded-lg bg-purple-100 text-purple-700 text-xs font-bold">⚖️</span>
+            <span class="font-bold text-xs uppercase tracking-wider text-purple-700">Legal &amp; Compliance</span>
+          </div>
+          <ul class="space-y-1 text-xs">
+            <li><a href="/services/company-registration" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Company Incorporation</span><span class="text-[11px] text-muted block">Pvt Ltd, LLP, OPC &amp; Startup India</span></a></li>
+            <li><a href="/services/gst-itr" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">GST &amp; ITR Statutory Filing</span><span class="text-[11px] text-muted block">Monthly returns &amp; tax audits</span></a></li>
+            <li><a href="/services/trademark-iso" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Trademark &amp; ISO Protection</span><span class="text-[11px] text-muted block">Brand IP protection &amp; certificates</span></a></li>
+            <li><a href="/services/business-licences" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Business Licences &amp; MSME</span><span class="text-[11px] text-muted block">FSSAI, MSME, DSC &amp; PAN/TAN</span></a></li>
+            <li><a href="/services/ngo-registration" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">NGO &amp; Society 12A/80G</span><span class="text-[11px] text-muted block">Trust registration &amp; CSR status</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-line dark:border-white/10 flex items-center justify-between text-xs">
+        <span class="text-muted">Need an integrated growth retainer?</span>
+        <a href="/services" class="font-bold text-brand hover:underline flex items-center gap-1">View All 15 Services in Directory →</a>
+      </div>
+    </div>
+  `;
+  li.appendChild(dropdown);
+
+  // Upgrade Mobile Nav Accordion
+  const mobileServicesLink = document.querySelector('#mobile-nav a[href="/services"]');
+  if (mobileServicesLink) {
+    const parentLi = mobileServicesLink.closest('li');
+    if (parentLi && !parentLi.querySelector('.mobile-services-sublist')) {
+      const sub = document.createElement('div');
+      sub.className = 'mobile-services-sublist pl-4 pt-2 pb-3 space-y-1 text-sm border-b border-line';
+      sub.innerHTML = `
+        <div class="font-bold text-xs uppercase tracking-wider text-brand pt-1">📈 Growth &amp; Marketing</div>
+        <a href="/services/seo" class="block py-1 text-xs text-muted hover:text-ink">→ SEO &amp; Google Maps 3-Pack</a>
+        <a href="/services/performance-marketing" class="block py-1 text-xs text-muted hover:text-ink">→ Performance Ads (Google &amp; Meta)</a>
+        <a href="/services/meme-marketing" class="block py-1 text-xs font-semibold text-brand">→ Meme &amp; Viral Marketing 🔥</a>
+        <a href="/services/social-media-marketing" class="block py-1 text-xs text-muted hover:text-ink">→ Social Media Marketing</a>
+        <div class="font-bold text-xs uppercase tracking-wider text-orange pt-2">💻 Web &amp; Engineering</div>
+        <a href="/services/custom-web-development" class="block py-1 text-xs text-muted hover:text-ink">→ Custom Web Engineering</a>
+        <a href="/services/shopify-store" class="block py-1 text-xs text-muted hover:text-ink">→ Shopify E-Commerce</a>
+        <a href="/services/wordpress-development" class="block py-1 text-xs text-muted hover:text-ink">→ WordPress Websites</a>
+        <div class="font-bold text-xs uppercase tracking-wider text-purple-700 pt-2">⚖️ Legal &amp; Compliance</div>
+        <a href="/services/company-registration" class="block py-1 text-xs text-muted hover:text-ink">→ Company Registration (Pvt Ltd)</a>
+        <a href="/services/gst-itr" class="block py-1 text-xs text-muted hover:text-ink">→ GST &amp; ITR Statutory Filing</a>
+        <a href="/services/trademark-iso" class="block py-1 text-xs text-muted hover:text-ink">→ Trademark &amp; ISO Protection</a>
+      `;
+      parentLi.appendChild(sub);
+    }
+  }
 }
