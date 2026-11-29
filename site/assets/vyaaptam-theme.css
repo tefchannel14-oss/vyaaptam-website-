@@ -30,7 +30,8 @@ header {
 /* ==========================================================================
    2. DARK MIDNIGHT MODE OVERRIDES
    ========================================================================== */
-html.dark, [data-theme="dark"] {
+html.dark,
+[data-theme="dark"] {
   --color-paper: #0c0a18;
   --color-sand: #16122b;
   --color-line: #262045;
