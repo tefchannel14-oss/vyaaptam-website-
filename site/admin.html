@@ -6,9 +6,11 @@
   <link rel="preload" as="image" href="/img/vyaaptam-logo.png"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Figtree:wght@400..700&display=swap"/>
   <link rel="stylesheet" href="/assets/index-Bwq0jTOl.css"/>
-  <title>Studio — Vyaaptam Admin CRM</title>
-  <meta name="theme-color" content="#1b1533"/>
+  <title>Vyaaptam Admin Studio: Lead CRM & Content Hub | Vyaaptam</title>
+  <meta name="description" content="Secure internal administrative dashboard for Vyaaptam marketing operations, inbound lead tracking, client consultations, and site content management."/>
   <meta name="robots" content="noindex, nofollow"/>
+  <link rel="canonical" href="https://vyaaptam.com/admin"/>
+  <meta name="theme-color" content="#1b1533"/>
   <link rel="icon" type="image/png" href="/favicon.png"/>
   <style>
     /* Full-Stack Admin Studio Fixed 2-Column Layout */
@@ -56,7 +58,16 @@
       }
     }
   </style>
-<link rel="stylesheet" href="/assets/vyaaptam-theme.css"/></head>
+  <link rel="stylesheet" href="/assets/vyaaptam-theme.css"/>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Vyaaptam Admin Studio & CRM",
+    "url": "https://vyaaptam.com/admin"
+  }
+  </script>
+</head>
 <body class="bg-paper font-sans text-ink antialiased">
 
   <!-- =========================================================================
@@ -66,7 +77,7 @@
     <div class="card w-full max-w-md p-8 sm:p-10 bg-white shadow-2xl relative animate-rise">
       <div class="text-center mb-8">
         <a href="/" class="inline-block">
-          <img src="/img/vyaaptam-logo.png" alt="Vyaaptam" width="220" class="h-9 w-auto mx-auto"/>
+          <img src="/img/vyaaptam-logo.png" alt="Vyaaptam" width="220" height="65" class="h-9 w-auto mx-auto"/>
         </a>
         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-magenta mt-3">Studio Authentication</p>
         <h2 class="text-2xl font-semibold mt-2">Sign in to Admin</h2>
@@ -219,8 +230,8 @@
         <section id="tab-overview">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold">Good day, Sanchit</h1>
-              <p class="mt-1 text-muted">Here’s what’s happening across vyaaptam.com.</p>
+              <h1 class="text-3xl font-semibold">Vyaaptam Admin Studio &amp; CRM</h1>
+              <p class="mt-1 text-muted">Good day, Sanchit — here’s what’s happening across vyaaptam.com.</p>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="switchTab('leads')" class="btn-brand text-xs py-2 px-4 w-fit flex items-center gap-1.5">
@@ -317,7 +328,7 @@
         <section id="tab-leads" style="display:none;">
           <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold">Enquiries & CRM</h1>
+              <h2 class="text-3xl font-semibold">Enquiries & CRM</h2>
               <p class="text-sm text-muted">Track leads from initial consultation to closed deals.</p>
             </div>
           </div>
@@ -333,7 +344,7 @@
         <section id="tab-services" style="display:none;">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold">Services Management</h1>
+              <h2 class="text-3xl font-semibold">Services Management</h2>
               <p class="text-sm text-muted">Edit pricing, scope of work, content, and Google SEO metadata for all services.</p>
             </div>
             <button type="button" onclick="openServiceModal()" class="btn-brand text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0">
@@ -366,7 +377,7 @@
         <section id="tab-blog" style="display:none;">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold">Blog & Insights CMS</h1>
+              <h2 class="text-3xl font-semibold">Blog & Insights CMS</h2>
               <p class="text-sm text-muted">Create, edit, and optimize articles for search rankings and social sharing.</p>
             </div>
             <button type="button" onclick="openBlogModal()" class="btn-brand text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0">
@@ -385,7 +396,7 @@
              ================================================================= -->
         <section id="tab-seo" style="display:none;">
           <div class="mb-6">
-            <h1 class="text-3xl font-semibold">Global SEO & Page Meta Manager</h1>
+            <h2 class="text-3xl font-semibold">Global SEO & Page Meta Manager</h2>
             <p class="text-sm text-muted">Edit title tags, meta descriptions, and Google SERP snippet previews for all core website routes.</p>
           </div>
 
@@ -400,7 +411,7 @@
         <section id="tab-settings" style="display:none;">
           <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold">Agency & Brand Settings</h1>
+              <h2 class="text-3xl font-semibold">Agency & Brand Settings</h2>
               <p class="text-sm text-muted">Manage global contact information, office addresses, social links, and site announcements.</p>
             </div>
             <button type="button" onclick="saveAdminSettings()" class="btn-brand text-xs py-2.5 px-5 flex items-center gap-1.5 w-fit">
@@ -554,7 +565,7 @@
         <section id="tab-team" style="display:none;">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 class="text-3xl font-semibold">Team &amp; About Page CMS</h1>
+              <h2 class="text-3xl font-semibold">Team &amp; About Page CMS</h2>
               <p class="text-sm text-muted">Manage your team personalities, face-reveal photos, bios, and About page visual media.</p>
             </div>
             <button type="button" onclick="openTeamModal()" class="btn-brand text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0">
@@ -697,9 +708,9 @@
             <p class="text-xs text-[#202124] font-mono truncate">
               https://vyaaptam.com/services/<span id="service-serp-slug" class="text-muted font-bold">seo</span>
             </p>
-            <h4 id="service-serp-title" class="text-base font-medium text-[#1a0dab] truncate">
+            <h3 id="service-serp-title" class="text-base font-medium text-[#1a0dab] truncate">
               Best SEO Services in Ahmedabad | Vyaaptam
-            </h4>
+            </h3>
             <p id="service-serp-desc" class="text-xs text-[#4d5156] line-clamp-2 leading-relaxed">
               Grow organic traffic and Google Map rankings with Ahmedabad leading SEO agency.
             </p>
@@ -838,7 +849,7 @@
           <!-- Cover Image Thumbnail Preview (if specified) -->
           <div id="blog-cover-thumbnail-box" class="hidden p-3 rounded-xl bg-sand/40 border border-line flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <img id="blog-cover-thumbnail-img" src="" alt="Cover thumbnail" class="w-20 h-12 object-cover rounded-lg border border-line bg-white"/>
+              <img id="blog-cover-thumbnail-img" src="" alt="Cover thumbnail" width="80" height="48" class="w-20 h-12 object-cover rounded-lg border border-line bg-white"/>
               <div>
                 <p class="text-xs font-semibold text-ink flex items-center gap-1.5">
                   <span class="inline-block size-2 rounded-full bg-emerald-500"></span> Cover Image Active
@@ -897,9 +908,9 @@
               <p class="text-xs text-[#202124] font-mono truncate">
                 https://vyaaptam.com/blog/<span id="blog-serp-slug" class="text-muted font-bold">article-slug</span>
               </p>
-              <h4 id="blog-serp-title" class="text-base font-medium text-[#1a0dab] truncate">
+              <h3 id="blog-serp-title" class="text-base font-medium text-[#1a0dab] truncate">
                 Article Title Headline
-              </h4>
+              </h3>
               <p id="blog-serp-desc" class="text-xs text-[#4d5156] line-clamp-2 leading-relaxed">
                 Article excerpt or meta description will appear here on Google searches.
               </p>
@@ -945,7 +956,7 @@
               <span id="prev-read-time" class="text-xs text-muted">· 5 min read</span>
               <span class="text-xs text-muted">· Today</span>
             </div>
-            <h1 id="prev-title" class="font-display text-3xl sm:text-4xl font-semibold text-ink leading-tight">Article Headline</h1>
+            <h2 id="prev-title" class="font-display text-3xl sm:text-4xl font-semibold text-ink leading-tight">Article Headline</h2>
             <div class="mt-4 flex items-center gap-3">
               <div class="size-10 rounded-full bg-sand grid place-items-center font-display font-semibold text-ink text-sm" id="prev-author-avatar">VK</div>
               <div>
@@ -957,7 +968,7 @@
 
           <!-- Hero Image -->
           <div id="prev-hero-box" class="hidden rounded-2xl overflow-hidden border border-line">
-            <img id="prev-hero-img" src="" alt="Article Banner" class="w-full max-h-72 object-cover"/>
+            <img id="prev-hero-img" src="" alt="Article Banner" width="800" height="288" class="w-full max-h-72 object-cover"/>
           </div>
 
           <!-- Excerpt Callout -->
