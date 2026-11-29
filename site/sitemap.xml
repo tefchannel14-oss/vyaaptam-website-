@@ -139,6 +139,37 @@
     <priority>0.8</priority>
   </url>
 
+  <url>
+    <loc>https://vyaaptam.com/services/marketing-automation</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://vyaaptam.com/ahmedabad</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://vyaaptam.com/amroha</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://vyaaptam.com/delhi</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://vyaaptam.com/locations</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+  </url>
+
   <!-- 5 Insights & Blog Articles -->
   <url>
     <loc>https://vyaaptam.com/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad</loc>

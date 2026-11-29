@@ -753,7 +753,7 @@ async function initAboutTeamSection() {
 
     if (!team.length) {
       team = [
-        { id: '1', name: 'Sanchit Khandelwal', role: 'Founder & Growth Strategist', initials: 'SK', bio: '8+ years in digital training & marketing. Trained 10,000+ professionals across India and built Vyaaptam to serve growing businesses.', image: '/img/hero.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
+        { id: '1', name: 'Sanchit Khandelwal', role: 'Founder & Growth Strategist', initials: 'SK', bio: '8+ years in digital training & marketing. Trained 10,000+ professionals across India and built Vyaaptam to serve growing businesses.', image: '/img/team/sanchit-khandelwal.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
         { id: '2', name: 'Aadil Ahmed', role: 'Sr. Full-Stack Developer', initials: 'AA', bio: 'Architect of high-performance web systems, custom apps, and secure e-commerce portals.', image: '/img/about.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
         { id: '3', name: 'Nidhi Patel', role: 'SEO & Performance Lead', initials: 'NP', bio: 'Specialized in Google Maps ranking 3-packs, data-driven SEO, and organic traffic growth.', image: '/img/blog-seo.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
         { id: '4', name: 'Surbhi Khandelwal', role: 'Senior Financial & Tax Consultant', initials: 'SK', bio: 'Expert in corporate compliance, GST/ITR statutory audits, and company incorporation.', image: '/img/blog-legal.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
@@ -1204,6 +1204,7 @@ function initServicesMegaDropdown() {
             <span class="font-bold text-xs uppercase tracking-wider text-brand">Growth &amp; Marketing</span>
           </div>
           <ul class="space-y-1 text-xs">
+            <li><a href="/services/marketing-automation" class="block p-2 rounded-xl bg-brand/10 border border-brand/30 hover:bg-brand/20 transition"><span class="font-bold text-brand block flex items-center justify-between">Marketing Automation <span class="text-[10px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">USP 🔥</span></span><span class="text-[11px] text-muted block">Hospitals, B2B &amp; B2C lead funnels</span></a></li>
             <li><a href="/services/seo" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">SEO &amp; Local Maps 3-Pack</span><span class="text-[11px] text-muted block">#1 rankings &amp; organic traffic</span></a></li>
             <li><a href="/services/performance-marketing" class="block p-2 rounded-xl hover:bg-sand dark:hover:bg-white/5 transition"><span class="font-semibold text-ink dark:text-white block">Performance Ads (Google &amp; Meta)</span><span class="text-[11px] text-muted block">High ROAS acquisition funnels</span></a></li>
             <li><a href="/services/meme-marketing" class="block p-2 rounded-xl bg-brand/5 border border-brand/20 hover:bg-brand/10 transition"><span class="font-bold text-brand block flex items-center justify-between">Meme &amp; Viral Marketing <span class="text-[10px] bg-brand text-white px-1.5 py-0.5 rounded font-bold">HOT</span></span><span class="text-[11px] text-muted block">Viral culture &amp; reels recall</span></a></li>
@@ -1259,6 +1260,7 @@ function initServicesMegaDropdown() {
       sub.className = 'mobile-services-sublist pl-4 pt-2 pb-3 space-y-1 text-sm border-b border-line';
       sub.innerHTML = `
         <div class="font-bold text-xs uppercase tracking-wider text-brand pt-1">📈 Growth &amp; Marketing</div>
+        <a href="/services/marketing-automation" class="block py-1 text-xs font-bold text-brand">→ Marketing Automation (USP) 🔥</a>
         <a href="/services/seo" class="block py-1 text-xs text-muted hover:text-ink">→ SEO &amp; Google Maps 3-Pack</a>
         <a href="/services/performance-marketing" class="block py-1 text-xs text-muted hover:text-ink">→ Performance Ads (Google &amp; Meta)</a>
         <a href="/services/meme-marketing" class="block py-1 text-xs font-semibold text-brand">→ Meme &amp; Viral Marketing 🔥</a>
