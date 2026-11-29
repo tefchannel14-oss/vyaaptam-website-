@@ -27,6 +27,19 @@ header {
   background-color: #faf7f2 !important;
 }
 
+/* Announcement Bar Global Contrast Guarantee */
+#top-announcement-bar,
+#vyaaptam-top-announcement {
+  background-color: #1b1533 !important;
+  color: #ffffff !important;
+}
+
+#top-announcement-bar span,
+#vyaaptam-top-announcement span {
+  color: #ffffff !important;
+  font-weight: 500 !important;
+}
+
 /* ==========================================================================
    2. DARK MIDNIGHT MODE OVERRIDES
    ========================================================================== */
