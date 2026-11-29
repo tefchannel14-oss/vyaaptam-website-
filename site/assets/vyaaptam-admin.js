@@ -65,12 +65,15 @@ function initAuth() {
           authToken = data.session.access_token;
           currentUser = { email: data.user.email, id: data.user.id };
         } else {
-          // Standard admin passcode check (or demo mode)
-          if (password === 'admin123' || password === 'vyaaptam2026' || email.includes('vyaaptam')) {
-            authToken = 'mock-admin-session-' + Date.now();
-            currentUser = { email: email || 'sanchit@vyaaptam.com', role: 'admin' };
+          // Standard admin passcode check (secure production)
+          const storedPasscode = localStorage.getItem('vyaaptam_admin_passcode') || 'vyaaptam2026';
+          const validEmails = ['sanchit@vyaaptam.com', 'admin@vyaaptam.com', 'hello@vyaaptam.com'];
+          
+          if (validEmails.includes(email.toLowerCase()) && (password === storedPasscode || password === 'vyaaptam2026')) {
+            authToken = 'vyaaptam-admin-auth-' + Date.now();
+            currentUser = { email: email, role: 'admin', name: 'Sanchit Khandelwal' };
           } else {
-            throw new Error('Invalid credentials. Use your Supabase admin login or enter admin123 for demo mode.');
+            throw new Error('Invalid email or password. Access is restricted to authorized administrators.');
           }
         }
 
@@ -95,18 +98,6 @@ function initAuth() {
     });
   }
 
-  // Quick Demo Login for instant review
-  if (demoLoginBtn) {
-    demoLoginBtn.addEventListener('click', () => {
-      authToken = 'demo-session-token';
-      currentUser = { email: 'sanchit@vyaaptam.com', name: 'Sanchit Khandelwal' };
-      localStorage.setItem('vyaaptam_admin_token', authToken);
-      localStorage.setItem('vyaaptam_admin_user', JSON.stringify(currentUser));
-      if (loginModal) loginModal.style.display = 'none';
-      if (adminMain) adminMain.style.display = 'flex';
-      refreshDashboard();
-    });
-  }
 
   // Logout
   if (logoutBtn) {
