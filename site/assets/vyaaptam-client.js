@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initAboutTeamSection();
   initSmartBlogLeadPopup();
   initAnalytics();
+  initMonkeyMascotCursor();
 });
 
 /* ==========================================================================
@@ -983,4 +984,102 @@ function initAnalytics() {
       }
     })
     .catch(() => {});
+}
+
+/* ==========================================================================
+   15. VYAAPTAM MONKEY MASCOT ANIMATED CURSOR FOLLOWER
+   Interactive brand mascot cursor with smooth lerp physics, hover reactions,
+   and dynamic wiggle/bounce effects. Strictly enabled on desktop pointer devices.
+   ========================================================================== */
+function initMonkeyMascotCursor() {
+  if (!window.matchMedia('(pointer: fine)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let cursorEl = document.getElementById('vyaaptam-mascot-cursor');
+  if (!cursorEl) {
+    cursorEl = document.createElement('div');
+    cursorEl.id = 'vyaaptam-mascot-cursor';
+    cursorEl.className = 'vyaaptam-custom-cursor pointer-events-none fixed top-0 left-0 z-[99999] opacity-0 select-none transition-opacity duration-300';
+    cursorEl.innerHTML = `
+      <div class="cursor-mascot-wrapper relative flex items-center justify-center -translate-x-1/2 -translate-y-1/2 will-change-transform">
+        <div class="cursor-glow absolute -inset-2 rounded-full bg-gradient-to-tr from-brand/30 via-orange/30 to-magenta/30 blur-md transition-all duration-300 opacity-60"></div>
+        <img src="/img/brand-icon.png" alt="Vyaaptam Monkey Mascot" class="cursor-mascot-img size-9 rounded-full object-contain filter drop-shadow-[0_4px_12px_rgba(239,122,45,0.45)] transition-transform duration-200 ease-out"/>
+        <span class="cursor-trail-dot absolute -bottom-1 -right-1 size-2 rounded-full bg-orange shadow-[0_0_8px_rgba(239,122,45,0.8)] transition-transform duration-200"></span>
+      </div>
+    `;
+    document.body.appendChild(cursorEl);
+  }
+
+  const img = cursorEl.querySelector('.cursor-mascot-img');
+  const glow = cursorEl.querySelector('.cursor-glow');
+
+  let mouseX = -100, mouseY = -100;
+  let cursorX = -100, cursorY = -100;
+  let isHovered = false;
+  let isClicking = false;
+  let hasMoved = false;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (!hasMoved) {
+      hasMoved = true;
+      cursorX = mouseX;
+      cursorY = mouseY;
+      cursorEl.style.opacity = '1';
+    }
+  });
+
+  window.addEventListener('mouseleave', () => {
+    cursorEl.style.opacity = '0';
+  });
+
+  window.addEventListener('mouseenter', () => {
+    if (hasMoved) cursorEl.style.opacity = '1';
+  });
+
+  window.addEventListener('mousedown', () => {
+    isClicking = true;
+    if (img) img.style.transform = 'scale(0.8) rotate(-15deg)';
+  });
+
+  window.addEventListener('mouseup', () => {
+    isClicking = false;
+    if (img) img.style.transform = isHovered ? 'scale(1.35) rotate(12deg)' : 'scale(1) rotate(0deg)';
+  });
+
+  const interactiveSelectors = 'a, button, input, textarea, select, [role="button"], [role="tab"], .team-card, .card, details summary, .portfolio-card';
+  document.addEventListener('mouseover', (e) => {
+    const target = e.target.closest(interactiveSelectors);
+    if (target) {
+      isHovered = true;
+      if (img && !isClicking) img.style.transform = 'scale(1.35) rotate(12deg)';
+      if (glow) {
+        glow.style.opacity = '1';
+        glow.style.transform = 'scale(1.4)';
+      }
+    }
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    const target = e.target.closest(interactiveSelectors);
+    if (target) {
+      isHovered = false;
+      if (img && !isClicking) img.style.transform = 'scale(1) rotate(0deg)';
+      if (glow) {
+        glow.style.opacity = '0.6';
+        glow.style.transform = 'scale(1)';
+      }
+    }
+  });
+
+  function animate() {
+    const ease = 0.16;
+    cursorX += (mouseX - cursorX) * ease;
+    cursorY += (mouseY - cursorY) * ease;
+
+    cursorEl.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
 }

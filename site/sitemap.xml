@@ -12,19 +12,31 @@
   </url>
   <url>
     <loc>https://vyaaptam.com/services</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://vyaaptam.com/portfolio</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://vyaaptam.com/about</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://vyaaptam.com/career</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://vyaaptam.com/blog</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>

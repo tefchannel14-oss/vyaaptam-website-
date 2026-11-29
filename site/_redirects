@@ -12,6 +12,15 @@
 /services/                     /services                          301!
 /our-team                      /about                             301!
 /team                          /about                             301!
+/case-studies                  /portfolio                         301!
+/case-studies/                 /portfolio                         301!
+/work                          /portfolio                         301!
+/portfolio/                    /portfolio                         301!
+/careers                       /career                            301!
+/careers/                      /career                            301!
+/jobs                          /career                            301!
+/career/                       /career                            301!
+/seo-calculator                /portfolio                         301!
 /digital-marketing             /services/seo                      301!
 /digital-marketing/            /services/seo                      301!
 /digital-marketing-services    /services                          301!
@@ -30,6 +39,8 @@
 /api/*                         /.netlify/functions/:splat         200
 /services                      /services.html                     200
 /services/:slug                /services/:slug.html               200
+/portfolio                     /portfolio.html                    200
+/career                        /career.html                       200
 /about                         /about.html                        200
 /blog                          /blog.html                         200
 /blog/:slug                    /blog/:slug.html                   200
