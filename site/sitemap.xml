@@ -5,55 +5,55 @@
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   <!-- Core Public Navigation Pages -->
   <url>
-    <loc>https://vyaaptam.com/</loc>
+    <loc>https://www.vyaaptam.com/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services</loc>
+    <loc>https://www.vyaaptam.com/services</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/login</loc>
+    <loc>https://www.vyaaptam.com/login</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/register</loc>
+    <loc>https://www.vyaaptam.com/register</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/portfolio</loc>
+    <loc>https://www.vyaaptam.com/portfolio</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/about</loc>
+    <loc>https://www.vyaaptam.com/about</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/career</loc>
+    <loc>https://www.vyaaptam.com/career</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog</loc>
+    <loc>https://www.vyaaptam.com/blog</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/contact</loc>
+    <loc>https://www.vyaaptam.com/contact</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -61,97 +61,97 @@
 
   <!-- Full-Stack Service Pages -->
   <url>
-    <loc>https://vyaaptam.com/services/seo</loc>
+    <loc>https://www.vyaaptam.com/services/seo</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/social-media-marketing</loc>
+    <loc>https://www.vyaaptam.com/services/social-media-marketing</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/performance-marketing</loc>
+    <loc>https://www.vyaaptam.com/services/performance-marketing</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/branding</loc>
+    <loc>https://www.vyaaptam.com/services/branding</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/meme-marketing</loc>
+    <loc>https://www.vyaaptam.com/services/meme-marketing</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/content-marketing</loc>
+    <loc>https://www.vyaaptam.com/services/content-marketing</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/wordpress-development</loc>
+    <loc>https://www.vyaaptam.com/services/wordpress-development</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/shopify-store</loc>
+    <loc>https://www.vyaaptam.com/services/shopify-store</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/custom-web-development</loc>
+    <loc>https://www.vyaaptam.com/services/custom-web-development</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/mobile-app-development</loc>
+    <loc>https://www.vyaaptam.com/services/mobile-app-development</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/gst-itr</loc>
+    <loc>https://www.vyaaptam.com/services/gst-itr</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/company-registration</loc>
+    <loc>https://www.vyaaptam.com/services/company-registration</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/ngo-registration</loc>
+    <loc>https://www.vyaaptam.com/services/ngo-registration</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/trademark-iso</loc>
+    <loc>https://www.vyaaptam.com/services/trademark-iso</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/business-licences</loc>
+    <loc>https://www.vyaaptam.com/services/business-licences</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/services/marketing-automation-services</loc>
+    <loc>https://www.vyaaptam.com/services/marketing-automation-services</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
@@ -159,25 +159,25 @@
 
   <!-- Location Landing Pages -->
   <url>
-    <loc>https://vyaaptam.com/digital-marketing-agency-in-ahmedabad</loc>
+    <loc>https://www.vyaaptam.com/digital-marketing-agency-in-ahmedabad</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/digital-marketing-agency-in-amroha</loc>
+    <loc>https://www.vyaaptam.com/digital-marketing-agency-in-amroha</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/digital-marketing-agency-in-delhi</loc>
+    <loc>https://www.vyaaptam.com/digital-marketing-agency-in-delhi</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/locations</loc>
+    <loc>https://www.vyaaptam.com/locations</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -185,43 +185,43 @@
 
   <!-- Authoritative Blog Articles -->
   <url>
-    <loc>https://vyaaptam.com/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad</loc>
+    <loc>https://www.vyaaptam.com/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog/local-seo-checklist-for-small-businesses</loc>
+    <loc>https://www.vyaaptam.com/blog/local-seo-checklist-for-small-businesses</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog/gst-registration-checklist-for-new-businesses</loc>
+    <loc>https://www.vyaaptam.com/blog/gst-registration-checklist-for-new-businesses</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog/private-limited-vs-llp-india</loc>
+    <loc>https://www.vyaaptam.com/blog/private-limited-vs-llp-india</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog/website-checklist-before-running-ads</loc>
+    <loc>https://www.vyaaptam.com/blog/website-checklist-before-running-ads</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog/wordpress-or-shopify-for-indian-d2c-brands</loc>
+    <loc>https://www.vyaaptam.com/blog/wordpress-or-shopify-for-indian-d2c-brands</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://vyaaptam.com/blog/hospital-marketing-automation-workflows</loc>
+    <loc>https://www.vyaaptam.com/blog/hospital-marketing-automation-workflows</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

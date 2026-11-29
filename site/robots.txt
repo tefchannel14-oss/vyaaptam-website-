@@ -14,7 +14,7 @@ Disallow: /bookings
 Disallow: /api
 
 # Host Directive
-Host: https://vyaaptam.com
+Host: https://www.vyaaptam.com
 
 # Sitemap Directive
-Sitemap: https://vyaaptam.com/sitemap.xml
+Sitemap: https://www.vyaaptam.com/sitemap.xml
