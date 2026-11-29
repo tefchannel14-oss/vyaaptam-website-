@@ -144,6 +144,7 @@ function initNavigation() {
       else if (label.includes('blog')) switchTab('blog');
       else if (label.includes('seo')) switchTab('seo');
       else if (label.includes('team') || label.includes('about')) switchTab('team');
+      else if (label.includes('brand') || label.includes('portfolio')) switchTab('brands');
       else if (label.includes('settings')) switchTab('settings');
     });
   });
@@ -151,7 +152,7 @@ function initNavigation() {
 
 function switchTab(tab) {
   currentTab = tab;
-  const sections = ['tab-overview', 'tab-leads', 'tab-services', 'tab-blog', 'tab-seo', 'tab-team', 'tab-settings'];
+  const sections = ['tab-overview', 'tab-leads', 'tab-services', 'tab-blog', 'tab-seo', 'tab-team', 'tab-brands', 'tab-settings'];
   sections.forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = (id === `tab-${tab}`) ? 'block' : 'none';
@@ -167,6 +168,7 @@ function switchTab(tab) {
                     (tab === 'blog' && label.includes('blog')) ||
                     (tab === 'seo' && label.includes('seo')) ||
                     (tab === 'team' && (label.includes('team') || label.includes('about'))) ||
+                    (tab === 'brands' && (label.includes('brand') || label.includes('portfolio'))) ||
                     (tab === 'settings' && label.includes('settings'));
     if (isMatch) {
       btn.setAttribute('aria-current', 'page');
@@ -187,6 +189,8 @@ function switchTab(tab) {
     loadAdminSEO();
   } else if (tab === 'team') {
     loadAdminTeam();
+  } else if (tab === 'brands') {
+    loadAdminBrands();
   } else if (tab === 'settings') {
     loadAdminSettings();
   }
@@ -2137,3 +2141,238 @@ window.closeTeamModal = closeTeamModal;
 window.saveTeamMember = saveTeamMember;
 window.deleteCurrentTeamMember = deleteCurrentTeamMember;
 window.saveAboutMedia = saveAboutMedia;
+
+/* ==========================================================================
+   11. PORTFOLIO BRANDS CONTROLLER
+   ========================================================================== */
+let adminBrandsList = [];
+
+async function loadAdminBrands() {
+  const container = document.getElementById('admin-brands-grid');
+  const countEl = document.getElementById('admin-brands-count');
+  if (container) {
+    container.innerHTML = '<div class="p-8 text-center text-xs text-muted col-span-3">Loading showcase brands...</div>';
+  }
+
+  try {
+    const res = await fetch('/api/content?type=brands');
+    if (res.ok) {
+      const data = await res.json();
+      adminBrandsList = data.items || [];
+      if (countEl) countEl.textContent = adminBrandsList.length;
+      renderAdminBrands(adminBrandsList);
+    }
+  } catch (err) {
+    console.error('Failed to load brands:', err);
+    if (container) container.innerHTML = '<div class="p-8 text-center text-xs text-red-500 col-span-3">Failed to load brands.</div>';
+  }
+}
+
+function renderAdminBrands(brands) {
+  const container = document.getElementById('admin-brands-grid');
+  const countEl = document.getElementById('admin-brands-count');
+  if (countEl) countEl.textContent = brands.length;
+  if (!container) return;
+
+  if (!brands.length) {
+    container.innerHTML = `
+      <div class="col-span-full p-8 text-center card bg-white border border-dashed border-line">
+        <p class="text-sm font-semibold text-ink">No portfolio brands added yet.</p>
+        <p class="text-xs text-muted mt-1">Click "Add New Brand" to showcase your client partners on /portfolio.</p>
+        <button type="button" onclick="openBrandModal()" class="btn-brand text-xs py-2 px-4 mt-4 inline-flex items-center gap-1.5">
+          + Add First Brand
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  function getBadgeColor(color) {
+    switch (color) {
+      case 'orange': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'purple': return 'bg-purple-100 text-purple-800 border-purple-200';
+      case 'magenta': return 'bg-pink-100 text-pink-800 border-pink-200';
+      case 'emerald': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      case 'cyan': return 'bg-cyan-100 text-cyan-800 border-cyan-200';
+      case 'brand':
+      default: return 'bg-violet-100 text-violet-800 border-violet-200';
+    }
+  }
+
+  container.innerHTML = brands.map(b => {
+    const badgeCls = getBadgeColor(b.color);
+    return `
+      <div class="card p-5 bg-white border border-line shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${badgeCls}">
+              ${b.color || 'brand'}
+            </span>
+            <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition">
+              <button type="button" onclick="openBrandModal('${b.id}')" class="p-1.5 rounded-lg hover:bg-sand text-xs text-muted hover:text-ink" title="Edit Brand">
+                ✏️
+              </button>
+              <button type="button" onclick="deleteBrandById('${b.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-xs text-red-500 hover:text-red-700" title="Delete Brand">
+                🗑️
+              </button>
+            </div>
+          </div>
+          <h4 class="font-display text-base font-bold text-ink">${b.name}</h4>
+          <p class="text-xs text-muted mt-0.5">${b.category}</p>
+          <a href="${b.url || '#'}" target="_blank" rel="noopener noreferrer" class="mt-3 text-[11px] text-brand hover:underline block truncate">
+            🔗 ${b.url || 'No URL configured'}
+          </a>
+        </div>
+        <div class="mt-4 pt-3 border-t border-line flex items-center justify-between text-[11px] text-muted">
+          <span>Live on /portfolio</span>
+          <button type="button" onclick="openBrandModal('${b.id}')" class="text-xs font-semibold text-ink hover:underline">
+            Edit →
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openBrandModal(brandId) {
+  const modal = document.getElementById('brand-modal');
+  const title = document.getElementById('brand-modal-title');
+  const idInput = document.getElementById('brand-edit-id');
+  const nameInput = document.getElementById('brand-name');
+  const catInput = document.getElementById('brand-category');
+  const urlInput = document.getElementById('brand-url');
+  const colorInput = document.getElementById('brand-color');
+  const deleteBtn = document.getElementById('brand-delete-btn');
+
+  if (!modal) return;
+
+  if (brandId) {
+    const brand = adminBrandsList.find(b => String(b.id) === String(brandId));
+    if (!brand) return;
+    if (title) title.textContent = 'Edit Portfolio Brand';
+    if (idInput) idInput.value = brand.id;
+    if (nameInput) nameInput.value = brand.name || '';
+    if (catInput) catInput.value = brand.category || '';
+    if (urlInput) urlInput.value = brand.url || '';
+    if (colorInput) colorInput.value = brand.color || 'brand';
+    if (deleteBtn) deleteBtn.style.display = 'block';
+  } else {
+    if (title) title.textContent = 'Add Portfolio Brand';
+    if (idInput) idInput.value = '';
+    if (nameInput) nameInput.value = '';
+    if (catInput) catInput.value = '';
+    if (urlInput) urlInput.value = '';
+    if (colorInput) colorInput.value = 'brand';
+    if (deleteBtn) deleteBtn.style.display = 'none';
+  }
+
+  modal.style.display = 'flex';
+}
+
+function closeBrandModal() {
+  const modal = document.getElementById('brand-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+async function saveBrand(e) {
+  if (e && e.preventDefault) e.preventDefault();
+
+  const idInput = document.getElementById('brand-edit-id');
+  const nameInput = document.getElementById('brand-name');
+  const catInput = document.getElementById('brand-category');
+  const urlInput = document.getElementById('brand-url');
+  const colorInput = document.getElementById('brand-color');
+  const saveBtn = document.getElementById('brand-save-btn');
+
+  const brandId = idInput ? idInput.value.trim() : '';
+  const brandData = {
+    name: nameInput ? nameInput.value.trim() : '',
+    category: catInput ? catInput.value.trim() : '',
+    url: urlInput ? urlInput.value.trim() : '',
+    color: colorInput ? colorInput.value : 'brand'
+  };
+
+  if (!brandData.name || !brandData.category) {
+    alert('Brand Name and Category are required.');
+    return;
+  }
+
+  const isEdit = Boolean(brandId);
+  const method = isEdit ? 'PATCH' : 'POST';
+  if (isEdit) brandData.id = brandId;
+
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+  }
+
+  try {
+    const res = await fetch('/api/content?type=brands', {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify(brandData)
+    });
+
+    if (res.ok) {
+      showToast(isEdit ? 'Brand updated successfully!' : 'New brand added to portfolio!');
+      closeBrandModal();
+      await loadAdminBrands();
+    } else {
+      const err = await res.json();
+      alert('Failed to save brand: ' + (err.error || res.statusText));
+    }
+  } catch (err) {
+    console.error('Error saving brand:', err);
+    alert('Error saving brand: ' + err.message);
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save Brand';
+    }
+  }
+}
+
+async function deleteCurrentBrand() {
+  const idInput = document.getElementById('brand-edit-id');
+  const brandId = idInput ? idInput.value.trim() : '';
+  if (!brandId) return;
+  await deleteBrandById(brandId);
+  closeBrandModal();
+}
+
+async function deleteBrandById(brandId) {
+  if (!confirm('Are you sure you want to remove this brand from the portfolio showcase?')) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/content?type=brands&id=${encodeURIComponent(brandId)}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (res.ok) {
+      showToast('Brand removed from portfolio');
+      await loadAdminBrands();
+    } else {
+      alert('Failed to delete brand.');
+    }
+  } catch (err) {
+    console.error('Error deleting brand:', err);
+    alert('Error deleting brand: ' + err.message);
+  }
+}
+
+// Window global exports for Portfolio Brands CMS
+window.loadAdminBrands = loadAdminBrands;
+window.renderAdminBrands = renderAdminBrands;
+window.openBrandModal = openBrandModal;
+window.closeBrandModal = closeBrandModal;
+window.saveBrand = saveBrand;
+window.deleteCurrentBrand = deleteCurrentBrand;
+window.deleteBrandById = deleteBrandById;

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "brand-1",
+    "name": "GI Education",
+    "category": "Study Abroad & Visa",
+    "url": "https://www.gieducationoverseas.com",
+    "color": "brand"
+  },
+  {
+    "id": "brand-2",
+    "name": "IICT India",
+    "category": "10k+ Student Portal",
+    "url": "https://iict-india.org/",
+    "color": "orange"
+  },
+  {
+    "id": "brand-3",
+    "name": "The Mendes Legal",
+    "category": "Corporate Law Practice",
+    "url": "https://themendeslegal.com/",
+    "color": "purple"
+  },
+  {
+    "id": "brand-4",
+    "name": "Filmy Chaupal",
+    "category": "3.2M+ Cinema Portal",
+    "url": "https://filmychaupal.com/",
+    "color": "magenta"
+  },
+  {
+    "id": "brand-5",
+    "name": "Khabar Khojo",
+    "category": "4.5M+ News Readers",
+    "url": "https://khabarkhojo.com/",
+    "color": "brand"
+  },
+  {
+    "id": "brand-6",
+    "name": "Winners Win",
+    "category": "5.6x ROAS Funnels",
+    "url": "https://winnerswin.in/",
+    "color": "emerald"
+  }
+]

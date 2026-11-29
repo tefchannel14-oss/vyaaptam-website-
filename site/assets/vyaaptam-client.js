@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMonkeyMascotCursor();
   initThemeController();
   initServicesMegaDropdown();
+  initPortfolioBrandsSync();
 });
 
 /* ==========================================================================
@@ -738,10 +739,18 @@ async function initDynamicSettingsSync() {
       });
     }
 
-    // 5. Dynamic Announcement Banner
-    const existingBanner = document.getElementById('vyaaptam-top-announcement');
-    if (settings.announcement_active && settings.announcement_text) {
-      if (!existingBanner) {
+    // 5. Dynamic Announcement Banner (Never show on Home page; never duplicate)
+    const isHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === '';
+    const existingBanner = document.getElementById('vyaaptam-top-announcement') || document.getElementById('top-announcement-bar');
+
+    if (isHomePage) {
+      if (existingBanner) existingBanner.remove();
+    } else if (settings.announcement_active && settings.announcement_text) {
+      if (existingBanner) {
+        existingBanner.id = 'vyaaptam-top-announcement';
+        const span = existingBanner.querySelector('span');
+        if (span) span.textContent = settings.announcement_text;
+      } else {
         const banner = document.createElement('div');
         banner.id = 'vyaaptam-top-announcement';
         banner.style.cssText = 'width: 100%; background-color: #1b1533 !important; color: #ffffff !important; padding: 10px 16px; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; border-bottom: 1px solid #2d2252; position: relative; z-index: 40;';
@@ -752,8 +761,6 @@ async function initDynamicSettingsSync() {
           </a>
         `;
         document.body.prepend(banner);
-      } else {
-        existingBanner.querySelector('span').textContent = settings.announcement_text;
       }
     } else if (existingBanner) {
       existingBanner.remove();
@@ -1334,5 +1341,53 @@ function initServicesMegaDropdown() {
       `;
       parentLi.appendChild(sub);
     }
+  }
+}
+
+/* ==========================================================================
+   19. PORTFOLIO BRANDS DYNAMIC SYNC
+   ========================================================================== */
+async function initPortfolioBrandsSync() {
+  const grid = document.getElementById('portfolio-brands-grid');
+  if (!grid) return;
+
+  try {
+    const res = await fetch('/api/content?type=brands');
+    if (!res.ok) return;
+    const data = await res.json();
+    const items = data.items;
+    if (!items || !items.length) return;
+
+    function getColorClasses(color) {
+      switch (color) {
+        case 'orange':
+          return { border: 'hover:border-orange/40', text: 'group-hover:text-orange' };
+        case 'purple':
+          return { border: 'hover:border-purple-600/40', text: 'group-hover:text-purple-700' };
+        case 'magenta':
+          return { border: 'hover:border-magenta/40', text: 'group-hover:text-magenta' };
+        case 'emerald':
+          return { border: 'hover:border-emerald-600/40', text: 'group-hover:text-emerald-700' };
+        case 'cyan':
+          return { border: 'hover:border-cyan-500/40', text: 'group-hover:text-cyan-600' };
+        case 'brand':
+        default:
+          return { border: 'hover:border-brand/40', text: 'group-hover:text-brand' };
+      }
+    }
+
+    grid.innerHTML = items.map(b => {
+      const cls = getColorClasses(b.color);
+      const url = b.url || '#';
+      const targetAttr = (url && url.startsWith('http')) ? 'target="_blank" rel="noopener noreferrer"' : '';
+      return `
+        <a href="${url}" ${targetAttr} class="group card p-3.5 sm:p-4 bg-white border border-line rounded-2xl ${cls.border} hover:shadow-md transition text-center flex flex-col justify-center">
+          <span class="text-xs sm:text-sm font-bold text-ink ${cls.text} transition block truncate">${b.name}</span>
+          <span class="text-[10px] sm:text-[11px] text-muted block mt-0.5 truncate">${b.category || 'Growth Client'}</span>
+        </a>
+      `;
+    }).join('');
+  } catch (err) {
+    // Keep server-rendered static brands as graceful fallback
   }
 }

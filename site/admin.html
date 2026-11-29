@@ -182,6 +182,15 @@
 
           <button type="button" class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition text-ink/70 hover:bg-sand">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+              <path d="M3 6h18"></path>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            Portfolio Brands
+          </button>
+
+          <button type="button" class="flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition text-ink/70 hover:bg-sand">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
@@ -618,6 +627,38 @@
             </div>
             <div id="admin-team-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <!-- Dynamically populated via renderAdminTeam() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
+             TAB: PORTFOLIO BRANDS & PARTNERS
+             ================================================================= -->
+        <section id="tab-brands" style="display:none;">
+          <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-3xl font-semibold">Portfolio Partner Brands</h2>
+              <p class="text-sm text-muted">Manage the high-performance client brands and portal logos showcased on your /portfolio page.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="/portfolio" target="_blank" class="btn-ghost text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0 bg-sand hover:bg-line">
+                View Live Portfolio ↗
+              </a>
+              <button type="button" onclick="openBrandModal()" class="btn-brand text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+                Add New Brand
+              </button>
+            </div>
+          </div>
+
+          <!-- Brands Cards Grid -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold uppercase tracking-wider text-muted">Active Showcase Brands (<span id="admin-brands-count">0</span>):</p>
+              <span class="text-xs text-muted">Responsive grid on /portfolio updates in real-time</span>
+            </div>
+            <div id="admin-brands-grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <!-- Dynamically populated via renderBrandsTable() -->
             </div>
           </div>
         </section>
@@ -1064,6 +1105,61 @@
             <button type="button" onclick="closeTeamModal()" class="btn-ghost py-2 px-4 text-xs">Cancel</button>
             <button type="submit" id="team-save-btn" class="btn-brand py-2.5 px-6 text-xs flex items-center gap-1.5 font-semibold">
               Save Team Member
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ADD / EDIT PORTFOLIO BRAND
+       ========================================================================= -->
+  <div id="brand-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 backdrop-blur-sm p-4" style="display:none;">
+    <div class="card w-full max-w-md p-6 sm:p-8 bg-white shadow-2xl relative animate-rise">
+      <div class="flex items-center justify-between mb-5 pb-3 border-b border-line">
+        <div>
+          <h3 class="text-xl font-bold" id="brand-modal-title">Add Portfolio Brand</h3>
+          <p class="text-xs text-muted mt-0.5">Showcase client partner or high-scale portal on /portfolio.</p>
+        </div>
+        <button type="button" onclick="closeBrandModal()" class="grid size-8 place-items-center rounded-full hover:bg-sand transition text-muted hover:text-ink">
+          ✕
+        </button>
+      </div>
+
+      <form id="brand-form" onsubmit="event.preventDefault(); saveBrand();" class="space-y-4">
+        <input type="hidden" id="brand-edit-id"/>
+        <div>
+          <label for="brand-name" class="form-label text-xs font-semibold">Brand / Client Name *</label>
+          <input type="text" id="brand-name" required placeholder="e.g. GI Education" class="form-input text-sm"/>
+        </div>
+        <div>
+          <label for="brand-category" class="form-label text-xs font-semibold">Category / Subtitle *</label>
+          <input type="text" id="brand-category" required placeholder="e.g. Study Abroad &amp; Visa or 10k+ Student Portal" class="form-input text-sm"/>
+        </div>
+        <div>
+          <label for="brand-url" class="form-label text-xs font-semibold">Target Website URL *</label>
+          <input type="url" id="brand-url" required placeholder="https://www.example.com" class="form-input text-sm"/>
+        </div>
+        <div>
+          <label for="brand-color" class="form-label text-xs font-semibold">Accent / Hover Theme Color</label>
+          <select id="brand-color" class="form-input text-sm">
+            <option value="brand">Brand Indigo (Default)</option>
+            <option value="orange">Sunset Orange</option>
+            <option value="purple">Royal Purple</option>
+            <option value="magenta">Bold Magenta</option>
+            <option value="emerald">Emerald Growth Green</option>
+            <option value="cyan">Tech Cyan</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between pt-4 border-t border-line mt-6">
+          <button type="button" id="brand-delete-btn" onclick="deleteCurrentBrand()" class="text-xs font-semibold text-red-600 hover:underline" style="display:none;">
+            Delete Brand
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeBrandModal()" class="btn-ghost py-2 px-4 text-xs">Cancel</button>
+            <button type="submit" id="brand-save-btn" class="btn-brand py-2.5 px-6 text-xs flex items-center gap-1.5 font-semibold">
+              Save Brand
             </button>
           </div>
         </div>

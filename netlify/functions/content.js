@@ -5,6 +5,26 @@ const { getSupabaseClient, getServicesStore, getBlogStore, getSeoStore, getSetti
 
 const TEAM_FILE = path.join(__dirname, '../../site/data/team.json');
 const SETTINGS_FILE = path.join(__dirname, '../../site/data/settings.json');
+const BRANDS_FILE = path.join(__dirname, '../../site/data/brands.json');
+
+function getBrandsStore() {
+  try {
+    if (fs.existsSync(BRANDS_FILE)) {
+      return JSON.parse(fs.readFileSync(BRANDS_FILE, 'utf8'));
+    }
+  } catch(e) {}
+  return [];
+}
+
+function saveBrandsStore(data) {
+  try {
+    const dir = path.dirname(BRANDS_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(BRANDS_FILE, JSON.stringify(data, null, 2), 'utf8');
+  } catch(e) {
+    console.error('Failed to save brands file:', e);
+  }
+}
 
 function getTeamStore() {
   try {
@@ -142,6 +162,11 @@ exports.handler = async (event) => {
         return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ items: team }) };
       }
 
+      if (type === 'brands') {
+        const brands = getBrandsStore();
+        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ items: brands }) };
+      }
+
       return {
         statusCode: 400,
         headers: CORS_HEADERS,
@@ -221,6 +246,20 @@ exports.handler = async (event) => {
         saveTeamStore(team);
         return { statusCode: 201, headers: CORS_HEADERS, body: JSON.stringify({ success: true, item: newMember }) };
       }
+
+      if (type === 'brands') {
+        const brands = getBrandsStore();
+        const newBrand = {
+          id: 'brand-' + Date.now(),
+          name: data.name || 'New Brand',
+          category: data.category || 'Growth Client',
+          url: data.url || '',
+          color: data.color || 'brand'
+        };
+        brands.push(newBrand);
+        saveBrandsStore(brands);
+        return { statusCode: 201, headers: CORS_HEADERS, body: JSON.stringify({ success: true, item: newBrand }) };
+      }
     }
 
     // -------------------------------------------------------------
@@ -299,6 +338,17 @@ exports.handler = async (event) => {
         }
         return { statusCode: 404, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Team member not found.' }) };
       }
+
+      if (type === 'brands') {
+        const brands = getBrandsStore();
+        const idx = brands.findIndex(b => b.id === data.id);
+        if (idx !== -1) {
+          brands[idx] = { ...brands[idx], ...data };
+          saveBrandsStore(brands);
+          return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ success: true, item: brands[idx] }) };
+        }
+        return { statusCode: 404, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Brand not found.' }) };
+      }
     }
 
     // -------------------------------------------------------------
@@ -308,6 +358,14 @@ exports.handler = async (event) => {
       const { id } = query;
       if (!id) {
         return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Item ID is required.' }) };
+      }
+
+      if (type === 'brands') {
+        const targetId = id || (event.body ? (typeof event.body === 'string' ? JSON.parse(event.body).id : event.body.id) : null);
+        let brands = getBrandsStore();
+        brands = brands.filter(b => String(b.id) !== String(targetId));
+        saveBrandsStore(brands);
+        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ success: true, message: 'Brand removed.' }) };
       }
 
       if (type === 'team') {
