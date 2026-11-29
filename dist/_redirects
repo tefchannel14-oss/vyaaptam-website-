@@ -1,0 +1,76 @@
+# ------------------------------------------------------------------------------
+# Domain Canonicalization (Strict 1 Canonical Version: www -> non-www)
+# ------------------------------------------------------------------------------
+https://www.vyaaptam.com/*     https://vyaaptam.com/:splat        301!
+http://www.vyaaptam.com/*      https://vyaaptam.com/:splat        301!
+http://vyaaptam.com/*          https://vyaaptam.com/:splat        301!
+
+# ------------------------------------------------------------------------------
+# 301 Permanent Redirects: SEO Link Juice & Backlink Preservation
+# ------------------------------------------------------------------------------
+/about-us                      /about                             301!
+/about-us/                     /about                             301!
+/about-us.html                 /about                             301!
+/contact-us                    /contact                           301!
+/contact-us/                   /contact                           301!
+/contact-us.html               /contact                           301!
+/our-services                  /services                          301!
+/our-services/                 /services                          301!
+/services/                     /services                          301!
+/our-team                      /about                             301!
+/team                          /about                             301!
+/case-studies                  /portfolio                         301!
+/case-studies/                 /portfolio                         301!
+/work                          /portfolio                         301!
+/portfolio/                    /portfolio                         301!
+/careers                       /career                            301!
+/careers/                      /career                            301!
+/jobs                          /career                            301!
+/career/                       /career                            301!
+/seo-calculator                /portfolio                         301!
+/digital-marketing             /services/seo                      301!
+/digital-marketing/            /services/seo                      301!
+/digital-marketing-services    /services                          301!
+/seo-services                  /services/seo                      301!
+/social-media-marketing-agency /services/social-media-marketing   301!
+/web-development               /services/custom-web-development   301!
+/website-development           /services/custom-web-development   301!
+/gst-filing                    /services/gst-itr                  301!
+/company-incorporation         /services/company-registration     301!
+/ahmedabad                     /digital-marketing-agency-in-ahmedabad 301!
+/ahmedabad/                    /digital-marketing-agency-in-ahmedabad 301!
+/delhi                         /digital-marketing-agency-in-delhi 301!
+/delhi/                        /digital-marketing-agency-in-delhi 301!
+/amroha                        /digital-marketing-agency-in-amroha 301!
+/amroha/                       /digital-marketing-agency-in-amroha 301!
+/services/marketing-automation /services/marketing-automation-services 301!
+/services/marketing-automation/ /services/marketing-automation-services 301!
+/marketing-automation          /services/marketing-automation-services 301!
+/automation                    /services/marketing-automation-services 301!
+/blog/7-proven-secrets-to-hiring-the-right-marketing-agency /blog/how-to-choose-a-digital-marketing-company-in-ahmedabad 301!
+/feed                          /blog                              301!
+/rss                           /blog                              301!
+
+# ------------------------------------------------------------------------------
+# Core Application Rewrites & Clean URL Handlers
+# ------------------------------------------------------------------------------
+/api/*                         /.netlify/functions/:splat         200
+/services                      /services.html                     200
+/services/:slug                /services/:slug.html               200
+/portfolio                     /portfolio.html                    200
+/career                        /career.html                       200
+/about                         /about.html                        200
+/blog                          /blog.html                         200
+/blog/:slug                    /blog/:slug.html                   200
+/contact                       /contact.html                      200
+/digital-marketing-agency-in-ahmedabad /digital-marketing-agency-in-ahmedabad.html 200
+/digital-marketing-agency-in-delhi     /digital-marketing-agency-in-delhi.html 200
+/digital-marketing-agency-in-amroha    /digital-marketing-agency-in-amroha.html 200
+/locations                     /locations.html                    200
+/admin                         /admin.html                        200
+/assets/*                      /assets/vyaaptam-client.js         200
+
+# ------------------------------------------------------------------------------
+# Custom 404 Page Rule
+# ------------------------------------------------------------------------------
+/*                             /404.html                          404

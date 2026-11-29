@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+Allow: /services
+Allow: /login
+Allow: /register
+
+# Disallowed Authenticated Portals & Internal Endpoints
+Disallow: /admin
+Disallow: /provider
+Disallow: /customer
+Disallow: /technician
+Disallow: /invoices
+Disallow: /bookings
+Disallow: /api
+
+# Host Directive
+Host: https://vyaaptam.com
+
+# Sitemap Directive
+Sitemap: https://vyaaptam.com/sitemap.xml

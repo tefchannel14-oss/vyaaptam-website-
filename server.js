@@ -25,7 +25,7 @@ const contentHandler = require('./netlify/functions/content').handler;
 const uploadHandler = require('./netlify/functions/upload').handler;
 
 const PORT = process.env.PORT || 3000;
-const SITE_DIR = path.join(__dirname, 'site');
+const SITE_DIR = fs.existsSync(path.join(__dirname, 'dist')) ? path.join(__dirname, 'dist') : path.join(__dirname, 'site');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
