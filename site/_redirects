@@ -1,9 +1,38 @@
-/api/*  /.netlify/functions/:splat  200
-/services  /services.html  200
-/services/:slug  /services/:slug.html  200
-/about  /about.html  200
-/blog  /blog.html  200
-/blog/:slug  /blog/:slug.html  200
-/contact  /contact.html  200
-/admin  /admin.html  200
-/assets/*  /assets/vyaaptam-client.js  200
+# ------------------------------------------------------------------------------
+# 301 Permanent Redirects: SEO Link Juice & Backlink Preservation
+# ------------------------------------------------------------------------------
+/about-us                      /about                             301!
+/about-us/                     /about                             301!
+/about-us.html                 /about                             301!
+/contact-us                    /contact                           301!
+/contact-us/                   /contact                           301!
+/contact-us.html               /contact                           301!
+/our-services                  /services                          301!
+/our-services/                 /services                          301!
+/services/                     /services                          301!
+/our-team                      /about                             301!
+/team                          /about                             301!
+/digital-marketing             /services/seo                      301!
+/digital-marketing/            /services/seo                      301!
+/digital-marketing-services    /services                          301!
+/seo-services                  /services/seo                      301!
+/social-media-marketing-agency /services/social-media-marketing   301!
+/web-development               /services/custom-web-development   301!
+/website-development           /services/custom-web-development   301!
+/gst-filing                    /services/gst-itr                  301!
+/company-incorporation         /services/company-registration     301!
+/feed                          /blog                              301!
+/rss                           /blog                              301!
+
+# ------------------------------------------------------------------------------
+# Core Application Rewrites & Clean URL Handlers
+# ------------------------------------------------------------------------------
+/api/*                         /.netlify/functions/:splat         200
+/services                      /services.html                     200
+/services/:slug                /services/:slug.html               200
+/about                         /about.html                        200
+/blog                          /blog.html                         200
+/blog/:slug                    /blog/:slug.html                   200
+/contact                       /contact.html                      200
+/admin                         /admin.html                        200
+/assets/*                      /assets/vyaaptam-client.js         200

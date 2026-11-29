@@ -111,6 +111,49 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  // 1c. 301 Permanent Redirects for Legacy URLs & SEO Link Juice Preservation
+  const LEGACY_301_MAP = {
+    '/about-us': '/about',
+    '/about-us.html': '/about',
+    '/about-us.php': '/about',
+    '/contact-us': '/contact',
+    '/contact-us.html': '/contact',
+    '/contact-us.php': '/contact',
+    '/our-services': '/services',
+    '/our-services.html': '/services',
+    '/our-team': '/about',
+    '/team': '/about',
+    '/digital-marketing': '/services/seo',
+    '/digital-marketing-services': '/services',
+    '/seo-services': '/services/seo',
+    '/social-media-marketing-agency': '/services/social-media-marketing',
+    '/web-development': '/services/custom-web-development',
+    '/website-development': '/services/custom-web-development',
+    '/gst-filing': '/services/gst-itr',
+    '/company-incorporation': '/services/company-registration',
+    '/feed': '/blog',
+    '/rss': '/blog'
+  };
+
+  const cleanPath = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;
+  const lowerPath = cleanPath.toLowerCase();
+
+  if (LEGACY_301_MAP[lowerPath]) {
+    res.writeHead(301, {
+      'Location': LEGACY_301_MAP[lowerPath] + (parsedUrl.search || ''),
+      'Cache-Control': 'public, max-age=31536000'
+    });
+    return res.end();
+  }
+
+  if (pathname.length > 1 && pathname.endsWith('/') && !pathname.startsWith('/api/')) {
+    res.writeHead(301, {
+      'Location': cleanPath + (parsedUrl.search || ''),
+      'Cache-Control': 'public, max-age=31536000'
+    });
+    return res.end();
+  }
+
   // 2. Static File Resolution with Clean URLs
   if (pathname === '/') {
     pathname = '/index.html';
