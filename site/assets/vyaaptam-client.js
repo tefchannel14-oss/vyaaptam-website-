@@ -588,7 +588,7 @@ function initForms() {
 }
 
 /* ==========================================================================
-   7. DYNAMIC SEO & METADATA SYNC
+   7. DYNAMIC SEO, CANONICAL & SOCIAL METADATA SYNC (SPA-Ready)
    ========================================================================== */
 async function initDynamicSeoSync() {
   try {
@@ -597,12 +597,41 @@ async function initDynamicSeoSync() {
     if (route.endsWith('/') && route.length > 1) route = route.slice(0, -1);
     if (!route) route = '/';
 
+    const fullCanonical = 'https://vyaaptam.com' + (route === '/' ? '/' : route);
+
+    // Dynamic Canonical & OG URL Sync
+    let canonLink = document.querySelector('link[rel="canonical"]');
+    if (!canonLink) {
+      canonLink = document.createElement('link');
+      canonLink.rel = 'canonical';
+      document.head.appendChild(canonLink);
+    }
+    canonLink.href = fullCanonical;
+
+    let ogUrl = document.querySelector('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = fullCanonical;
+
+    // Fetch dynamic SEO overrides if configured in backend/CMS
     const res = await fetch(`/api/content?type=seo&route=${encodeURIComponent(route)}`);
     if (res.ok) {
       const data = await res.json();
       if (data && data.item) {
         const item = data.item;
-        if (item.meta_title) document.title = item.meta_title;
+        if (item.meta_title) {
+          document.title = item.meta_title;
+          
+          let ogTitle = document.querySelector('meta[property="og:title"]');
+          if (ogTitle) ogTitle.content = item.meta_title;
+
+          let twTitle = document.querySelector('meta[name="twitter:title"]');
+          if (twTitle) twTitle.content = item.meta_title;
+        }
+
         if (item.meta_description) {
           let metaDesc = document.querySelector('meta[name="description"]');
           if (!metaDesc) {
@@ -614,16 +643,42 @@ async function initDynamicSeoSync() {
 
           let ogDesc = document.querySelector('meta[property="og:description"]');
           if (ogDesc) ogDesc.content = item.meta_description;
+
+          let twDesc = document.querySelector('meta[name="twitter:description"]');
+          if (twDesc) twDesc.content = item.meta_description;
         }
-        if (item.meta_title) {
-          let ogTitle = document.querySelector('meta[property="og:title"]');
-          if (ogTitle) ogTitle.content = item.meta_title;
+
+        if (item.og_image) {
+          let ogImg = document.querySelector('meta[property="og:image"]');
+          if (ogImg) ogImg.content = item.og_image;
+
+          let twImg = document.querySelector('meta[name="twitter:image"]');
+          if (twImg) twImg.content = item.og_image;
         }
       }
     }
   } catch (err) {
     // Graceful offline fallback
   }
+}
+
+// Attach SPA route change listeners (popstate and pushState/replaceState interception)
+if (typeof window !== 'undefined' && !window.__vyaaptamSpaSeoHooked) {
+  window.__vyaaptamSpaSeoHooked = true;
+  window.addEventListener('popstate', () => initDynamicSeoSync());
+
+  ['pushState', 'replaceState'].forEach(method => {
+    const original = history[method];
+    if (original) {
+      history[method] = function(...args) {
+        const result = original.apply(this, args);
+        try {
+          setTimeout(initDynamicSeoSync, 50);
+        } catch (e) {}
+        return result;
+      };
+    }
+  });
 }
 
 /* ==========================================================================
