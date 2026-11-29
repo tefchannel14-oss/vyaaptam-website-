@@ -54,6 +54,25 @@ function initMobileNav() {
   const mobileNav = document.getElementById('mobile-nav');
   if (!toggleBtn || !mobileNav) return;
 
+  // Guarantee Portfolio & Career exist in mobile navigation
+  const mobileUl = mobileNav.querySelector('ul');
+  if (mobileUl) {
+    if (!mobileUl.querySelector('a[href="/portfolio"]')) {
+      const servicesLi = mobileUl.querySelector('a[href="/services"]')?.closest('li');
+      const portLi = document.createElement('li');
+      portLi.innerHTML = '<a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/portfolio">Portfolio</a>';
+      if (servicesLi) servicesLi.after(portLi);
+      else mobileUl.appendChild(portLi);
+    }
+    if (!mobileUl.querySelector('a[href="/career"]')) {
+      const contactLi = mobileUl.querySelector('a[href="/contact"]')?.closest('li');
+      const careerLi = document.createElement('li');
+      careerLi.innerHTML = '<a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/career">Career</a>';
+      if (contactLi) contactLi.before(careerLi);
+      else mobileUl.appendChild(careerLi);
+    }
+  }
+
   function toggleMenu(open) {
     const isExpanded = open !== undefined ? open : toggleBtn.getAttribute('aria-expanded') !== 'true';
     toggleBtn.setAttribute('aria-expanded', String(isExpanded));
@@ -258,19 +277,34 @@ function initTestimonialSlider() {
 
   const testimonials = [
     {
-      quote: "Our clinic website used to get maybe two enquiries a month. Six months of local SEO later, the phone actually rings — and the Google Business Profile does half the work.",
-      name: "Dr. Krupa Joshi",
-      company: "Smile Studio Dental, Maninagar"
+      quote: "Our student visa inquiries grew by +380% after Vyaaptam revamped our local search dominance and study abroad funnel. Genuine growth team that delivers what they promise.",
+      name: "Admissions & Counseling Lead",
+      company: "GI Education Overseas (gieducationoverseas.com)"
     },
     {
-      quote: "We were paying three different agencies for Google Ads, website updates and GST filing. Vyaaptam consolidated everything into one monthly fee and actually answers the phone.",
-      name: "Hardik Patel",
-      company: "Patel Engineering & Tools, Vatva"
+      quote: "Vyaaptam engineered our high-speed student verification portal handling over 10,000+ certifications with zero downtime and sub-second performance.",
+      name: "Academic Directorate",
+      company: "IICT India (iict-india.org)"
     },
     {
-      quote: "They built our Shopify store in under three weeks and ran our Diwali launch campaign. Sales beat our target by 40% — smooth execution throughout.",
-      name: "Ananya Roy",
-      company: "Aroma Artisans, Prahlad Nagar"
+      quote: "For our corporate legal practice, brand authority and high-ticket trust are vital. Vyaaptam built a digital presence that reflects our stature.",
+      name: "Senior Partner",
+      company: "The Mendes Legal (themendeslegal.com)"
+    },
+    {
+      quote: "From viral pop-culture meme campaigns to rapid Google News indexing, Vyaaptam drove our monthly readership past 3.2 Million. Exceptional momentum.",
+      name: "Managing Editor",
+      company: "Filmy Chaupal (filmychaupal.com)"
+    },
+    {
+      quote: "Our Hindi digital journalism platform needed ultra-fast loading and Google Discover ranking. Vyaaptam engineered a high-RPM portal serving 4.5M+ readers.",
+      name: "Editor-in-Chief",
+      company: "Khabar Khojo (khabarkhojo.com)"
+    },
+    {
+      quote: "Our leadership coaching cohorts consistently achieve 5.6x ROAS through Vyaaptam's paid Meta and Google funnels combined with automated WhatsApp qualification.",
+      name: "Program Founder",
+      company: "Winners Win (winnerswin.in)"
     }
   ];
 
@@ -1208,9 +1242,9 @@ function initServicesMegaDropdown() {
           </ul>
         </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-line dark:border-white/10 flex items-center justify-between text-xs">
-        <span class="text-muted">Need an integrated growth retainer?</span>
-        <a href="/services" class="font-bold text-brand hover:underline flex items-center gap-1">View All 15 Services in Directory →</a>
+      <div class="mt-4 pt-3 border-t border-line dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <a href="/portfolio" class="font-bold text-brand hover:underline flex items-center gap-1.5">🏆 View Live Client Portfolio &amp; Case Studies →</a>
+        <a href="/services" class="font-bold text-ink dark:text-white hover:underline flex items-center gap-1">All 15 Services Directory →</a>
       </div>
     </div>
   `;
@@ -1237,6 +1271,9 @@ function initServicesMegaDropdown() {
         <a href="/services/company-registration" class="block py-1 text-xs text-muted hover:text-ink">→ Company Registration (Pvt Ltd)</a>
         <a href="/services/gst-itr" class="block py-1 text-xs text-muted hover:text-ink">→ GST &amp; ITR Statutory Filing</a>
         <a href="/services/trademark-iso" class="block py-1 text-xs text-muted hover:text-ink">→ Trademark &amp; ISO Protection</a>
+        <div class="pt-2 border-t border-line/50 mt-1">
+          <a href="/portfolio" class="block py-1.5 text-xs font-bold text-brand">🏆 View Client Portfolio &amp; Results →</a>
+        </div>
       `;
       parentLi.appendChild(sub);
     }
