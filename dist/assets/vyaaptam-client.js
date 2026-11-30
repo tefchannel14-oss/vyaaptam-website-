@@ -537,7 +537,12 @@ function initForms() {
         return;
       }
 
-      // Collect data
+      // Collect data with stored UTM marketing parameters
+      let utmData = {};
+      try {
+        utmData = JSON.parse(sessionStorage.getItem('vyaaptam_utm') || '{}');
+      } catch (err) {}
+
       const formData = new FormData(form);
       const payload = {
         name: formData.get('name'),
@@ -547,7 +552,14 @@ function initForms() {
         service: formData.get('service') || '',
         budget: formData.get('budget') || '',
         message: formData.get('message'),
-        source_page: window.location.pathname
+        source_page: window.location.pathname,
+        utm_source: utmData.utm_source || '',
+        utm_medium: utmData.utm_medium || '',
+        utm_campaign: utmData.utm_campaign || '',
+        utm_content: utmData.utm_content || '',
+        utm_term: utmData.utm_term || '',
+        gclid: utmData.gclid || '',
+        fbclid: utmData.fbclid || ''
       };
 
       // Set Loading State
@@ -570,6 +582,27 @@ function initForms() {
         const result = await response.json();
 
         if (response.ok && result.success) {
+          // Track Conversion Event across GA4 / GTM / Meta Pixel
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'generate_lead',
+            lead_service: payload.service,
+            lead_budget: payload.budget,
+            page_location: window.location.href
+          });
+          if (typeof gtag === 'function') {
+            gtag('event', 'generate_lead', {
+              service_category: payload.service,
+              value: payload.budget,
+              currency: 'INR'
+            });
+          }
+          if (typeof fbq === 'function') {
+            fbq('track', 'Lead', {
+              content_category: payload.service,
+              content_name: 'Contact Form Submission'
+            });
+          }
           // Success View matching original website styling
           const successContainer = document.createElement('div');
           successContainer.setAttribute('role', 'status');
@@ -1079,29 +1112,79 @@ async function handleBlogSubscribe(e) {
 window.handleBlogSubscribe = handleBlogSubscribe;
 
 /* ==========================================================================
-   14. DYNAMIC ANALYTICS & TRACKING ENGINE (GA4, Clarity, GSC)
+   14. DYNAMIC ANALYTICS & TRACKING ENGINE (GTM, GA4, Meta Pixel, Clarity, GSC)
    ========================================================================== */
 function initAnalytics() {
+  // Capture First-Touch UTM & Ad Click Parameters
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'];
+    let utmObj = JSON.parse(sessionStorage.getItem('vyaaptam_utm') || '{}');
+    let hasNewUtm = false;
+    utmKeys.forEach(k => {
+      if (params.has(k)) {
+        utmObj[k] = params.get(k);
+        hasNewUtm = true;
+      }
+    });
+    if (hasNewUtm) {
+      sessionStorage.setItem('vyaaptam_utm', JSON.stringify(utmObj));
+    }
+  } catch (e) {}
+
+  // Initialize Global Click Trackers (WhatsApp, Phone, CTA)
+  initGlobalConversionTrackers();
+
   fetch('/api/content?type=settings')
     .then(r => r.json())
     .then(data => {
       const s = data.item || data.settings || {};
-      // 1. Google Analytics 4 (GA4)
-      if (s.ga4_id && s.ga4_id.startsWith('G-')) {
-        if (!document.getElementById('ga4-script')) {
-          const gaScript = document.createElement('script');
-          gaScript.id = 'ga4-script';
-          gaScript.async = true;
-          gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
-          document.head.appendChild(gaScript);
 
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', s.ga4_id);
-        }
+      // 1. Google Tag Manager (GTM)
+      if (s.gtm_id && s.gtm_id.startsWith('GTM-') && !document.getElementById('gtm-script')) {
+        const gtmScript = document.createElement('script');
+        gtmScript.id = 'gtm-script';
+        gtmScript.text = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${s.gtm_id}');`;
+        document.head.appendChild(gtmScript);
       }
-      // 2. Microsoft Clarity (Heatmaps & Session Replays)
+
+      // 2. Google Analytics 4 (GA4)
+      if (s.ga4_id && s.ga4_id.startsWith('G-') && !document.getElementById('ga4-script')) {
+        const gaScript = document.createElement('script');
+        gaScript.id = 'ga4-script';
+        gaScript.async = true;
+        gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
+        document.head.appendChild(gaScript);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', s.ga4_id);
+      }
+
+      // 3. Meta (Facebook) Pixel
+      if (s.meta_pixel_id && !document.getElementById('fb-pixel-script')) {
+        const fbScript = document.createElement('script');
+        fbScript.id = 'fb-pixel-script';
+        fbScript.text = `!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${s.meta_pixel_id}');
+fbq('track', 'PageView');`;
+        document.head.appendChild(fbScript);
+      }
+
+      // 4. Microsoft Clarity (Heatmaps & Session Replays)
       if (s.clarity_id && !document.getElementById('clarity-script')) {
         const cScript = document.createElement('script');
         cScript.id = 'clarity-script';
@@ -1109,7 +1192,8 @@ function initAnalytics() {
         cScript.text = `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${s.clarity_id}");`;
         document.head.appendChild(cScript);
       }
-      // 3. Google Search Console (GSC) Verification Tag
+
+      // 5. Google Search Console (GSC) Verification Tag
       if (s.gsc_verification && !document.querySelector('meta[name="google-site-verification"]')) {
         const meta = document.createElement('meta');
         meta.name = 'google-site-verification';
@@ -1118,6 +1202,56 @@ function initAnalytics() {
       }
     })
     .catch(() => {});
+}
+
+function initGlobalConversionTrackers() {
+  // WhatsApp Clicks
+  document.querySelectorAll('a[href*="wa.me"]').forEach(el => {
+    el.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'contact_whatsapp',
+        link_url: el.href,
+        page_location: window.location.href
+      });
+      if (typeof gtag === 'function') {
+        gtag('event', 'contact_whatsapp', { method: 'WhatsApp', page_location: window.location.href });
+      }
+      if (typeof fbq === 'function') {
+        fbq('trackCustom', 'WhatsAppContact');
+      }
+    });
+  });
+
+  // Direct Phone Calls
+  document.querySelectorAll('a[href^="tel:"]').forEach(el => {
+    el.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'contact_phone',
+        phone_number: el.href,
+        page_location: window.location.href
+      });
+      if (typeof gtag === 'function') {
+        gtag('event', 'contact_phone', { method: 'Phone', page_location: window.location.href });
+      }
+      if (typeof fbq === 'function') {
+        fbq('trackCustom', 'PhoneCallContact');
+      }
+    });
+  });
+
+  // Strategy Call CTAs
+  document.querySelectorAll('a[href="/contact"]').forEach(el => {
+    el.addEventListener('click', () => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'click_strategy_call',
+        button_text: el.innerText.trim(),
+        page_location: window.location.href
+      });
+    });
+  });
 }
 
 /* ==========================================================================

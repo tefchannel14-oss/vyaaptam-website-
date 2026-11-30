@@ -11,7 +11,9 @@
   "announcement_text": "🚀 Test 2026 Promo Active",
   "announcement_active": true,
   "about_image": "/img/about.webp",
+  "gtm_id": "",
   "ga4_id": "",
+  "meta_pixel_id": "",
   "clarity_id": "",
   "gsc_verification": ""
 }

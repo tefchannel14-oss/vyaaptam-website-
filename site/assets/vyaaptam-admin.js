@@ -1743,7 +1743,9 @@ async function loadAdminSettings() {
       setVal('setting-social-instagram', adminSettingsData.social_instagram || 'https://www.instagram.com/vyaaptam/');
       setVal('setting-social-facebook', adminSettingsData.social_facebook || 'https://www.facebook.com/vyaaptam/');
       setVal('setting-announcement-text', adminSettingsData.announcement_text || '🚀 Free 30-minute growth & compliance audit for new businesses.');
+      setVal('setting-gtm-id', adminSettingsData.gtm_id || '');
       setVal('setting-ga4-id', adminSettingsData.ga4_id || '');
+      setVal('setting-pixel-id', adminSettingsData.meta_pixel_id || '');
       setVal('setting-clarity-id', adminSettingsData.clarity_id || '');
       setVal('setting-gsc-verification', adminSettingsData.gsc_verification || '');
 
@@ -1782,7 +1784,9 @@ async function saveAdminSettings() {
     social_facebook: getVal('setting-social-facebook'),
     announcement_text: getVal('setting-announcement-text'),
     announcement_active: annToggle ? annToggle.checked : true,
+    gtm_id: getVal('setting-gtm-id'),
     ga4_id: getVal('setting-ga4-id'),
+    meta_pixel_id: getVal('setting-pixel-id'),
     clarity_id: getVal('setting-clarity-id'),
     gsc_verification: getVal('setting-gsc-verification')
   };

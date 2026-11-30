@@ -510,11 +510,21 @@
                 <h2 class="text-lg font-semibold text-ink">Analytics, Search Console & Heatmaps Tracking</h2>
               </div>
               <p class="text-xs text-muted">Paste your tracking IDs below to track traffic, conversions, search ranking, and user recordings across all website pages automatically.</p>
-              <div class="grid sm:grid-cols-3 gap-4">
+              <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <label class="form-label text-xs">Google Tag Manager (GTM) ID</label>
+                  <input type="text" id="setting-gtm-id" class="form-input text-sm" placeholder="GTM-XXXXXXX"/>
+                  <span class="text-[11px] text-muted">Container ID for all tags management</span>
+                </div>
                 <div>
                   <label class="form-label text-xs">Google Analytics 4 (GA4) ID</label>
                   <input type="text" id="setting-ga4-id" class="form-input text-sm" placeholder="G-XXXXXXXXXX"/>
                   <span class="text-[11px] text-muted">From Google Analytics Measurement ID</span>
+                </div>
+                <div>
+                  <label class="form-label text-xs">Meta (Facebook) Pixel ID</label>
+                  <input type="text" id="setting-pixel-id" class="form-input text-sm" placeholder="e.g. 123456789012345"/>
+                  <span class="text-[11px] text-muted">Meta Business Suite Pixel/Dataset ID</span>
                 </div>
                 <div>
                   <label class="form-label text-xs">Microsoft Clarity Project ID</label>
