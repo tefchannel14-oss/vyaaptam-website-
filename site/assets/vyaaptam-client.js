@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initThemeController();
   initServicesMegaDropdown();
   initPortfolioBrandsSync();
+  initFooterContrast();
 });
 
 /* ==========================================================================
@@ -1259,6 +1260,7 @@ function initThemeController() {
       document.documentElement.setAttribute('data-theme', willBeDark ? 'dark' : 'light');
       localStorage.setItem('vyaaptam_theme', willBeDark ? 'dark' : 'light');
       toggleBtn.innerHTML = willBeDark ? '☀️' : '🌙';
+      initFooterContrast();
     });
 
     const mobileBtn = headerContainer.querySelector('button[aria-controls="mobile-nav"]');
@@ -1478,4 +1480,66 @@ async function initPortfolioBrandsSync() {
   } catch (err) {
     // Keep server-rendered static brands as graceful fallback
   }
+}
+
+/* ==========================================================================
+   20. UNIVERSAL FOOTER CONTRAST GUARANTEE
+   Ensures all footer links, text, and headings maintain high contrast
+   regardless of theme variable flips or browser CSS caching.
+   ========================================================================== */
+function initFooterContrast() {
+  const footer = document.querySelector('footer');
+  if (!footer) return;
+
+  if (!document.getElementById('vyaaptam-footer-contrast-runtime')) {
+    const style = document.createElement('style');
+    style.id = 'vyaaptam-footer-contrast-runtime';
+    style.textContent = `
+      footer, html.dark footer {
+        background-color: #0c0a18 !important;
+        color: #ffffff !important;
+      }
+      footer h3, html.dark footer h3 {
+        color: #ef7a2d !important;
+      }
+      footer ul li a, footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400),
+      html.dark footer ul li a, html.dark footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400) {
+        color: rgba(255, 255, 255, 0.85) !important;
+        transition: color 0.2s ease !important;
+      }
+      footer ul li a:hover, footer a:hover,
+      html.dark footer ul li a:hover, html.dark footer a:hover {
+        color: #ffffff !important;
+      }
+      footer p, footer li, footer span:not(.text-brand):not(.text-orange),
+      html.dark footer p, html.dark footer li, html.dark footer span:not(.text-brand):not(.text-orange) {
+        color: rgba(255, 255, 255, 0.78) !important;
+      }
+      footer .text-paper, footer .text-paper\\/75, footer .text-paper\\/70,
+      footer .text-paper\\/85, footer .text-paper\\/60, footer .text-paper\\/55,
+      html.dark footer .text-paper, html.dark footer .text-paper\\/75, html.dark footer .text-paper\\/70,
+      html.dark footer .text-paper\\/85, html.dark footer .text-paper\\/60, html.dark footer .text-paper\\/55 {
+        color: rgba(255, 255, 255, 0.85) !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // Also directly set inline style properties on links as an absolute guarantee
+  footer.querySelectorAll('ul li a, a:not(.text-brand):not(.text-orange):not(.text-emerald-400)').forEach(a => {
+    a.style.setProperty('color', 'rgba(255, 255, 255, 0.85)', 'important');
+  });
+  footer.querySelectorAll('h3').forEach(h3 => {
+    h3.style.setProperty('color', '#ef7a2d', 'important');
+  });
+  footer.querySelectorAll('p, li:not(:has(a))').forEach(el => {
+    el.style.setProperty('color', 'rgba(255, 255, 255, 0.78)', 'important');
+  });
+}
+
+// Immediate execution if footer already in DOM
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initFooterContrast);
+} else {
+  initFooterContrast();
 }
