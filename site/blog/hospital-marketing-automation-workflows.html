@@ -190,7 +190,6 @@
         
         <!-- Workflow 1 -->
         <section id="inbound-patient-triage" class="space-y-4 scroll-mt-28">
-          <span id="workflow-1" class="sr-only"></span>
           <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink">
             1. The 60-Second Inbound Patient Triage Workflow
           </h2>
@@ -216,7 +215,6 @@
 
         <!-- Workflow 2 -->
         <section id="opd-appointment-confirmation" class="space-y-4 scroll-mt-28">
-          <span id="workflow-2" class="sr-only"></span>
           <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink">
             2. The OPD Zero-No-Show Appointment Confirmation Engine
           </h2>
@@ -238,7 +236,6 @@
 
         <!-- Workflow 3 -->
         <section id="surgical-counseling-financing-nurture" class="space-y-4 scroll-mt-28">
-          <span id="workflow-3" class="sr-only"></span>
           <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink">
             3. Post-Consultation Surgical Counseling &amp; Financing Nurture
           </h2>
@@ -264,7 +261,6 @@
 
         <!-- Workflow 4 -->
         <section id="doctor-reputation-google-reviews" class="space-y-4 scroll-mt-28">
-          <span id="workflow-4" class="sr-only"></span>
           <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink">
             4. Automated Doctor Reputation &amp; Google 5-Star Review Generator
           </h2>
@@ -289,7 +285,6 @@
 
         <!-- Workflow 5 -->
         <section id="preventive-health-checkup-reengagement" class="space-y-4 scroll-mt-28">
-          <span id="workflow-5" class="sr-only"></span>
           <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink">
             5. Chronic Disease &amp; Preventive Health Checkup Re-engagement
           </h2>
@@ -526,28 +521,44 @@
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1Z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5Z"></path></svg>
   </a>
   <script>
-    // Smooth redirect/scroll for legacy or generic workflow hashes
+    // Keep URL 100% clean for SEO (remove #workflow-3 and keep slug pristine)
     (function() {
-      var hash = window.location.hash;
-      var hashAliases = {
-        '#workflow-1': '#inbound-patient-triage',
-        '#workflow-2': '#opd-appointment-confirmation',
-        '#workflow-3': '#surgical-counseling-financing-nurture',
-        '#workflow-4': '#doctor-reputation-google-reviews',
-        '#workflow-5': '#preventive-health-checkup-reengagement'
-      };
-      if (hash && hashAliases[hash]) {
-        var targetId = hashAliases[hash].substring(1);
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, null, hashAliases[hash]);
-        }
-        var el = document.getElementById(targetId);
-        if (el) {
+      // 1. If someone visits with #workflow-3 or any hash, scroll to section and immediately strip the hash from URL
+      if (window.location.hash) {
+        var hash = window.location.hash;
+        var targetEl = document.querySelector(hash) || 
+          (hash === '#workflow-3' ? document.getElementById('surgical-counseling-financing-nurture') : null) ||
+          (hash === '#workflow-1' ? document.getElementById('inbound-patient-triage') : null) ||
+          (hash === '#workflow-2' ? document.getElementById('opd-appointment-confirmation') : null) ||
+          (hash === '#workflow-4' ? document.getElementById('doctor-reputation-google-reviews') : null) ||
+          (hash === '#workflow-5' ? document.getElementById('preventive-health-checkup-reengagement') : null);
+
+        if (targetEl) {
           setTimeout(function() {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }, 80);
+            targetEl.scrollIntoView({ behavior: 'smooth' });
+          }, 60);
+        }
+        // Purge hash from browser address bar so slug stays clean
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
         }
       }
+
+      // 2. Table of Contents smooth scrolling without appending hashes to the address bar
+      var tocLinks = document.querySelectorAll('ol a[href^="#"]');
+      tocLinks.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+          var targetId = this.getAttribute('href').substring(1);
+          var el = document.getElementById(targetId);
+          if (el) {
+            e.preventDefault();
+            el.scrollIntoView({ behavior: 'smooth' });
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
+            }
+          }
+        });
+      });
     })();
   </script>
   <script src="/assets/vyaaptam-client.js?v=20261130_2" defer></script>
