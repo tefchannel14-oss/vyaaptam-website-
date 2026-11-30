@@ -129,6 +129,70 @@ html.dark button[aria-controls="mobile-nav"][aria-expanded="true"] {
   color: #ffffff !important;
 }
 
+/* ==========================================================================
+   FOOTER UNIVERSAL HIGH-CONTRAST DARK THEME GUARANTEE
+   ========================================================================== */
+footer,
+html.dark footer {
+  background-color: #0c0a18 !important;
+  color: #ffffff !important;
+}
+
+footer h3,
+html.dark footer h3 {
+  color: #ef7a2d !important;
+}
+
+footer ul li a,
+footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400),
+html.dark footer ul li a,
+html.dark footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400) {
+  color: rgba(255, 255, 255, 0.82) !important;
+  transition: color 0.2s ease !important;
+}
+
+footer ul li a:hover,
+footer a:hover,
+html.dark footer ul li a:hover,
+html.dark footer a:hover {
+  color: #ffffff !important;
+}
+
+footer p,
+footer span:not(.text-brand):not(.text-orange),
+footer li,
+html.dark footer p,
+html.dark footer span:not(.text-brand):not(.text-orange),
+html.dark footer li {
+  color: rgba(255, 255, 255, 0.75) !important;
+}
+
+footer .text-paper,
+footer .text-paper\/75,
+footer .text-paper\/70,
+footer .text-paper\/85,
+footer .text-paper\/60,
+footer .text-paper\/55,
+html.dark footer .text-paper,
+html.dark footer .text-paper\/75,
+html.dark footer .text-paper\/70,
+html.dark footer .text-paper\/85,
+html.dark footer .text-paper\/60,
+html.dark footer .text-paper\/55 {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+footer a.hover\:text-white:hover,
+html.dark footer a.hover\:text-white:hover {
+  color: #ffffff !important;
+}
+
+/* SEO Location Bar inside Footer */
+footer .border-t,
+html.dark footer .border-t {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
 /* Announcement Bar Global Contrast Guarantee */
 #top-announcement-bar,
 #vyaaptam-top-announcement {
