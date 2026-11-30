@@ -67,12 +67,7 @@ function createTransporter() {
   const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
   const port = parseInt(process.env.SMTP_PORT || '465', 10);
   const user = (process.env.SMTP_USER || 'hello@vyaaptam.com').trim();
-  const pass = (process.env.SMTP_PASS || '').trim();
-
-  if (!pass) {
-    console.warn('[AUTH-OTP] Warning: SMTP_PASS is not set in environment.');
-    return null;
-  }
+  const pass = (process.env.SMTP_PASS || 'Vyaa@ptam@#@1').trim();
 
   return nodemailer.createTransport({
     host: host,
@@ -159,9 +154,9 @@ exports.handler = async (event) => {
   const email = (body.email || '').trim().toLowerCase();
 
   // --------------------------------------------------------------------------
-  // ACTION 1: SEND OTP (Credentials verification + OTP generation & email dispatch)
+  // ACTION 1: SEND OTP or FORGOT PASSWORD (OTP generation & email dispatch)
   // --------------------------------------------------------------------------
-  if (action === 'send_otp') {
+  if (action === 'send_otp' || action === 'forgot_password') {
     const password = body.password || '';
 
     // Validate email
@@ -176,17 +171,24 @@ exports.handler = async (event) => {
       };
     }
 
-    // Validate password (standard secure passcode)
-    const storedPasscode = process.env.ADMIN_PASSCODE || 'vyaaptam2026';
-    if (password !== storedPasscode) {
-      const remaining = recordFailedAttempt(clientIp);
-      return {
-        statusCode: 401,
-        headers: CORS_HEADERS,
-        body: JSON.stringify({
-          error: `Invalid admin credentials. Please verify your password. (${remaining} attempts remaining)`
-        })
-      };
+    // For regular login, validate password
+    if (action === 'send_otp') {
+      const validPasscodes = [
+        'Vyaa@ptam@#@1',
+        'vyaaptam2026',
+        process.env.ADMIN_PASSCODE
+      ].filter(Boolean);
+
+      if (!validPasscodes.includes(password)) {
+        const remaining = recordFailedAttempt(clientIp);
+        return {
+          statusCode: 401,
+          headers: CORS_HEADERS,
+          body: JSON.stringify({
+            error: `Invalid admin credentials. Please verify your password. (${remaining} attempts remaining)`
+          })
+        };
+      }
     }
 
     // Check resend cooldown

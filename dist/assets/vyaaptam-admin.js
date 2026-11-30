@@ -70,6 +70,67 @@ function initAuth() {
     }, 1000);
   }
 
+  // Toggle password visibility (Eye Icon)
+  const togglePassBtn = document.getElementById('toggle-password-visibility');
+  const passInput = document.getElementById('login-password');
+  const eyeOpen = document.getElementById('eye-icon-open');
+  const eyeClosed = document.getElementById('eye-icon-closed');
+
+  if (togglePassBtn && passInput) {
+    togglePassBtn.addEventListener('click', () => {
+      const isPass = passInput.getAttribute('type') === 'password';
+      passInput.setAttribute('type', isPass ? 'text' : 'password');
+      if (eyeOpen) eyeOpen.classList.toggle('hidden', isPass);
+      if (eyeClosed) eyeClosed.classList.toggle('hidden', !isPass);
+    });
+  }
+
+  // Forgot Password handler
+  const forgotPassLink = document.getElementById('forgot-password-link');
+  if (forgotPassLink) {
+    forgotPassLink.addEventListener('click', async () => {
+      const emailInput = document.getElementById('login-email');
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : 'hello@vyaaptam.com';
+      const errorMsg = document.getElementById('login-error');
+      if (errorMsg) errorMsg.classList.add('hidden');
+
+      forgotPassLink.textContent = 'Sending code...';
+      try {
+        const res = await fetch('/api/auth-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'forgot_password',
+            email: email
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          currentAuthEmail = email;
+          loginForm.classList.add('hidden');
+          if (otpForm) otpForm.classList.remove('hidden');
+          if (otpDestinationText) {
+            otpDestinationText.innerHTML = `Password recovery code sent to <strong class="text-brand">${data.maskedEmail || email}</strong> from <strong class="text-ink">hello@vyaaptam.com</strong>. Check your inbox.`;
+          }
+          if (otpInput) {
+            otpInput.value = '';
+            otpInput.focus();
+          }
+          startResendCooldown(45);
+        } else {
+          throw new Error(data.error || 'Failed to send recovery code.');
+        }
+      } catch (err) {
+        if (errorMsg) {
+          errorMsg.textContent = err.message;
+          errorMsg.classList.remove('hidden');
+        }
+      } finally {
+        forgotPassLink.textContent = 'Forgot Password?';
+      }
+    });
+  }
+
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
