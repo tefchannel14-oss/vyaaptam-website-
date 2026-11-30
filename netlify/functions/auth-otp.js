@@ -248,7 +248,7 @@ exports.handler = async (event) => {
           : `Verification code generated. (SMTP Notice: ${emailError || 'Configure SMTP_PASS in environment for live dispatch'})`,
         maskedEmail: masked,
         emailSent: emailSent,
-        // In local/demo environments without live SMTP password, expose debug hint in server log
+        devOtp: (!process.env.SMTP_PASS || !emailSent) ? otp : undefined,
         devHint: !emailSent ? `Dev fallback active. Check server logs or configure SMTP.` : undefined
       })
     };

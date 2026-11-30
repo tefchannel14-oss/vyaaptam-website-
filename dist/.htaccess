@@ -9,9 +9,10 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# 2. Force www canonical domain (vyaaptam.com -> www.vyaaptam.com)
-RewriteCond %{HTTP_HOST} ^vyaaptam\.com$ [NC]
-RewriteRule ^(.*)$ https://www.vyaaptam.com/$1 [L,R=301]
+# 2. Force non-www canonical domain (www.vyaaptam.com -> vyaaptam.com)
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteCond %{HTTP_HOST} ^www\.vyaaptam\.com$ [NC]
+RewriteRule ^(.*)$ https://vyaaptam.com/$1 [L,R=301]
 
 # 3. Clean URLs: Support extensionless HTML routes (/about -> /about.html)
 RewriteCond %{REQUEST_FILENAME} !-d
