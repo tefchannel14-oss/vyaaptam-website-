@@ -22,9 +22,111 @@ header {
   z-index: 50 !important;
 }
 
-/* Mobile Nav Drawer must always be fully opaque */
+/* ==========================================================================
+   MOBILE NAVIGATION DRAWER & UX ENHANCEMENTS
+   ========================================================================== */
 #mobile-nav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  max-width: 100% !important;
+  z-index: 99998 !important;
   background-color: #faf7f2 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+}
+
+html.dark #mobile-nav {
+  background-color: #0c0a18 !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
+}
+
+#mobile-nav ul.space-y-1 > li > a,
+#mobile-nav ul.space-y-1 > li > div > a {
+  color: #1b1533 !important;
+}
+
+html.dark #mobile-nav ul.space-y-1 > li > a,
+html.dark #mobile-nav ul.space-y-1 > li > div > a {
+  color: #f3f0ff !important;
+}
+
+#mobile-nav ul.space-y-1 > li {
+  border-color: rgba(27, 21, 51, 0.1) !important;
+}
+
+html.dark #mobile-nav ul.space-y-1 > li {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Mobile Services Accordion Sublist */
+.mobile-services-sublist {
+  background-color: rgba(241, 235, 225, 0.7) !important;
+  border-radius: 1rem;
+  padding: 1rem !important;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid rgba(228, 221, 209, 0.8) !important;
+}
+
+html.dark .mobile-services-sublist {
+  background-color: rgba(26, 20, 48, 0.85) !important;
+  border-color: rgba(67, 54, 110, 0.6) !important;
+}
+
+.mobile-services-sublist a {
+  color: #4b5563 !important;
+  font-size: 0.85rem !important;
+  line-height: 1.25rem !important;
+  padding: 0.35rem 0.5rem !important;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+  display: block;
+}
+
+.mobile-services-sublist a:hover {
+  color: #1b1533 !important;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+html.dark .mobile-services-sublist a {
+  color: #cbd5e1 !important;
+}
+
+html.dark .mobile-services-sublist a:hover {
+  color: #fb923c !important;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Mobile Hamburger & Close Toggle Button */
+button[aria-controls="mobile-nav"] {
+  z-index: 100000 !important;
+  position: relative;
+  transition: all 0.2s ease;
+  background-color: #ffffff !important;
+  border-color: #e4ddd1 !important;
+  color: #1b1533 !important;
+}
+
+html.dark button[aria-controls="mobile-nav"] {
+  background-color: #1a1430 !important;
+  border-color: #3b2c6d !important;
+  color: #f3f0ff !important;
+}
+
+button[aria-controls="mobile-nav"][aria-expanded="true"] {
+  background-color: #ef7a2d !important;
+  border-color: #ef7a2d !important;
+  color: #ffffff !important;
+}
+
+html.dark button[aria-controls="mobile-nav"][aria-expanded="true"] {
+  background-color: #ef7a2d !important;
+  border-color: #ef7a2d !important;
+  color: #ffffff !important;
 }
 
 /* Announcement Bar Global Contrast Guarantee */

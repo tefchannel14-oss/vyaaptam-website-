@@ -55,6 +55,15 @@ function initMobileNav() {
   const mobileNav = document.getElementById('mobile-nav');
   if (!toggleBtn || !mobileNav) return;
 
+  // Crucial: Move mobileNav to document.body so header's backdrop-filter does not trap fixed positioning
+  if (mobileNav.parentElement !== document.body) {
+    document.body.appendChild(mobileNav);
+  }
+
+  // Hamburger and Close SVG icons
+  const HAMBURGER_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>`;
+  const CLOSE_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>`;
+
   // Guarantee Portfolio & Career exist in mobile navigation
   const mobileUl = mobileNav.querySelector('ul');
   if (mobileUl) {
@@ -74,18 +83,35 @@ function initMobileNav() {
     }
   }
 
+  function updateNavPosition() {
+    const header = document.querySelector('header');
+    if (header) {
+      const rect = header.getBoundingClientRect();
+      const bottom = Math.max(0, rect.bottom);
+      mobileNav.style.top = `${bottom}px`;
+      mobileNav.style.height = `calc(100dvh - ${bottom}px)`;
+    }
+  }
+
   function toggleMenu(open) {
     const isExpanded = open !== undefined ? open : toggleBtn.getAttribute('aria-expanded') !== 'true';
     toggleBtn.setAttribute('aria-expanded', String(isExpanded));
 
     if (isExpanded) {
+      updateNavPosition();
+      toggleBtn.innerHTML = CLOSE_SVG;
+      toggleBtn.setAttribute('aria-label', 'Close menu');
       mobileNav.classList.remove('invisible', '-translate-y-3', 'opacity-0');
       mobileNav.classList.add('visible', 'translate-y-0', 'opacity-100');
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     } else {
+      toggleBtn.innerHTML = HAMBURGER_SVG;
+      toggleBtn.setAttribute('aria-label', 'Open menu');
       mobileNav.classList.add('invisible', '-translate-y-3', 'opacity-0');
       mobileNav.classList.remove('visible', 'translate-y-0', 'opacity-100');
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     }
   }
 
@@ -94,9 +120,18 @@ function initMobileNav() {
     toggleMenu();
   });
 
-  // Close when clicking nav links
+  // Re-calculate position on viewport resize or orientation change
+  window.addEventListener('resize', () => {
+    if (toggleBtn.getAttribute('aria-expanded') === 'true') {
+      updateNavPosition();
+    }
+  });
+
+  // Close when clicking nav links (except accordion button)
   mobileNav.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => toggleMenu(false));
+    link.addEventListener('click', () => {
+      toggleMenu(false);
+    });
   });
 
   // Close on Escape key
@@ -1318,27 +1353,80 @@ function initServicesMegaDropdown() {
   if (mobileServicesLink) {
     const parentLi = mobileServicesLink.closest('li');
     if (parentLi && !parentLi.querySelector('.mobile-services-sublist')) {
+      const isCurrentPage = mobileServicesLink.classList.contains('text-magenta') || window.location.pathname.startsWith('/services');
+      const activeColorClass = isCurrentPage ? 'text-brand font-bold' : '';
+
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'flex items-center justify-between border-b border-line py-3.5';
+
+      const link = document.createElement('a');
+      link.href = '/services';
+      link.className = `font-display text-3xl font-semibold flex-1 ${activeColorClass}`;
+      link.textContent = 'Services';
+
+      const toggleArrow = document.createElement('button');
+      toggleArrow.type = 'button';
+      toggleArrow.className = 'mobile-services-accordion-btn grid size-10 place-items-center rounded-full border border-line dark:border-white/20 bg-sand/60 dark:bg-white/10 text-ink dark:text-white transition';
+      toggleArrow.setAttribute('aria-expanded', 'false');
+      toggleArrow.setAttribute('aria-label', 'Toggle Services list');
+      toggleArrow.innerHTML = `<svg class="size-5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>`;
+
+      headerDiv.appendChild(link);
+      headerDiv.appendChild(toggleArrow);
+
       const sub = document.createElement('div');
-      sub.className = 'mobile-services-sublist pl-4 pt-2 pb-3 space-y-1 text-sm border-b border-line';
+      sub.className = 'mobile-services-sublist hidden space-y-1.5 text-sm my-2';
       sub.innerHTML = `
+        <div class="flex items-center justify-between pb-1.5 border-b border-line/50 dark:border-white/10 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-muted">All Offerings</span>
+          <a href="/services" class="text-xs font-bold text-brand hover:underline">All 15 Services →</a>
+        </div>
         <div class="font-bold text-xs uppercase tracking-wider text-brand pt-1">📈 Growth &amp; Marketing</div>
         <a href="/services/marketing-automation-services" class="block py-1 text-xs font-bold text-brand">→ Marketing Automation (USP) 🔥</a>
         <a href="/services/seo" class="block py-1 text-xs text-muted hover:text-ink">→ SEO &amp; Google Maps 3-Pack</a>
         <a href="/services/performance-marketing" class="block py-1 text-xs text-muted hover:text-ink">→ Performance Ads (Google &amp; Meta)</a>
-        <a href="/services/meme-marketing" class="block py-1 text-xs font-semibold text-brand">→ Meme &amp; Viral Marketing 🔥</a>
+        <a href="/services/meme-marketing" class="block py-1 text-xs font-bold text-brand">→ Meme &amp; Viral Marketing 🔥</a>
         <a href="/services/social-media-marketing" class="block py-1 text-xs text-muted hover:text-ink">→ Social Media Marketing</a>
         <div class="font-bold text-xs uppercase tracking-wider text-orange pt-2">💻 Web &amp; Engineering</div>
         <a href="/services/custom-web-development" class="block py-1 text-xs text-muted hover:text-ink">→ Custom Web Engineering</a>
         <a href="/services/shopify-store" class="block py-1 text-xs text-muted hover:text-ink">→ Shopify E-Commerce</a>
         <a href="/services/wordpress-development" class="block py-1 text-xs text-muted hover:text-ink">→ WordPress Websites</a>
-        <div class="font-bold text-xs uppercase tracking-wider text-purple-700 pt-2">⚖️ Legal &amp; Compliance</div>
+        <div class="font-bold text-xs uppercase tracking-wider text-purple-700 dark:text-purple-400 pt-2">⚖️ Legal &amp; Compliance</div>
         <a href="/services/company-registration" class="block py-1 text-xs text-muted hover:text-ink">→ Company Registration (Pvt Ltd)</a>
         <a href="/services/gst-itr" class="block py-1 text-xs text-muted hover:text-ink">→ GST &amp; ITR Statutory Filing</a>
         <a href="/services/trademark-iso" class="block py-1 text-xs text-muted hover:text-ink">→ Trademark &amp; ISO Protection</a>
-        <div class="pt-2 border-t border-line/50 mt-1">
+        <div class="pt-2 border-t border-line/50 dark:border-white/10 mt-2">
           <a href="/portfolio" class="block py-1.5 text-xs font-bold text-brand">🏆 View Client Portfolio &amp; Results →</a>
         </div>
       `;
+
+      toggleArrow.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = !sub.classList.contains('hidden');
+        if (isOpen) {
+          sub.classList.add('hidden');
+          toggleArrow.setAttribute('aria-expanded', 'false');
+          toggleArrow.querySelector('svg').style.transform = 'rotate(0deg)';
+        } else {
+          sub.classList.remove('hidden');
+          toggleArrow.setAttribute('aria-expanded', 'true');
+          toggleArrow.querySelector('svg').style.transform = 'rotate(180deg)';
+        }
+      });
+
+      // Hook up clicks on sub-links so they close the mobile drawer
+      sub.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          const toggleBtn = document.querySelector('button[aria-controls="mobile-nav"]');
+          if (toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true') {
+            toggleBtn.click();
+          }
+        });
+      });
+
+      parentLi.innerHTML = '';
+      parentLi.appendChild(headerDiv);
       parentLi.appendChild(sub);
     }
   }
