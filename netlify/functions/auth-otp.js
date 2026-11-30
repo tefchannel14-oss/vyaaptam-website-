@@ -9,9 +9,9 @@ const CORS_HEADERS = {
 
 // Authorized Admin Emails
 const AUTHORIZED_EMAILS = [
-  'sanchit@vyaaptam.com',
+  'hello@vyaaptam.com',
   'admin@vyaaptam.com',
-  'hello@vyaaptam.com'
+  'sanchit@vyaaptam.com'
 ];
 
 // In-Memory Storage for Rate Limiting & OTPs
@@ -317,7 +317,7 @@ exports.handler = async (event) => {
         user: {
           email: email,
           role: 'admin',
-          name: 'Sanchit Khandelwal'
+          name: email === 'hello@vyaaptam.com' ? 'Vyaaptam Agency Admin' : 'Admin'
         }
       })
     };
