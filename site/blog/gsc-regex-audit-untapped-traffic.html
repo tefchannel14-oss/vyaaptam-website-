@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>The 15-Minute GSC Regex Audit: How to Uncover Untapped Traffic | Vyaaptam</title>
+  <meta name="description" content="Learn how to use Google Search Console Regex queries to uncover hidden page-2 keywords, harvest question queries, and 2x your organic clicks without expensive SEO tools."/>
+  <link rel="canonical" href="https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic"/>
+  <meta property="og:title" content="The 15-Minute GSC Regex Audit: How to Uncover Untapped Traffic | Vyaaptam"/>
+  <meta property="og:description" content="Learn how to use Google Search Console Regex queries to uncover hidden page-2 keywords, harvest question queries, and 2x your organic clicks without expensive SEO tools."/>
+  <meta property="og:url" content="https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic"/>
+  <meta property="og:image" content="https://vyaaptam.com/img/blog-gsc-regex.png"/>
+  <meta property="og:type" content="article"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="The 15-Minute GSC Regex Audit: How to Uncover Untapped Traffic | Vyaaptam"/>
+  <meta name="twitter:description" content="Learn how to use Google Search Console Regex queries to uncover hidden page-2 keywords, harvest question queries, and 2x your organic clicks without expensive SEO tools."/>
+  <meta name="twitter:image" content="https://vyaaptam.com/img/blog-gsc-regex.png"/>
+  <meta name="theme-color" content="#1b1533"/>
+  <link rel="manifest" href="/manifest.json"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <link rel="apple-touch-icon" href="/img/brand-icon.png"/>
+  <link rel="icon" type="image/png" href="/favicon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Figtree:wght@400..700&display=swap"/>
+  <link rel="stylesheet" href="/assets/index-Bwq0jTOl.css"/>
+  <link rel="stylesheet" href="/assets/vyaaptam-theme.css?v=20261130_2"/>
+
+  <!-- JSON-LD Structured Data: Article, BreadcrumbList & FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "The 15-Minute GSC Regex Audit: How to Uncover Untapped Traffic Without Ahrefs or Semrush",
+        "description": "Step-by-step master guide to using Google Search Console Regex queries to find striking-distance rankings, mine customer questions, and scale organic traffic without third-party subscriptions.",
+        "author": { "@type": "Person", "name": "Sanchit Khandelwal", "jobTitle": "Founder & Digital Marketing Strategist" },
+        "publisher": { "@type": "Organization", "name": "Vyaaptam", "logo": "https://vyaaptam.com/img/vyaaptam-logo.png" },
+        "datePublished": "2026-11-30",
+        "dateModified": "2026-11-30",
+        "mainEntityOfPage": "https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic",
+        "image": "https://vyaaptam.com/img/blog-gsc-regex.png"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vyaaptam.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Insights", "item": "https://vyaaptam.com/blog" },
+          { "@type": "ListItem", "position": 3, "name": "GSC Regex Audit", "item": "https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What flavor of Regular Expressions does Google Search Console use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google Search Console uses Google's RE2 regular expression engine. It supports standard regex constructs like piping (|), character classes ([]), anchors (^, $), and quantifiers, but does not support lookaheads, lookbehinds, or backreferences due to linear-time guarantees."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are Regex filters in Google Search Console case-sensitive?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "By default, GSC Regex queries are case-insensitive. You do not need to prepend (?i) or include uppercase variations in your query expressions."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are striking-distance keywords in GSC?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Striking-distance keywords are search queries ranking on page 2 (positions 8 to 20) with strong impressions but low click-through rates. With slight on-page content tweaks, fresh FAQ schema, and internal linking, these queries often jump into top-3 positions within 2 to 4 weeks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is GSC data superior to third-party SEO tools like Ahrefs or Semrush?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Third-party tools rely on sampled third-party scraper clickstream databases that only update every 30 to 90 days. Google Search Console displays your website's exact 100% first-party Google impression and click logs updated daily."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="bg-paper text-ink antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 transition-all duration-300 border-b border-line bg-paper">
+    <div class="container-x flex h-[72px] items-center justify-between gap-6">
+      <a aria-label="Vyaaptam home" href="/" class="flex items-center gap-3">
+        <img src="/img/vyaaptam-logo.png" alt="Vyaaptam — Digital Marketing Agency" width="347" height="102" class="h-9 sm:h-11 w-auto"/>
+      </a>
+      <nav aria-label="Main" class="hidden lg:block">
+        <ul class="flex items-center gap-1 text-[15px] font-medium text-ink/75">
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink" href="/">Home</a></li>
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink" href="/services">Services</a></li>
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink" href="/portfolio">Portfolio</a></li>
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink" href="/about">About</a></li>
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink text-brand font-semibold" href="/blog">Insights</a></li>
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink" href="/career">Career</a></li>
+          <li><a class="rounded-full px-4 py-2 transition hover:bg-sand hover:text-ink" href="/contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="hidden items-center gap-3 lg:flex">
+        <a href="tel:+916396716516" class="flex items-center gap-2 text-sm font-semibold text-ink/80 hover:text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>
+          +91 63967 16516
+        </a>
+        <a class="btn-brand text-xs py-2.5 px-4" href="/contact">Free strategy call</a>
+      </div>
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line bg-white lg:hidden" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+      </button>
+    </div>
+    <div id="mobile-nav" class="fixed inset-x-0 top-[72px] bottom-0 z-40 bg-paper transition duration-300 lg:hidden invisible -translate-y-3 opacity-0">
+      <nav aria-label="Mobile" class="container-x flex h-full flex-col pt-6 pb-10">
+        <ul class="space-y-1">
+          <li><a class="flex items-center justify-between border-b border-line py-4 font-display text-3xl font-semibold" href="/">Home</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-4 font-display text-3xl font-semibold" href="/services">Services</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/portfolio">Portfolio</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-4 font-display text-3xl font-semibold" href="/about">About</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-4 font-display text-3xl font-semibold text-brand" href="/blog">Insights</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-4 font-display text-3xl font-semibold" href="/career">Career</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-4 font-display text-3xl font-semibold" href="/contact">Contact</a></li>
+        </ul>
+        <div class="mt-auto space-y-3">
+          <a class="btn-brand w-full" href="/contact">Book a free strategy call</a>
+          <a href="tel:+916396716516" class="btn-ghost w-full">+91 63967 16516</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN ARTICLE -->
+  <main id="main">
+    <article class="container-x py-14 sm:py-20 max-w-4xl mx-auto">
+      <!-- BREADCRUMBS -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-muted mb-8">
+        <a href="/" class="hover:text-brand">Home</a>
+        <span>›</span>
+        <a href="/blog" class="hover:text-brand">Insights</a>
+        <span>›</span>
+        <span class="text-ink font-medium">GSC Regex Audit</span>
+      </nav>
+
+      <!-- METADATA BADGE -->
+      <div class="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted mb-4">
+        <span class="text-brand font-bold">SEO &amp; Analytics Blueprint</span>
+        <span>·</span>
+        <span>8 min read</span>
+        <span>·</span>
+        <span>By Sanchit Khandelwal</span>
+      </div>
+
+      <!-- H1 HEADLINE -->
+      <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.12]">
+        The 15-Minute GSC Regex Audit: How to Uncover Untapped Traffic Without Ahrefs or Semrush
+      </h1>
+
+      <p class="mt-6 text-lg sm:text-xl text-muted leading-relaxed">
+        Most business owners and marketing teams spend over <strong>₹12,000 to ₹35,000 every month</strong> on third-party SEO subscriptions. Yet, the single most accurate, unvarnished keyword database in the world is already sitting completely free inside your <strong>Google Search Console</strong> account.
+      </p>
+
+      <!-- FEATURED HERO IMAGE -->
+      <div class="mt-10 overflow-hidden rounded-3xl border border-line shadow-xl bg-sand/30 aspect-[16/9]">
+        <img src="/img/blog-gsc-regex.png" alt="Google Search Console Regex Query Analytics Audit and Keyword Extraction Blueprint" width="1200" height="675" class="w-full h-full object-cover" loading="eager" fetchpriority="high"/>
+      </div>
+
+      <!-- KEY TAKEAWAY CARD -->
+      <div class="mt-12 card p-6 sm:p-8 bg-sand/30 border border-line rounded-3xl">
+        <h2 class="text-xl font-bold font-display text-ink mb-3">⚡ Quick Executive Summary: What You Will Unlock</h2>
+        <ul class="space-y-2.5 text-sm text-ink/85">
+          <li>🎯 <strong>Mine "Striking Distance" Rankings:</strong> Find high-impression queries sitting in positions 8–20 that can jump to page 1 with 15 minutes of on-page optimization.</li>
+          <li>💡 <strong>Harvest High-Intent Questions:</strong> Extract every question users ask before buying your service to build Google Featured Snippets.</li>
+          <li>🛡️ <strong>Zero-Sampled First-Party Data:</strong> Google Search Console records your actual Google search logs — completely bypassing the inaccurate estimates of third-party scraping databases.</li>
+        </ul>
+      </div>
+
+      <!-- SECTION 1 -->
+      <div class="mt-14 space-y-8 text-base sm:text-lg text-ink/85 leading-relaxed">
+        <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink">
+          The Problem with Standard GSC Filtering (And Why Regex Changes Everything)
+        </h2>
+        <p>
+          By default, Search Console only gives you basic query filters: <em>"Queries containing"</em>, <em>"Queries not containing"</em>, or <em>"Exact query"</em>. This forces you to scroll through thousands of irrelevant 1-word queries or brand searches.
+        </p>
+        <p>
+          In 2021, Google quietly added support for <strong>Regular Expression (Regex) filters</strong> powered by Google's high-speed <strong>RE2 regex engine</strong>. By combining Regex logic with GSC's 16-month historical logs, you can slice and filter queries by sentence length, user intent, comparison modifiers, and commercial buying signals in seconds.
+        </p>
+
+        <!-- CHEAT SHEET SCRIPT 1 -->
+        <div class="card p-6 sm:p-8 rounded-3xl border border-line bg-white my-8">
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <span class="rounded-full bg-brand/10 text-brand px-3 py-1 text-xs font-bold uppercase tracking-wider">Formula #1</span>
+            <span class="text-xs text-muted">Intent: Long-Tail Striking Distance</span>
+          </div>
+          <h3 class="text-xl font-bold text-ink mb-2">Find 4+ Word High-Intent Queries</h3>
+          <p class="text-sm text-muted mb-4">
+            Short 1-word keywords are intensely competitive. Long-tail phrases (4 words or more) convert 2.5x better and represent users with specific problems ready to hire or buy.
+          </p>
+          <div class="p-4 rounded-xl bg-ink text-paper font-mono text-xs sm:text-sm overflow-x-auto select-all border border-line" style="background-color: #120e24 !important; color: #38bdf8 !important;">
+            ([^" "]*\s){3,}[^" "]*
+          </div>
+          <p class="text-xs text-muted mt-3">
+            <strong>How to use:</strong> In GSC Performance ➔ New Filter ➔ Query ➔ Custom (regex) ➔ Matches regex ➔ Paste formula. Filter Average Position by <strong>Greater than 7.9</strong> and sort by <strong>Impressions</strong>.
+          </p>
+        </div>
+
+        <!-- CHEAT SHEET SCRIPT 2 -->
+        <div class="card p-6 sm:p-8 rounded-3xl border border-line bg-white my-8">
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <span class="rounded-full bg-orange/10 text-orange px-3 py-1 text-xs font-bold uppercase tracking-wider">Formula #2</span>
+            <span class="text-xs text-muted">Intent: Featured Snippet Questions</span>
+          </div>
+          <h3 class="text-xl font-bold text-ink mb-2">Extract All Customer Question Queries</h3>
+          <p class="text-sm text-muted mb-4">
+            Want to trigger Google's <em>People Also Ask</em> boxes and Featured Snippets? This regex extracts every query where searchers ask a question your site already ranks for.
+          </p>
+          <div class="p-4 rounded-xl bg-ink text-paper font-mono text-xs sm:text-sm overflow-x-auto select-all border border-line" style="background-color: #120e24 !important; color: #4ade80 !important;">
+            ^(who|what|where|when|why|how|can|is|does|should|will|do)\b
+          </div>
+          <p class="text-xs text-muted mt-3">
+            <strong>SEO Action:</strong> Copy the top 5 questions ranking in positions 4–12, add an H2 or FAQ accordion on your target page answering each question in 45 to 55 concise words, and mark it up with FAQ schema.
+          </p>
+        </div>
+
+        <!-- CHEAT SHEET SCRIPT 3 -->
+        <div class="card p-6 sm:p-8 rounded-3xl border border-line bg-white my-8">
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <span class="rounded-full bg-purple-600/10 text-purple-700 dark:text-purple-400 px-3 py-1 text-xs font-bold uppercase tracking-wider">Formula #3</span>
+            <span class="text-xs text-muted">Intent: High-Converting Commercial Queries</span>
+          </div>
+          <h3 class="text-xl font-bold text-ink mb-2">Filter Commercial &amp; Transactional Buyer Searches</h3>
+          <p class="text-sm text-muted mb-4">
+            Filter queries from prospects with purchase intent — people searching for pricing, comparisons, agencies, and service providers.
+          </p>
+          <div class="p-4 rounded-xl bg-ink text-paper font-mono text-xs sm:text-sm overflow-x-auto select-all border border-line" style="background-color: #120e24 !important; color: #fb923c !important;">
+            \b(cost|price|pricing|vs|best|hire|agency|company|service|services|near me|packages|consultant)\b
+          </div>
+          <p class="text-xs text-muted mt-3">
+            <strong>SEO Action:</strong> If a commercial query has 1,000+ impressions but a CTR below 2%, your title tag is uninspired. Add pricing transparency or action verbs (e.g. <em>"See 2026 Price List"</em> or <em>"Top Rated Agency"</em>) to multiply clicks.
+          </p>
+        </div>
+
+        <!-- CHEAT SHEET SCRIPT 4 -->
+        <div class="card p-6 sm:p-8 rounded-3xl border border-line bg-white my-8">
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <span class="rounded-full bg-emerald-600/10 text-emerald-700 px-3 py-1 text-xs font-bold uppercase tracking-wider">Formula #4</span>
+            <span class="text-xs text-muted">Intent: True Organic Growth Audit</span>
+          </div>
+          <h3 class="text-xl font-bold text-ink mb-2">Filter Out All Branded Searches &amp; Typos</h3>
+          <p class="text-sm text-muted mb-4">
+            Clients and founders often mistake branded searches (people already looking for their brand) for real organic acquisition. Use "Doesn't match regex" with all variations of your name:
+          </p>
+          <div class="p-4 rounded-xl bg-ink text-paper font-mono text-xs sm:text-sm overflow-x-auto select-all border border-line" style="background-color: #120e24 !important; color: #f43f5e !important;">
+            (yourbrand|brandname|brand name|brand\.com|misspelling)
+          </div>
+          <p class="text-xs text-muted mt-3">
+            <strong>How to use:</strong> Select <strong>"Doesn't match regex"</strong>. Now your GSC performance view shows 100% pure unbranded demand — the true measure of your SEO agency's performance.
+          </p>
+        </div>
+
+        <!-- SECTION 2: 15-MINUTE SOP -->
+        <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink mt-12">
+          The 15-Minute Weekly SEO Sprint: Turning GSC Regex into Revenue
+        </h2>
+        <p>
+          Finding the queries is only half the battle. Here is the exact 15-minute operating procedure our strategists use at <a href="/services/seo" class="text-brand font-semibold underline">Vyaaptam</a> to turn these queries into qualified leads:
+        </p>
+
+        <div class="grid gap-4 sm:grid-cols-3 my-8">
+          <div class="card p-5 border border-line rounded-2xl bg-sand/20">
+            <span class="font-display text-3xl font-bold text-brand">01</span>
+            <h4 class="font-bold text-base text-ink mt-2">Minutes 1–5: Export</h4>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Apply Formula #1 and Formula #3. Export all queries ranking between Position 8 and 18 with over 200 monthly impressions.</p>
+          </div>
+          <div class="card p-5 border border-line rounded-2xl bg-sand/20">
+            <span class="font-display text-3xl font-bold text-brand">02</span>
+            <h4 class="font-bold text-base text-ink mt-2">Minutes 6–10: Match</h4>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Click the query in GSC and navigate to the <strong>Pages tab</strong> to see which exact URL Google is ranking for that term.</p>
+          </div>
+          <div class="card p-5 border border-line rounded-2xl bg-sand/20">
+            <span class="font-display text-3xl font-bold text-brand">03</span>
+            <h4 class="font-bold text-base text-ink mt-2">Minutes 11–15: Optimize</h4>
+            <p class="text-xs text-muted mt-1 leading-relaxed">Add the phrase naturally to the page H2, update the meta title with emotional triggers, and add 1 internal link from your homepage.</p>
+          </div>
+        </div>
+
+        <!-- MID-ARTICLE CTA -->
+        <div class="my-10 p-8 rounded-3xl bg-ink text-paper flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xl" style="background: linear-gradient(135deg, #1b1533 0%, #251842 100%) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.15) !important;">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold font-display" style="color: #ffffff !important;">Want us to audit your Search Console?</h3>
+            <p class="text-xs sm:text-sm mt-1" style="color: rgba(255, 255, 255, 0.82) !important;">Get a free 30-minute growth call. We will uncover your top 10 striking-distance keywords live on Google Meet.</p>
+          </div>
+          <div class="flex gap-3 shrink-0">
+            <a href="/contact" class="btn-brand text-xs sm:text-sm py-3 px-6 font-semibold text-white">Book Free Audit →</a>
+          </div>
+        </div>
+
+        <!-- SECTION 3: COMMON PITFALLS -->
+        <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink mt-12">
+          3 Critical GSC Regex Mistakes That Hide Valuable Data
+        </h2>
+        <ul class="space-y-4 text-base">
+          <li class="flex items-start gap-3">
+            <span class="text-red-500 font-bold">✕</span>
+            <div><strong>Using Complex Lookbehinds:</strong> Google's RE2 engine explicitly rejects lookbehinds like <code>(?&lt;=...)</code>. If your regex fails silently or throws an invalid expression error, simplify it to word boundaries <code>\b</code>.</div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-red-500 font-bold">✕</span>
+            <div><strong>Ignoring Word Boundaries:</strong> If you search for <code>\bads\b</code>, you match "Google ads". But if you write <code>ads</code> without boundaries, you will accidentally capture "downloads", "threads", and "leads". Always wrap keywords in <code>\b</code>.</div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-red-500 font-bold">✕</span>
+            <div><strong>Not Checking Canonical URLs:</strong> When optimizing for striking distance keywords, always verify whether Google is ranking your blog post or your service landing page to prevent accidental keyword cannibalization.</div>
+          </li>
+        </ul>
+
+        <!-- FAQ ACCORDIONS -->
+        <h2 class="text-2xl sm:text-3xl font-bold font-display text-ink mt-14 mb-6">
+          Frequently Asked Questions (FAQ)
+        </h2>
+        <div class="space-y-4">
+          <details class="card p-5 border border-line rounded-2xl group cursor-pointer">
+            <summary class="font-semibold text-base text-ink group-hover:text-brand flex justify-between items-center">
+              <span>What flavor of Regular Expressions does Search Console use?</span>
+              <span class="text-brand transition group-open:rotate-180">▾</span>
+            </summary>
+            <p class="mt-3 text-sm text-muted leading-relaxed">
+              Search Console uses Google's RE2 open-source syntax. Unlike PCRE, RE2 avoids backtracking to protect against exponential computational spikes, meaning lookaheads and lookbehinds are not supported, but character sets, wildcards, and groups run at lightning speed.
+            </p>
+          </details>
+
+          <details class="card p-5 border border-line rounded-2xl group cursor-pointer">
+            <summary class="font-semibold text-base text-ink group-hover:text-brand flex justify-between items-center">
+              <span>How often does GSC refresh its query impressions?</span>
+              <span class="text-brand transition group-open:rotate-180">▾</span>
+            </summary>
+            <p class="mt-3 text-sm text-muted leading-relaxed">
+              Google Search Console updates query performance data daily with an approximate 24 to 48-hour delay. You can also view real-time data using the "Most recent date" filter.
+            </p>
+          </details>
+
+          <details class="card p-5 border border-line rounded-2xl group cursor-pointer">
+            <summary class="font-semibold text-base text-ink group-hover:text-brand flex justify-between items-center">
+              <span>Can I use Regex to find keyword cannibalization in GSC?</span>
+              <span class="text-brand transition group-open:rotate-180">▾</span>
+            </summary>
+            <p class="mt-3 text-sm text-muted leading-relaxed">
+              Yes. Filter for a specific query topic using Custom Regex, then click the "Pages" tab. If you see two different URLs each receiving 40% to 50% of the impressions, your pages are cannibalizing each other and should be consolidated or differentiated.
+            </p>
+          </details>
+
+          <details class="card p-5 border border-line rounded-2xl group cursor-pointer">
+            <summary class="font-semibold text-base text-ink group-hover:text-brand flex justify-between items-center">
+              <span>Is Google Search Console data 100% complete?</span>
+              <span class="text-brand transition group-open:rotate-180">▾</span>
+            </summary>
+            <p class="mt-3 text-sm text-muted leading-relaxed">
+              Google omits very rare or personal "anonymized queries" for privacy, but Search Console still captures over 80% to 90% of all real clicks and impressions — making it infinitely more reliable than third-party estimations.
+            </p>
+          </details>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative overflow-hidden bg-ink text-paper border-t border-white/10">
+    <div class="container-x py-16 sm:py-20">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div class="sm:col-span-2 lg:col-span-1">
+          <a aria-label="Vyaaptam home" href="/" class="flex items-center gap-3">
+            <img src="/img/vyaaptam-logo.png" alt="Vyaaptam — Digital Marketing Agency" width="347" height="102" class="h-9 sm:h-11 w-auto brightness-0 invert"/>
+          </a>
+          <p class="mt-4 text-xs text-paper/70 leading-relaxed">Ahmedabad's leading integrated digital growth agency. One accountable partner for SEO, ads, custom tech, and business compliance.</p>
+          <ul class="mt-6 space-y-2 text-xs text-paper/75">
+            <li><a href="tel:+916396716516" class="hover:text-white flex items-center gap-2">📞 +91 63967 16516</a></li>
+            <li><a href="mailto:hello@vyaaptam.com" class="hover:text-white flex items-center gap-2">✉️ hello@vyaaptam.com</a></li>
+            <li class="text-paper/60">🕒 Mon – Sat, 10am – 7pm</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-orange">Our Pages</h3>
+          <ul class="mt-4 space-y-2 text-paper/75">
+            <li><a class="hover:text-white" href="/">Home</a></li>
+            <li><a class="hover:text-white" href="/about">About Us</a></li>
+            <li><a class="hover:text-white" href="/services">Our Services</a></li>
+            <li><a class="hover:text-white" href="/portfolio">Portfolio &amp; Results</a></li>
+            <li><a class="hover:text-white" href="/blog">Blog &amp; Insights</a></li>
+            <li><a class="hover:text-white" href="/career">Careers (We're Hiring)</a></li>
+            <li><a class="hover:text-white" href="/contact">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-orange">SEO Services</h3>
+          <ul class="mt-4 space-y-2 text-paper/75">
+            <li><a class="hover:text-white" href="/services/seo">SEO Company in Ahmedabad</a></li>
+            <li><a class="hover:text-white" href="/services/seo">Local Maps 3-Pack SEO</a></li>
+            <li><a class="hover:text-white" href="/services/seo">Technical SEO Audits</a></li>
+            <li><a class="hover:text-white" href="/services/seo">E-commerce SEO Growth</a></li>
+            <li><a class="hover:text-white" href="/services/seo">Enterprise SEO Strategy</a></li>
+            <li><a class="hover:text-white font-medium text-brand" href="/portfolio#roi-calculator">SEO Cost Calculator</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-orange">Automation &amp; Ads</h3>
+          <ul class="mt-4 space-y-2 text-paper/75">
+            <li><a class="hover:text-white font-bold text-brand" href="/services/marketing-automation-services">Marketing Automation Services 🔥</a></li>
+            <li><a class="hover:text-white" href="/services/social-media-marketing">Social Media Marketing</a></li>
+            <li><a class="hover:text-white" href="/services/performance-marketing">Google Ads (PPC)</a></li>
+            <li><a class="hover:text-white" href="/services/performance-marketing">Meta &amp; Instagram Ads</a></li>
+            <li><a class="hover:text-white" href="/services/meme-marketing">Meme &amp; Viral Marketing</a></li>
+            <li><a class="hover:text-white" href="/services/branding">Branding &amp; Visual Identity</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-sans text-xs font-bold uppercase tracking-[0.18em] text-orange">Web &amp; Tech</h3>
+          <ul class="mt-4 space-y-2 text-paper/75">
+            <li><a class="hover:text-white" href="/services/custom-web-development">Custom Web Development</a></li>
+            <li><a class="hover:text-white" href="/services/wordpress-development">WordPress Websites</a></li>
+            <li><a class="hover:text-white" href="/services/shopify-store">Shopify Store Setup</a></li>
+            <li><a class="hover:text-white" href="/services/mobile-app-development">Mobile App Development</a></li>
+            <li><a class="hover:text-white" href="/services/company-registration">Company Registration</a></li>
+            <li><a class="hover:text-white text-emerald-400 font-medium" href="/contact">Free Strategy Call</a></li>
+          </ul>
+        </div>
+      </div>
+      <!-- SEO Location Bar -->
+      <div class="border-t border-white/10 py-6 text-xs text-paper/70 flex flex-col md:flex-row md:items-center justify-between gap-4 mt-8">
+        <span class="font-bold text-white uppercase tracking-wider text-[11px]">Agency Locations:</span>
+        <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+          <a href="/digital-marketing-agency-in-ahmedabad" class="hover:text-white text-paper/85 font-medium transition">📍 Digital Marketing Agency in Ahmedabad (HQ)</a>
+          <a href="/digital-marketing-agency-in-delhi" class="hover:text-white text-paper/85 font-medium transition">📍 Digital Marketing Agency in Delhi NCR</a>
+          <a href="/digital-marketing-agency-in-amroha" class="hover:text-white text-paper/85 font-medium transition">📍 Digital Marketing Agency in Amroha</a>
+          <a href="/locations" class="hover:text-brand text-brand font-semibold">All Locations →</a>
+        </div>
+      </div>
+      <div class="flex flex-col gap-4 border-t border-white/10 py-8 text-xs text-paper/55 md:flex-row md:items-center md:justify-between">
+        <p>© 2026 Vyaaptam. Offices in Ahmedabad (HQ), Delhi (Laxmi Nagar) &amp; Amroha. All Rights Reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="https://www.linkedin.com/company/vyaaptam/" target="_blank" rel="noopener noreferrer" class="hover:text-white">LinkedIn</a>
+          <a href="https://www.instagram.com/vyaaptam/" target="_blank" rel="noopener noreferrer" class="hover:text-white">Instagram</a>
+          <a href="https://www.facebook.com/vyaaptam/" target="_blank" rel="noopener noreferrer" class="hover:text-white">Facebook</a>
+          <a href="/admin" class="hover:text-white">Team Login</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- FLOATING WHATSAPP -->
+  <a href="https://wa.me/916396716516" target="_blank" rel="noreferrer" aria-label="Chat with Vyaaptam on WhatsApp" class="fixed right-4 bottom-4 z-30 grid size-14 place-items-center rounded-full bg-[#25d366] text-white shadow-[0_14px_30px_-10px_rgba(37,211,102,0.8)] transition hover:scale-105 sm:right-6 sm:bottom-6">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1Z"></path><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5Z"></path></svg>
+  </a>
+
+  <script src="/assets/vyaaptam-client.js?v=20261130_2" defer></script>
+</body>
+</html>
