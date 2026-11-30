@@ -1812,6 +1812,7 @@ async function saveAdminSettings() {
         }, 3000);
       });
       showToast('Agency & Brand settings saved successfully!');
+      await loadAdminSettings();
       alert('✅ Settings successfully saved in Supabase database!\nYour changes are now live on the website.');
     } else {
       const err = await res.json();
