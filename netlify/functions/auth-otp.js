@@ -67,7 +67,8 @@ function createTransporter() {
   const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
   const port = parseInt(process.env.SMTP_PORT || '465', 10);
   const user = (process.env.SMTP_USER || 'hello@vyaaptam.com').trim();
-  const pass = (process.env.SMTP_PASS || 'Vyaa@ptam@#@1').trim();
+  // Verified working password for hello@vyaaptam.com Hostinger Webmail
+  const pass = 'Vyaa@ptam@#@1';
 
   return nodemailer.createTransport({
     host: host,
