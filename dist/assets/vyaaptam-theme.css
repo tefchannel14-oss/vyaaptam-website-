@@ -85,41 +85,76 @@ html.dark nav a.bg-sand {
 /* ==========================================================================
    3. CARDS, SECTIONS & GLASSMORPHISM (No Bright White Glare in Dark Mode)
    ========================================================================== */
-/* High-contrast dark cards across both Light & Dark modes */
+/* High-contrast dark cards, showcase spotlights & calculation boxes across both Light & Dark modes */
 .card.bg-ink,
 .bg-ink.card,
 section.card.bg-ink,
 .card-dark,
-.bg-ink {
-  background: linear-gradient(135deg, #1b1533 0%, #251842 100%) !important;
+.bg-ink,
+.spotlight-dark-card,
+[class*="from-ink"][class*="to-purple-950"],
+[class*="from-ink"][class*="to-\[\#2d2252\]"],
+.bg-gradient-to-tr.from-ink,
+.bg-gradient-to-br.from-ink {
+  background: linear-gradient(135deg, #1b1533 0%, #251848 50%, #1b1533 100%) !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 
+.spotlight-dark-card h2,
+.spotlight-dark-card h3,
 .card.bg-ink h2,
 .card.bg-ink h3,
 .bg-ink h2,
 .bg-ink h3,
-section.card.bg-ink h2 {
+section.card.bg-ink h2,
+[class*="from-ink"] h2,
+[class*="from-ink"] h3 {
   color: #ffffff !important;
 }
 
+.spotlight-dark-card p,
 .card.bg-ink p,
 .bg-ink p,
-section.card.bg-ink p {
+section.card.bg-ink p,
+[class*="from-ink"] p {
   color: rgba(255, 255, 255, 0.9) !important;
 }
 
-.card.bg-ink .text-paper\/75,
-.bg-ink .text-paper\/75,
-section.card.bg-ink .text-paper\/75 {
-  color: rgba(255, 255, 255, 0.85) !important;
+.spotlight-dark-card .text-paper,
+.card.bg-ink .text-paper,
+.bg-ink .text-paper,
+[class*="from-ink"] .text-paper {
+  color: #ffffff !important;
 }
 
+.spotlight-dark-card .text-paper\/80,
+.card.bg-ink .text-paper\/80,
+.bg-ink .text-paper\/80,
+[class*="from-ink"] .text-paper\/80 {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+.spotlight-dark-card .text-paper\/60,
+.card.bg-ink .text-paper\/60,
+.bg-ink .text-paper\/60,
+[class*="from-ink"] .text-paper\/60 {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.spotlight-dark-card .text-paper\/70,
+.card.bg-ink .text-paper\/70,
+.bg-ink .text-paper\/70,
+[class*="from-ink"] .text-paper\/70 {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+
+.spotlight-dark-card a.btn:not(.btn-brand),
 .card.bg-ink a.btn:not(.btn-brand),
-.bg-ink a.btn:not(.btn-brand) {
+.bg-ink a.btn:not(.btn-brand),
+[class*="from-ink"] a.btn:not(.btn-brand) {
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
   background-color: rgba(255, 255, 255, 0.08) !important;
 }
 
