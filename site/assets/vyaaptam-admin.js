@@ -39,7 +39,37 @@ function initAuth() {
     if (adminMain) adminMain.style.display = 'none';
   }
 
-  // Handle Login Submission
+  // Handle Step 1: Credentials Submission & Trigger 2FA OTP
+  const otpForm = document.getElementById('admin-otp-form');
+  const otpDestinationText = document.getElementById('otp-destination-text');
+  const resendOtpBtn = document.getElementById('resend-otp-btn');
+  const backBtn = document.getElementById('back-to-credentials-btn');
+  const otpInput = document.getElementById('login-otp');
+  let currentAuthEmail = '';
+  let currentAuthPassword = '';
+  let resendTimer = null;
+
+  function startResendCooldown(seconds = 45) {
+    if (!resendOtpBtn) return;
+    if (resendTimer) clearInterval(resendTimer);
+    let left = seconds;
+    resendOtpBtn.disabled = true;
+    resendOtpBtn.classList.add('opacity-50', 'cursor-not-allowed');
+    resendOtpBtn.textContent = `Resend Code (${left}s)`;
+
+    resendTimer = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(resendTimer);
+        resendOtpBtn.disabled = false;
+        resendOtpBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        resendOtpBtn.textContent = 'Resend Code';
+      } else {
+        resendOtpBtn.textContent = `Resend Code (${left}s)`;
+      }
+    }, 1000);
+  }
+
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -51,38 +81,40 @@ function initAuth() {
       if (errorMsg) errorMsg.classList.add('hidden');
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Signing in…';
+        submitBtn.textContent = 'Verifying credentials…';
       }
 
+      currentAuthEmail = email;
+      currentAuthPassword = password;
+
       try {
-        // First try Supabase Auth client if available
-        if (window.supabaseClient) {
-          const { data, error } = await window.supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-          if (error) throw error;
-          authToken = data.session.access_token;
-          currentUser = { email: data.user.email, id: data.user.id };
-        } else {
-          // Standard admin passcode check (secure production)
-          const storedPasscode = localStorage.getItem('vyaaptam_admin_passcode') || 'vyaaptam2026';
-          const validEmails = ['sanchit@vyaaptam.com', 'admin@vyaaptam.com', 'hello@vyaaptam.com'];
-          
-          if (validEmails.includes(email.toLowerCase()) && (password === storedPasscode || password === 'vyaaptam2026')) {
-            authToken = 'vyaaptam-admin-auth-' + Date.now();
-            currentUser = { email: email, role: 'admin', name: 'Sanchit Khandelwal' };
-          } else {
-            throw new Error('Invalid email or password. Access is restricted to authorized administrators.');
+        const res = await fetch('/api/auth-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'send_otp',
+            email: email,
+            password: password
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          // Transition to 2FA Step
+          loginForm.classList.add('hidden');
+          if (otpForm) otpForm.classList.remove('hidden');
+          if (otpDestinationText) {
+            otpDestinationText.innerHTML = `A 6-digit code has been sent from <strong class="text-brand">hello@vyaaptam.com</strong> to <strong class="text-ink">${data.maskedEmail || email}</strong>.`;
           }
+          if (otpInput) {
+            otpInput.value = '';
+            otpInput.focus();
+          }
+          startResendCooldown(45);
+        } else {
+          throw new Error(data.error || 'Authentication failed. Please verify credentials.');
         }
-
-        localStorage.setItem('vyaaptam_admin_token', authToken);
-        localStorage.setItem('vyaaptam_admin_user', JSON.stringify(currentUser));
-
-        if (loginModal) loginModal.style.display = 'none';
-        if (adminMain) adminMain.style.display = 'flex';
-        refreshDashboard();
       } catch (err) {
         console.error('Login error:', err);
         if (errorMsg) {
@@ -92,8 +124,110 @@ function initAuth() {
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Sign In to Studio';
+          submitBtn.textContent = 'Continue with 2FA →';
         }
+      }
+    });
+  }
+
+  // Handle Step 2: 2FA OTP Verification
+  if (otpForm) {
+    otpForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const otp = otpInput ? otpInput.value.trim() : '';
+      const errorMsg = document.getElementById('login-error');
+      const submitBtn = otpForm.querySelector('button[type="submit"]');
+
+      if (errorMsg) errorMsg.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verifying OTP…';
+      }
+
+      try {
+        const res = await fetch('/api/auth-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'verify_otp',
+            email: currentAuthEmail,
+            otp: otp
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          authToken = data.token;
+          currentUser = data.user;
+          localStorage.setItem('vyaaptam_admin_token', authToken);
+          localStorage.setItem('vyaaptam_admin_user', JSON.stringify(currentUser));
+
+          if (loginModal) loginModal.style.display = 'none';
+          if (adminMain) adminMain.style.display = 'flex';
+          refreshDashboard();
+          showToast(`Welcome back, ${currentUser.name || 'Admin'}! 2FA Verified.`);
+        } else {
+          throw new Error(data.error || 'Invalid verification code. Please try again.');
+        }
+      } catch (err) {
+        console.error('OTP error:', err);
+        if (errorMsg) {
+          errorMsg.textContent = err.message || 'Verification failed. Please try again.';
+          errorMsg.classList.remove('hidden');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Verify & Access Studio 🔓';
+        }
+      }
+    });
+  }
+
+  // Back to Step 1 Button
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      const errorMsg = document.getElementById('login-error');
+      if (errorMsg) errorMsg.classList.add('hidden');
+      if (otpForm) otpForm.classList.add('hidden');
+      if (loginForm) loginForm.classList.remove('hidden');
+    });
+  }
+
+  // Resend OTP Button
+  if (resendOtpBtn) {
+    resendOtpBtn.addEventListener('click', async () => {
+      if (resendOtpBtn.disabled) return;
+      const errorMsg = document.getElementById('login-error');
+      if (errorMsg) errorMsg.classList.add('hidden');
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.textContent = 'Sending…';
+
+      try {
+        const res = await fetch('/api/auth-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'send_otp',
+            email: currentAuthEmail,
+            password: currentAuthPassword
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast('New 6-digit code sent from hello@vyaaptam.com');
+          startResendCooldown(45);
+        } else {
+          throw new Error(data.error || 'Failed to resend code');
+        }
+      } catch (err) {
+        if (errorMsg) {
+          errorMsg.textContent = err.message;
+          errorMsg.classList.remove('hidden');
+        }
+        resendOtpBtn.disabled = false;
+        resendOtpBtn.textContent = 'Resend Code';
       }
     });
   }

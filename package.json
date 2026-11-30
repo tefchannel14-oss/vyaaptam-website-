@@ -9,7 +9,8 @@
     "build": "node build.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.48.1"
+    "@supabase/supabase-js": "^2.48.1",
+    "nodemailer": "^10.6.2"
   },
   "engines": {
     "node": ">=18.0.0"

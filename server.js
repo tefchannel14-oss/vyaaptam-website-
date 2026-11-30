@@ -23,6 +23,7 @@ const adminLeadsHandler = require('./netlify/functions/admin-leads').handler;
 const adminStatsHandler = require('./netlify/functions/admin-stats').handler;
 const contentHandler = require('./netlify/functions/content').handler;
 const uploadHandler = require('./netlify/functions/upload').handler;
+const authOtpHandler = require('./netlify/functions/auth-otp').handler;
 
 const PORT = process.env.PORT || 3000;
 const SITE_DIR = fs.existsSync(path.join(__dirname, 'dist')) ? path.join(__dirname, 'dist') : path.join(__dirname, 'site');
@@ -99,6 +100,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/api/upload' || pathname === '/.netlify/functions/upload') {
     return handleApi(req, res, uploadHandler);
+  }
+  if (pathname === '/api/auth-otp' || pathname === '/.netlify/functions/auth-otp') {
+    return handleApi(req, res, authOtpHandler);
   }
 
   // 1b. Intercept Netlify image transform requests and serve local WebP images
