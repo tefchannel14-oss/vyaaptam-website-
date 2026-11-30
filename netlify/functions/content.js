@@ -147,14 +147,26 @@ exports.handler = async (event) => {
       }
 
       if (type === 'settings') {
+        const TRACKING_ID = '00000000-0000-0000-0000-000000000099';
+        let merged = {};
+        const diskSettings = getDiskSettingsStore() || settingsStore || {};
+        Object.assign(merged, diskSettings);
+
         if (supabase) {
-          const { data, error } = await supabase.from('site_settings').select('*').limit(1).single();
-          if (!error && data) {
-            return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ item: data }) };
-          }
+          try {
+            const { data: mainData } = await supabase.from('site_settings').select('*').neq('id', TRACKING_ID).limit(1).single();
+            if (mainData) Object.assign(merged, mainData);
+
+            const { data: trackData } = await supabase.from('site_settings').select('*').eq('id', TRACKING_ID).single();
+            if (trackData && trackData.announcement_text) {
+              try {
+                const parsedTrack = JSON.parse(trackData.announcement_text);
+                Object.assign(merged, parsedTrack);
+              } catch (e) {}
+            }
+          } catch (e) {}
         }
-        const diskSettings = getDiskSettingsStore();
-        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ item: diskSettings || settingsStore }) };
+        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ item: merged }) };
       }
 
       if (type === 'team') {
@@ -314,18 +326,53 @@ exports.handler = async (event) => {
       }
 
       if (type === 'settings') {
-        let savedItem = null;
+        const TRACKING_ID = '00000000-0000-0000-0000-000000000099';
+        const trackingPayload = {
+          gtm_id: data.gtm_id || '',
+          ga4_id: data.ga4_id || '',
+          meta_pixel_id: data.meta_pixel_id || '',
+          clarity_id: data.clarity_id || '',
+          gsc_verification: data.gsc_verification || ''
+        };
+
+        // Filter out non-column keys for the main site_settings table to prevent PGRST204 error
+        const mainPayload = {
+          agency_name: data.agency_name,
+          phone: data.phone,
+          email: data.email,
+          whatsapp: data.whatsapp,
+          office_hours: data.office_hours,
+          primary_address: data.primary_address,
+          social_facebook: data.social_facebook,
+          social_instagram: data.social_instagram,
+          social_linkedin: data.social_linkedin,
+          announcement_text: data.announcement_text,
+          announcement_active: data.announcement_active
+        };
+        // Remove undefined fields
+        Object.keys(mainPayload).forEach(k => mainPayload[k] === undefined && delete mainPayload[k]);
+
         if (supabase) {
           try {
-            const { data: updated, error } = await supabase.from('site_settings').update(data).neq('id', '00000000-0000-0000-0000-000000000000').select().single();
-            if (!error && updated) savedItem = updated;
+            await supabase.from('site_settings').update(mainPayload).neq('id', TRACKING_ID);
+          } catch(e) {}
+
+          try {
+            await supabase.from('site_settings').upsert({
+              id: TRACKING_ID,
+              agency_name: '__TRACKING_CONFIG__',
+              announcement_text: JSON.stringify(trackingPayload)
+            });
           } catch(e) {}
         }
+
         const diskSettings = getDiskSettingsStore() || settingsStore;
         Object.assign(diskSettings, data);
         saveDiskSettingsStore(diskSettings);
         Object.assign(settingsStore, data);
-        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ success: true, item: savedItem || diskSettings }) };
+
+        const finalMerged = { ...diskSettings, ...mainPayload, ...trackingPayload };
+        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ success: true, item: finalMerged }) };
       }
 
       if (type === 'team') {
