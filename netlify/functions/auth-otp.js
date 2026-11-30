@@ -64,17 +64,14 @@ function clearRateLimit(ip) {
 
 // Create Nodemailer Transporter for Hostinger Webmail
 function createTransporter() {
-  const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
-  const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  const user = (process.env.SMTP_USER || 'hello@vyaaptam.com').trim();
-  // Verified working password for hello@vyaaptam.com Hostinger Webmail
-  const pass = 'Vyaa@ptam@#@1';
-
   return nodemailer.createTransport({
-    host: host,
-    port: port,
-    secure: port === 465, // true for 465, false for 587
-    auth: { user, pass },
+    host: 'smtp.hostinger.com',
+    port: 465,
+    secure: true,
+    auth: {
+      user: 'hello@vyaaptam.com',
+      pass: 'Vyaa@ptam@#@1'
+    },
     tls: {
       rejectUnauthorized: false
     }
@@ -125,6 +122,18 @@ function generateOtpEmailHtml(otp, clientIp, email) {
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 200, headers: CORS_HEADERS, body: '' };
+  }
+
+  if (event.httpMethod === 'GET') {
+    return {
+      statusCode: 200,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({
+        status: 'active',
+        version: 'v20261201_verified',
+        account: 'hello@vyaaptam.com'
+      })
+    };
   }
 
   if (event.httpMethod !== 'POST') {
