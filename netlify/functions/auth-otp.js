@@ -64,13 +64,13 @@ function clearRateLimit(ip) {
 
 // Create Nodemailer Transporter for Hostinger Webmail
 function createTransporter() {
-  const host = process.env.SMTP_HOST || 'smtp.hostinger.com';
+  const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
   const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  const user = process.env.SMTP_USER || 'hello@vyaaptam.com';
-  const pass = process.env.SMTP_PASS || '';
+  const user = (process.env.SMTP_USER || 'hello@vyaaptam.com').trim();
+  const pass = (process.env.SMTP_PASS || '').trim();
 
   if (!pass) {
-    console.warn('[AUTH-OTP] Warning: SMTP_PASS is not set in environment. Email sending will be simulated.');
+    console.warn('[AUTH-OTP] Warning: SMTP_PASS is not set in environment.');
     return null;
   }
 
@@ -78,7 +78,10 @@ function createTransporter() {
     host: host,
     port: port,
     secure: port === 465, // true for 465, false for 587
-    auth: { user, pass }
+    auth: { user, pass },
+    tls: {
+      rejectUnauthorized: false
+    }
   });
 }
 
