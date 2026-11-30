@@ -238,18 +238,27 @@ exports.handler = async (event) => {
     const parts = email.split('@');
     const masked = parts[0][0] + '***@' + parts[1];
 
+    if (!emailSent) {
+      console.error('[AUTH-OTP] Email dispatch failed. SMTP error:', emailError);
+      return {
+        statusCode: 500,
+        headers: CORS_HEADERS,
+        body: JSON.stringify({
+          error: emailError 
+            ? `SMTP Error: ${emailError}. Please check Hostinger Webmail SMTP credentials.`
+            : 'Hostinger SMTP credentials missing. Please configure SMTP_PASS in Hostinger hPanel to dispatch OTP from hello@vyaaptam.com.'
+        })
+      };
+    }
+
     return {
       statusCode: 200,
       headers: CORS_HEADERS,
       body: JSON.stringify({
         success: true,
-        message: emailSent 
-          ? `Verification code sent from hello@vyaaptam.com to ${masked}`
-          : `Verification code generated. (SMTP Notice: ${emailError || 'Configure SMTP_PASS in environment for live dispatch'})`,
+        message: `Verification code sent from hello@vyaaptam.com to ${masked}`,
         maskedEmail: masked,
-        emailSent: emailSent,
-        devOtp: (!process.env.SMTP_PASS || !emailSent) ? otp : undefined,
-        devHint: !emailSent ? `Dev fallback active. Check server logs or configure SMTP.` : undefined
+        emailSent: true
       })
     };
   }

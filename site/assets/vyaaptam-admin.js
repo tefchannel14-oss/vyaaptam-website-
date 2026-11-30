@@ -105,11 +105,7 @@ function initAuth() {
           loginForm.classList.add('hidden');
           if (otpForm) otpForm.classList.remove('hidden');
           if (otpDestinationText) {
-            let html = `A 6-digit code has been sent from <strong class="text-brand">hello@vyaaptam.com</strong> to <strong class="text-ink">${data.maskedEmail || email}</strong>.`;
-            if (data.devOtp) {
-              html += `<div class="mt-2.5 text-xs text-amber-800 bg-amber-50/90 p-2.5 rounded-xl border border-amber-200 text-left leading-relaxed"><strong>ℹ️ Hostinger Webmail SMTP:</strong> Once <code>SMTP_PASS</code> is set in Hostinger, emails deliver directly to inbox. Current active code: <span class="font-mono font-bold text-ink bg-white px-2 py-0.5 rounded border border-amber-300">${data.devOtp}</span></div>`;
-            }
-            otpDestinationText.innerHTML = html;
+            otpDestinationText.innerHTML = `A 6-digit verification code has been sent to <strong class="text-brand">${data.maskedEmail || email}</strong> from <strong class="text-ink">hello@vyaaptam.com</strong>. Please check your email inbox.`;
           }
           if (otpInput) {
             otpInput.value = '';
