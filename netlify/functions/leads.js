@@ -1,5 +1,6 @@
 const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_supabase');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
+const { getSmtpFrom, createSmtpTransporter, escapeHtml, sanitizeHeaderText } = require('./_mailer');
 
 const leadRateLimitStore = new Map();
 const MAX_LEAD_REQUESTS = 8;
@@ -46,6 +47,85 @@ function buildAttributionSummary(attr) {
   const entries = Object.entries(attr).filter(([, v]) => Boolean(v));
   if (!entries.length) return null;
   return '[Attribution] ' + entries.map(([k, v]) => `${k}=${v}`).join(' | ');
+}
+
+function getLeadNotificationRecipients() {
+  const recipients = new Set(['hello@vyaaptam.com']);
+  const adminEnv = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEnv)) {
+    recipients.add(adminEnv);
+  }
+  return Array.from(recipients).join(', ');
+}
+
+async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary }) {
+  if (String(process.env.NOTIFY_NEW_LEADS || 'true').toLowerCase() !== 'true') {
+    return { skipped: true, reason: 'NOTIFY_NEW_LEADS disabled' };
+  }
+
+  const transporter = createSmtpTransporter();
+  if (!transporter) {
+    console.warn('[LEADS] Notification skipped: SMTP_PASS is not configured.');
+    return { skipped: true, reason: 'SMTP_PASS missing' };
+  }
+
+  const safeName = sanitizeHeaderText(leadRecord.name, 80);
+  const safeService = sanitizeHeaderText(leadRecord.service || 'General Enquiry', 60);
+  const cleanDigits = String(leadRecord.phone || '').replace(/[^0-9]/g, '');
+  const waNumber = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
+  const smtpFrom = getSmtpFrom();
+  const toRecipients = getLeadNotificationRecipients();
+
+  const html = `
+  <!DOCTYPE html>
+  <html>
+  <head><meta charset="utf-8"><title>New Website Enquiry — Vyaaptam</title></head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#f7f5f0; margin:0; padding:24px; color:#1b1533;">
+    <div style="max-width:580px; margin:0 auto; background:#ffffff; border-radius:18px; border:1px solid #e7e2d7; overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#1b1533 0%,#2f2052 100%); padding:24px 28px;">
+        <p style="margin:0; color:#ef7a2d; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px;">Vyaaptam Lead Alert</p>
+        <h1 style="margin:6px 0 0; color:#ffffff; font-size:20px; font-weight:700;">New Enquiry from ${escapeHtml(leadRecord.name)}</h1>
+      </div>
+      <div style="padding:24px 28px; font-size:14px; line-height:1.6;">
+        <table style="width:100%; border-collapse:collapse;">
+          <tr><td style="padding:6px 0; color:#7f7a8c; width:130px;">Name</td><td style="padding:6px 0; font-weight:600;">${escapeHtml(leadRecord.name)}</td></tr>
+          ${leadRecord.company ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Company</td><td style="padding:6px 0;">${escapeHtml(leadRecord.company)}</td></tr>` : ''}
+          <tr><td style="padding:6px 0; color:#7f7a8c;">Email</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(leadRecord.email)}" style="color:#6b36c8;">${escapeHtml(leadRecord.email)}</a></td></tr>
+          <tr><td style="padding:6px 0; color:#7f7a8c;">Phone / WA</td><td style="padding:6px 0;"><a href="tel:${escapeHtml(leadRecord.phone)}" style="color:#1b1533; font-weight:600;">${escapeHtml(leadRecord.phone)}</a>${waNumber ? ` · <a href="https://wa.me/${waNumber}" style="color:#059669; font-weight:600;">WhatsApp Chat ↗</a>` : ''}</td></tr>
+          <tr><td style="padding:6px 0; color:#7f7a8c;">Service</td><td style="padding:6px 0;">${escapeHtml(leadRecord.service || 'General Enquiry')}</td></tr>
+          ${leadRecord.budget ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Budget</td><td style="padding:6px 0;">${escapeHtml(leadRecord.budget)}</td></tr>` : ''}
+          <tr><td style="padding:6px 0; color:#7f7a8c;">Source Page</td><td style="padding:6px 0;"><code>${escapeHtml(leadRecord.source_page || '/')}</code></td></tr>
+          ${attributionSummary ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Attribution</td><td style="padding:6px 0; font-size:12px;">${escapeHtml(attributionSummary)}</td></tr>` : ''}
+        </table>
+        <div style="margin-top:16px; padding:14px 16px; background:#faf8f5; border-left:3px solid #ef7a2d; border-radius:8px;">
+          <p style="margin:0 0 4px; font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#7f7a8c; font-weight:700;">Message / Goals</p>
+          <p style="margin:0; white-space:pre-wrap;">${escapeHtml(leadRecord.message)}</p>
+        </div>
+        <div style="margin-top:20px; text-align:center;">
+          <a href="https://vyaaptam.com/admin" style="display:inline-block; background:#1b1533; color:#ffffff; text-decoration:none; padding:10px 20px; border-radius:999px; font-size:13px; font-weight:600;">Open Admin Studio CRM →</a>
+        </div>
+      </div>
+      <div style="background:#faf8f5; padding:12px 24px; font-size:11px; color:#7f7a8c; border-top:1px solid #f0ecdf; text-align:center;">
+        Lead ID: ${escapeHtml(String(leadId || ''))} · ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
+      </div>
+    </div>
+  </body>
+  </html>`;
+
+  const mailPromise = transporter.sendMail({
+    from: `"Vyaaptam Lead Alerts" <${smtpFrom}>`,
+    to: toRecipients,
+    replyTo: sanitizeHeaderText(leadRecord.email, 120),
+    subject: `🔔 New Lead: ${safeName} (${safeService}) — Vyaaptam`,
+    html
+  });
+
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('SMTP notification timeout after 4000ms')), 4000)
+  );
+
+  await Promise.race([mailPromise, timeoutPromise]);
+  return { sent: true, to: toRecipients };
 }
 
 exports.handler = async (event) => {
@@ -238,6 +318,13 @@ exports.handler = async (event) => {
           error: 'Enquiry storage is temporarily unavailable. Please try again shortly or call us at +91 63967 16516.'
         })
       };
+    }
+
+    // Dispatch New Lead Email Notification (non-blocking fail-safe so saved leads always succeed)
+    try {
+      await sendNewLeadNotification({ leadId, leadRecord: baseLeadRecord, attributionSummary });
+    } catch (notifyErr) {
+      console.error('[LEADS] Notification email failed (lead still saved):', notifyErr.message || notifyErr);
     }
 
     return {

@@ -1,4 +1,3 @@
-const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 try { require('dotenv').config(); } catch (e) {}
 
@@ -9,6 +8,7 @@ const {
   signAdminToken
 } = require('./_auth');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
+const { getSmtpFrom, createSmtpTransporter } = require('./_mailer');
 
 // In-Memory Storage for Rate Limiting & OTPs
 const rateLimitStore = new Map(); // ip -> { count: number, resetAt: number }
@@ -63,25 +63,6 @@ function recordAttempt(store, key, maxCount) {
 
 function clearRateLimit(ip) {
   rateLimitStore.delete(ip);
-}
-
-// Create Nodemailer Transporter strictly from server environment variables
-function createTransporter() {
-  const host = (process.env.SMTP_HOST || 'smtp.hostinger.com').trim();
-  const port = parseInt(process.env.SMTP_PORT || '465', 10);
-  const user = (process.env.SMTP_USER || 'hello@vyaaptam.com').trim();
-  const pass = process.env.SMTP_PASS || '';
-
-  if (!pass) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass }
-  });
 }
 
 function generateOtpEmailHtml(otp, clientIp, email) {
@@ -236,7 +217,7 @@ exports.handler = async (event) => {
       };
     }
 
-    const transporter = createTransporter();
+    const transporter = createSmtpTransporter();
     if (!transporter) {
       return {
         statusCode: 500,
@@ -256,7 +237,7 @@ exports.handler = async (event) => {
     });
     recordAttempt(otpSendLimitStore, clientIp, MAX_OTP_SENDS_PER_WINDOW);
 
-    const smtpFrom = (process.env.SMTP_USER || 'hello@vyaaptam.com').trim();
+    const smtpFrom = getSmtpFrom();
     try {
       await transporter.sendMail({
         from: `"Vyaaptam Studio" <${smtpFrom}>`,
