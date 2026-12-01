@@ -32,6 +32,19 @@ getTrackingConfig().catch(() => {});
 const PORT = process.env.PORT || 3000;
 const SITE_DIR = fs.existsSync(path.join(__dirname, 'dist')) ? path.join(__dirname, 'dist') : path.join(__dirname, 'site');
 
+const RESOLVED_SITE_DIR = path.resolve(SITE_DIR) + path.sep;
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'X-XSS-Protection': '1; mode=block'
+};
+if (process.env.NODE_ENV === 'production') {
+  SECURITY_HEADERS['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+}
+
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -51,10 +64,30 @@ const MIME_TYPES = {
 };
 
 async function handleApi(req, res, handler) {
-  let body = '';
-  req.on('data', chunk => { body += chunk; });
+  const parsedUrl = url.parse(req.url, true);
+  const isUpload = parsedUrl.pathname === '/api/upload' || parsedUrl.pathname === '/.netlify/functions/upload';
+  const maxBytes = isUpload ? 12 * 1024 * 1024 : 1 * 1024 * 1024; // 12MB uploads, 1MB standard APIs
+
+  const chunks = [];
+  let receivedBytes = 0;
+  let aborted = false;
+
+  req.on('data', chunk => {
+    if (aborted) return;
+    receivedBytes += chunk.length;
+    if (receivedBytes > maxBytes) {
+      aborted = true;
+      res.writeHead(413, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Request payload exceeds maximum allowed size.' }));
+      req.destroy();
+      return;
+    }
+    chunks.push(chunk);
+  });
+
   req.on('end', async () => {
-    const parsedUrl = url.parse(req.url, true);
+    if (aborted) return;
+    const body = Buffer.concat(chunks).toString('utf8');
     const event = {
       httpMethod: req.method,
       path: parsedUrl.pathname,
@@ -66,12 +99,12 @@ async function handleApi(req, res, handler) {
 
     try {
       const result = await handler(event, {});
-      const headers = result.headers || {};
+      const headers = { ...SECURITY_HEADERS, ...(result.headers || {}) };
       res.writeHead(result.statusCode || 200, headers);
       res.end(result.body || '');
     } catch (err) {
       console.error('API Error:', err);
-      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.writeHead(500, { ...SECURITY_HEADERS, 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: err.message }));
     }
   });
@@ -201,11 +234,12 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  const filePath = path.join(SITE_DIR, pathname);
+  const filePath = path.resolve(SITE_DIR, pathname.replace(/^[\/\\]+/, ''));
 
-  // Security check: ensure path stays within SITE_DIR
-  if (!filePath.startsWith(SITE_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
+  // Security check: ensure resolved path strictly stays within SITE_DIR and block hidden dotfiles (.htaccess, .env)
+  const fileBase = path.basename(filePath);
+  if (!filePath.startsWith(RESOLVED_SITE_DIR) || (fileBase.startsWith('.') && !pathname.startsWith('/.well-known/'))) {
+    res.writeHead(403, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain' });
     return res.end('Forbidden');
   }
 
@@ -243,12 +277,14 @@ const server = http.createServer((req, res) => {
           const cfg = await getTrackingConfig();
           const finalHtml = injectTrackingTags(html, pathname, cfg);
           res.writeHead(200, {
+            ...SECURITY_HEADERS,
             'Content-Type': contentType,
             'Cache-Control': 'no-cache'
           });
           return res.end(finalHtml);
         } catch (injErr) {
           res.writeHead(200, {
+            ...SECURITY_HEADERS,
             'Content-Type': contentType,
             'Cache-Control': 'no-cache'
           });
@@ -259,6 +295,7 @@ const server = http.createServer((req, res) => {
     }
 
     res.writeHead(200, {
+      ...SECURITY_HEADERS,
       'Content-Type': contentType,
       'Cache-Control': 'no-cache'
     });

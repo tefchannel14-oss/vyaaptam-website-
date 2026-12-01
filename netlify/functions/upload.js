@@ -2,12 +2,33 @@
 const fs = require('fs');
 const path = require('path');
 const { verifyAdminRequest } = require('./_auth');
+const { getCorsHeaders, handlePreflight } = require('./_cors');
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'
+const ALLOWED_IMAGE_TYPES = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/webp': '.webp',
+  'image/gif': '.gif'
 };
+
+function hasValidImageMagicBytes(buffer, ext) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false;
+  if (ext === '.png') {
+    return buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4E && buffer[3] === 0x47;
+  }
+  if (ext === '.jpg' || ext === '.jpeg') {
+    return buffer[0] === 0xFF && buffer[1] === 0xD8 && buffer[2] === 0xFF;
+  }
+  if (ext === '.gif') {
+    const hdr = buffer.slice(0, 6).toString('ascii');
+    return hdr === 'GIF87a' || hdr === 'GIF89a';
+  }
+  if (ext === '.webp') {
+    return buffer.slice(0, 4).toString('ascii') === 'RIFF' && buffer.slice(8, 12).toString('ascii') === 'WEBP';
+  }
+  return false;
+}
 
 const DEFAULT_BRAND_IMAGES = [
   { url: '/img/blog-agency.webp', name: 'Digital Agency Strategy', category: 'Marketing' },
@@ -19,8 +40,10 @@ const DEFAULT_BRAND_IMAGES = [
 ];
 
 exports.handler = async (event) => {
+  const corsHeaders = getCorsHeaders(event, 'GET, POST, OPTIONS');
+
   if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers: CORS_HEADERS, body: '' };
+    return handlePreflight(event, 'GET, POST, OPTIONS');
   }
 
   // Require Admin Studio authentication for media gallery listing and uploads
@@ -28,7 +51,7 @@ exports.handler = async (event) => {
   if (!auth.authenticated) {
     return {
       statusCode: auth.statusCode || 401,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({ error: auth.error || 'Unauthorized. Please sign in to Vyaaptam Studio.' })
     };
   }
@@ -53,14 +76,14 @@ exports.handler = async (event) => {
       const allImages = [...uploadedList, ...DEFAULT_BRAND_IMAGES];
       return {
         statusCode: 200,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ images: allImages })
       };
     } catch (err) {
       console.error('List images error:', err);
       return {
         statusCode: 200,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ images: DEFAULT_BRAND_IMAGES })
       };
     }
@@ -74,7 +97,7 @@ exports.handler = async (event) => {
       if (!dataUrl || !filename) {
         return {
           statusCode: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
           body: JSON.stringify({ error: 'Image data and filename are required.' })
         };
       }
@@ -84,29 +107,43 @@ exports.handler = async (event) => {
       if (!matches || matches.length !== 3) {
         return {
           statusCode: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
           body: JSON.stringify({ error: 'Invalid base64 image data URL.' })
         };
       }
 
-      const mimeType = matches[1];
+      const mimeType = matches[1].toLowerCase();
+      if (!ALLOWED_IMAGE_TYPES[mimeType]) {
+        return {
+          statusCode: 400,
+          headers: corsHeaders,
+          body: JSON.stringify({ error: 'Only PNG, JPG, WEBP, and GIF images are allowed.' })
+        };
+      }
+
       const buffer = Buffer.from(matches[2], 'base64');
 
       // Max 10MB limit
       if (buffer.length > 10 * 1024 * 1024) {
         return {
           statusCode: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
           body: JSON.stringify({ error: 'File size exceeds 10MB limit.' })
         };
       }
 
-      // Determine extension
+      // Determine safe raster extension & verify file magic bytes
       let ext = path.extname(filename).toLowerCase();
-      if (!ext || !/\.(png|jpe?g|webp|svg|gif)$/i.test(ext)) {
-        ext = mimeType === 'image/png' ? '.png' :
-              mimeType === 'image/webp' ? '.webp' :
-              mimeType === 'image/svg+xml' ? '.svg' : '.jpg';
+      if (!ext || !/\.(png|jpe?g|webp|gif)$/i.test(ext)) {
+        ext = ALLOWED_IMAGE_TYPES[mimeType];
+      }
+
+      if (!hasValidImageMagicBytes(buffer, ext)) {
+        return {
+          statusCode: 400,
+          headers: corsHeaders,
+          body: JSON.stringify({ error: 'Uploaded file content does not match a valid PNG, JPG, WEBP, or GIF image.' })
+        };
       }
 
       const safeBase = path.basename(filename, ext).replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
@@ -124,7 +161,7 @@ exports.handler = async (event) => {
 
       return {
         statusCode: 200,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           success: true,
           url: publicUrl,
@@ -136,11 +173,11 @@ exports.handler = async (event) => {
       console.error('Upload error:', err);
       return {
         statusCode: 500,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Failed to upload image: ' + err.message })
       };
     }
   }
 
-  return { statusCode: 405, headers: CORS_HEADERS, body: 'Method Not Allowed' };
+  return { statusCode: 405, headers: corsHeaders, body: 'Method Not Allowed' };
 };

@@ -1,19 +1,16 @@
 const { getSupabaseClient, getKeyRoleType, getMockStore, isMockFallbackAllowed } = require('./_supabase');
 const { verifyAdminRequest } = require('./_auth');
-
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS'
-};
+const { getCorsHeaders, handlePreflight } = require('./_cors');
 
 exports.handler = async (event) => {
+  const corsHeaders = getCorsHeaders(event, 'GET, OPTIONS');
+
   if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers: CORS_HEADERS, body: '' };
+    return handlePreflight(event, 'GET, OPTIONS');
   }
 
   if (event.httpMethod !== 'GET') {
-    return { statusCode: 405, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Method Not Allowed' }) };
+    return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method Not Allowed' }) };
   }
 
   const supabase = getSupabaseClient();
@@ -21,7 +18,7 @@ exports.handler = async (event) => {
   if (!auth.authenticated) {
     return {
       statusCode: auth.statusCode || 401,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({ error: auth.error || 'Unauthorized. Please sign in to Vyaaptam Studio.' })
     };
   }
@@ -29,7 +26,7 @@ exports.handler = async (event) => {
   if (!supabase && !isMockFallbackAllowed()) {
     return {
       statusCode: 503,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({ error: 'Database connection is unavailable.' })
     };
   }
@@ -77,7 +74,7 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         totalLeads,
         awaitingReply,
@@ -95,7 +92,7 @@ exports.handler = async (event) => {
     console.error('Admin stats error:', err.message || err);
     return {
       statusCode: 500,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({ error: err.message || 'Failed to aggregate statistics.' })
     };
   }

@@ -1,10 +1,41 @@
 const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_supabase');
+const { getCorsHeaders, handlePreflight } = require('./_cors');
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
+const leadRateLimitStore = new Map();
+const MAX_LEAD_REQUESTS = 8;
+const LEAD_WINDOW_MS = 15 * 60 * 1000;
+
+function getClientIp(event) {
+  const h = event.headers || {};
+  return (
+    h['client-ip'] ||
+    h['x-forwarded-for']?.split(',')[0].trim() ||
+    h['x-real-ip'] ||
+    event.ip ||
+    'unknown-ip'
+  );
+}
+
+function checkLeadRateLimit(ip) {
+  const now = Date.now();
+  // Prune expired records periodically to keep memory bounded
+  if (leadRateLimitStore.size > 500) {
+    for (const [k, v] of leadRateLimitStore.entries()) {
+      if (now > v.resetAt) leadRateLimitStore.delete(k);
+    }
+  }
+  const existing = leadRateLimitStore.get(ip);
+  const record = (!existing || now > existing.resetAt)
+    ? { count: 0, resetAt: now + LEAD_WINDOW_MS }
+    : existing;
+  record.count += 1;
+  leadRateLimitStore.set(ip, record);
+  if (record.count > MAX_LEAD_REQUESTS) {
+    const minutesLeft = Math.max(1, Math.ceil((record.resetAt - now) / 60000));
+    return { allowed: false, minutesLeft };
+  }
+  return { allowed: true };
+}
 
 function cleanAttr(val, maxLen = 150) {
   const s = String(val || '').trim();
@@ -18,20 +49,30 @@ function buildAttributionSummary(attr) {
 }
 
 exports.handler = async (event) => {
+  const corsHeaders = getCorsHeaders(event, 'POST, OPTIONS');
+
   // Handle CORS preflight
   if (event.httpMethod === 'OPTIONS') {
-    return {
-      statusCode: 200,
-      headers: CORS_HEADERS,
-      body: ''
-    };
+    return handlePreflight(event, 'POST, OPTIONS');
   }
 
   if (event.httpMethod !== 'POST') {
     return {
       statusCode: 405,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({ error: 'Method Not Allowed' })
+    };
+  }
+
+  const clientIp = getClientIp(event);
+  const rateCheck = checkLeadRateLimit(clientIp);
+  if (!rateCheck.allowed) {
+    return {
+      statusCode: 429,
+      headers: corsHeaders,
+      body: JSON.stringify({
+        error: `Too many enquiries submitted from your network. Please wait ${rateCheck.minutesLeft} minutes or call us directly at +91 63967 16516.`
+      })
     };
   }
 
@@ -53,7 +94,7 @@ exports.handler = async (event) => {
       console.warn('Bot submission dropped via honeypot.');
       return {
         statusCode: 200,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ success: true, message: 'Received' })
       };
     }
@@ -71,7 +112,7 @@ exports.handler = async (event) => {
     if (!name || name.length < 2) {
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Please enter your full name.' })
       };
     }
@@ -80,7 +121,7 @@ exports.handler = async (event) => {
     if (!email || !emailRegex.test(email)) {
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Please enter a valid email address.' })
       };
     }
@@ -88,7 +129,7 @@ exports.handler = async (event) => {
     if (!phone || phone.length < 8) {
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Please enter a valid phone number.' })
       };
     }
@@ -96,7 +137,7 @@ exports.handler = async (event) => {
     if (!message || message.length < 5) {
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Please enter a brief message describing your goals.' })
       };
     }
@@ -125,11 +166,7 @@ exports.handler = async (event) => {
       status: 'new',
       source_page,
       notes: null,
-      ip_address:
-        event.headers['client-ip'] ||
-        event.headers['x-forwarded-for']?.split(',')[0].trim() ||
-        event.ip ||
-        null,
+      ip_address: clientIp !== 'unknown-ip' ? clientIp : null,
       user_agent: event.headers['user-agent'] || null
     };
 
@@ -196,7 +233,7 @@ exports.handler = async (event) => {
       console.error('[LEADS] CRITICAL: Database persistence unavailable (Supabase client not configured). Rejecting lead submission instead of using volatile memory.');
       return {
         statusCode: 503,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: 'Enquiry storage is temporarily unavailable. Please try again shortly or call us at +91 63967 16516.'
         })
@@ -205,7 +242,7 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         success: true,
         id: leadId,
@@ -216,7 +253,7 @@ exports.handler = async (event) => {
     console.error('Leads handler error:', err.message || err);
     return {
       statusCode: 500,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         error: 'Failed to process enquiry. Please try again or call us at +91 63967 16516.'
       })

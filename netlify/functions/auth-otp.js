@@ -8,12 +8,7 @@ const {
   timingSafeEqualStrings,
   signAdminToken
 } = require('./_auth');
-
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
+const { getCorsHeaders, handlePreflight } = require('./_cors');
 
 // In-Memory Storage for Rate Limiting & OTPs
 const rateLimitStore = new Map(); // ip -> { count: number, resetAt: number }
@@ -131,12 +126,14 @@ function generateOtpEmailHtml(otp, clientIp, email) {
 }
 
 exports.handler = async (event) => {
+  const corsHeaders = getCorsHeaders(event, 'POST, OPTIONS');
+
   if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers: CORS_HEADERS, body: '' };
+    return handlePreflight(event, 'POST, OPTIONS');
   }
 
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Method Not Allowed' }) };
+    return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method Not Allowed' }) };
   }
 
   const clientIp = getClientIp(event);
@@ -145,7 +142,7 @@ exports.handler = async (event) => {
   if (!rateLimit.allowed) {
     return {
       statusCode: 429,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         error: `Security Lockout Active: Too many failed login attempts. Please wait ${rateLimit.minutesLeft} minutes before trying again.`
       })
@@ -156,7 +153,7 @@ exports.handler = async (event) => {
   try {
     body = JSON.parse(event.body || '{}');
   } catch (e) {
-    return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Invalid JSON request payload' }) };
+    return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Invalid JSON request payload' }) };
   }
 
   const action = body.action; // 'send_otp' | 'forgot_password' | 'verify_otp'
@@ -166,7 +163,7 @@ exports.handler = async (event) => {
   if (!getSessionSecret()) {
     return {
       statusCode: 500,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         error: 'Server authentication configuration incomplete: SESSION_SECRET must be set in environment variables.'
       })
@@ -183,7 +180,7 @@ exports.handler = async (event) => {
       const remaining = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
       return {
         statusCode: 401,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: `Unauthorized email address. Access is restricted to authorized administrators. (${remaining} attempts remaining)`
         })
@@ -195,7 +192,7 @@ exports.handler = async (event) => {
       if (!configuredPasscode) {
         return {
           statusCode: 500,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
           body: JSON.stringify({
             error: 'Server authentication configuration incomplete: ADMIN_PASSCODE must be set in environment variables.'
           })
@@ -206,7 +203,7 @@ exports.handler = async (event) => {
         const remaining = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
         return {
           statusCode: 401,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
           body: JSON.stringify({
             error: `Invalid admin credentials. Please verify your password. (${remaining} attempts remaining)`
           })
@@ -219,7 +216,7 @@ exports.handler = async (event) => {
     if (!sendLimit.allowed) {
       return {
         statusCode: 429,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: `Too many verification code requests. Please wait ${sendLimit.minutesLeft} minutes before requesting another code.`
         })
@@ -232,7 +229,7 @@ exports.handler = async (event) => {
       const waitSeconds = Math.ceil((RESEND_COOLDOWN_MS - (now - existingOtp.lastSentAt)) / 1000);
       return {
         statusCode: 429,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: `Please wait ${waitSeconds} seconds before requesting a new code.`
         })
@@ -243,7 +240,7 @@ exports.handler = async (event) => {
     if (!transporter) {
       return {
         statusCode: 500,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: 'SMTP credentials missing. Configure SMTP_PASS in Hostinger Environment Variables to dispatch OTP emails.'
         })
@@ -272,7 +269,7 @@ exports.handler = async (event) => {
       console.error('[AUTH-OTP] Error dispatching email via SMTP:', err.message);
       return {
         statusCode: 500,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: 'Failed to dispatch OTP email via Hostinger SMTP. Please verify SMTP_PASS in Hostinger.'
         })
@@ -284,7 +281,7 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         success: true,
         message: `Verification code sent from ${smtpFrom} to ${masked}`,
@@ -302,7 +299,7 @@ exports.handler = async (event) => {
       const remaining = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
       return {
         statusCode: 401,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: `Unauthorized email address. (${remaining} attempts remaining)`
         })
@@ -316,7 +313,7 @@ exports.handler = async (event) => {
     if (!record) {
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'No verification code requested for this email. Please sign in again.' })
       };
     }
@@ -325,7 +322,7 @@ exports.handler = async (event) => {
       otpStore.delete(email);
       return {
         statusCode: 400,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Verification code has expired (10 min limit). Please request a new code.' })
       };
     }
@@ -336,7 +333,7 @@ exports.handler = async (event) => {
       recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
       return {
         statusCode: 429,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({ error: 'Too many incorrect code entries. Please sign in again.' })
       };
     }
@@ -346,7 +343,7 @@ exports.handler = async (event) => {
       recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
       return {
         statusCode: 401,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
         body: JSON.stringify({
           error: `Incorrect verification code. Please check your email and try again. (${remainingTries} tries remaining)`
         })
@@ -363,7 +360,7 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: CORS_HEADERS,
+      headers: corsHeaders,
       body: JSON.stringify({
         success: true,
         token,
@@ -378,7 +375,7 @@ exports.handler = async (event) => {
 
   return {
     statusCode: 400,
-    headers: CORS_HEADERS,
+    headers: corsHeaders,
     body: JSON.stringify({ error: 'Invalid action specified. Must be send_otp, forgot_password, or verify_otp.' })
   };
 };
