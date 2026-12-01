@@ -1427,7 +1427,7 @@ function formatBlogText(action) {
       replacement = `[${selected || 'Learn more about Vyaaptam services'}](https://vyaaptam.com/services)`;
       break;
     case 'image':
-      replacement = `![${selected || 'Illustration of performance metrics'}](/img/hero-image.webp)`;
+      replacement = `![${selected || 'Illustration of performance metrics'}](/img/hero.webp)`;
       break;
     case 'tip':
       replacement = `\n> 💡 **Tip:** ${selected || 'Always verify your Google Search Console impressions weekly.'}\n`;

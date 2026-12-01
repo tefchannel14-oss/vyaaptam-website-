@@ -195,7 +195,12 @@ const server = http.createServer((req, res) => {
     '/amroha': '/digital-marketing-agency-in-amroha',
     '/services/marketing-automation': '/services/marketing-automation-services',
     '/marketing-automation': '/services/marketing-automation-services',
-    '/automation': '/services/marketing-automation-services'
+    '/automation': '/services/marketing-automation-services',
+    '/privacy': '/privacy-policy',
+    '/terms-and-conditions': '/terms',
+    '/terms-of-service': '/terms',
+    '/refund-policy': '/terms#refund',
+    '/disclaimer': '/terms#disclaimer'
   };
 
   const cleanPath = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;
