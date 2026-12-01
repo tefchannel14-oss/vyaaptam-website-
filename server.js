@@ -200,7 +200,13 @@ const server = http.createServer((req, res) => {
     '/terms-and-conditions': '/terms',
     '/terms-of-service': '/terms',
     '/refund-policy': '/terms#refund',
-    '/disclaimer': '/terms#disclaimer'
+    '/disclaimer': '/terms#disclaimer',
+    '/home': '/',
+    '/private-limited-registration': '/services/company-registration',
+    '/legal-drafting-compliance': '/services/business-licences',
+    '/ngo-society-registration': '/services/ngo-registration',
+    '/iso-trademark-registration': '/services/trademark-iso',
+    '/itr-filing': '/services/gst-itr'
   };
 
   const cleanPath = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;
