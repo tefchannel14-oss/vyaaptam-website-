@@ -474,6 +474,9 @@
         })
       });
 
+      if (typeof window.trackMarketingEvent === 'function') {
+        window.trackMarketingEvent('submit_application', { role_name: role });
+      }
       if (btn) btn.style.display = 'none';
       if (msg) msg.classList.remove('hidden');
     } catch(err) {
@@ -486,6 +489,6 @@
   }
   </script>
 
-  <script src="/assets/vyaaptam-client.js?v=20261130_2" defer></script>
+  <script src="/assets/vyaaptam-client.js?v=20261201_1" defer></script>
 </body>
 </html>

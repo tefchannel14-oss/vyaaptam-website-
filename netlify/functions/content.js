@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getSupabaseClient, getServicesStore, getBlogStore, getSeoStore, getSettingsStore } = require('./_supabase');
+const { invalidateTrackingCache } = require('./_tracking');
 
 const TEAM_FILE = path.join(__dirname, '../../site/data/team.json');
 const SETTINGS_FILE = path.join(__dirname, '../../site/data/settings.json');
@@ -370,6 +371,7 @@ exports.handler = async (event) => {
         Object.assign(diskSettings, data);
         saveDiskSettingsStore(diskSettings);
         Object.assign(settingsStore, data);
+        invalidateTrackingCache(trackingPayload);
 
         const finalMerged = { ...diskSettings, ...mainPayload, ...trackingPayload };
         return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ success: true, item: finalMerged }) };

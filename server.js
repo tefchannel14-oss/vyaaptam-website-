@@ -24,6 +24,10 @@ const adminStatsHandler = require('./netlify/functions/admin-stats').handler;
 const contentHandler = require('./netlify/functions/content').handler;
 const uploadHandler = require('./netlify/functions/upload').handler;
 const authOtpHandler = require('./netlify/functions/auth-otp').handler;
+const { getTrackingConfig, injectTrackingTags } = require('./netlify/functions/_tracking');
+
+// Pre-warm tracking config cache at startup
+getTrackingConfig().catch(() => {});
 
 const PORT = process.env.PORT || 3000;
 const SITE_DIR = fs.existsSync(path.join(__dirname, 'dist')) ? path.join(__dirname, 'dist') : path.join(__dirname, 'site');
@@ -227,6 +231,31 @@ const server = http.createServer((req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+    if (ext === '.html') {
+      fs.readFile(filePath, 'utf8', async (readErr, html) => {
+        if (readErr) {
+          res.writeHead(500, { 'Content-Type': 'text/plain' });
+          return res.end('Internal Server Error');
+        }
+        try {
+          const cfg = await getTrackingConfig();
+          const finalHtml = injectTrackingTags(html, pathname, cfg);
+          res.writeHead(200, {
+            'Content-Type': contentType,
+            'Cache-Control': 'no-cache'
+          });
+          return res.end(finalHtml);
+        } catch (injErr) {
+          res.writeHead(200, {
+            'Content-Type': contentType,
+            'Cache-Control': 'no-cache'
+          });
+          return res.end(html);
+        }
+      });
+      return;
+    }
 
     res.writeHead(200, {
       'Content-Type': contentType,

@@ -538,10 +538,7 @@ function initForms() {
       }
 
       // Collect data with stored UTM marketing parameters
-      let utmData = {};
-      try {
-        utmData = JSON.parse(sessionStorage.getItem('vyaaptam_utm') || '{}');
-      } catch (err) {}
+      const utmData = getStoredUtmParams();
 
       const formData = new FormData(form);
       const payload = {
@@ -582,27 +579,32 @@ function initForms() {
         const result = await response.json();
 
         if (response.ok && result.success) {
-          // Track Conversion Event across GA4 / GTM / Meta Pixel
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({
-            event: 'generate_lead',
-            lead_service: payload.service,
-            lead_budget: payload.budget,
-            page_location: window.location.href
-          });
-          if (typeof gtag === 'function') {
-            gtag('event', 'generate_lead', {
-              service_category: payload.service,
-              value: payload.budget,
+          // Track Conversion Event across GA4 / GTM / Meta Pixel / Clarity
+          const numericLeadValue = parseBudgetToInr(payload.budget);
+          trackMarketingEvent(
+            'generate_lead',
+            {
+              service_category: payload.service || 'General Consultation',
+              budget_tier: payload.budget || 'Unspecified',
+              lead_source_page: payload.source_page,
+              utm_source: payload.utm_source || '(direct)',
+              utm_medium: payload.utm_medium || '(none)',
+              utm_campaign: payload.utm_campaign || '',
+              value: numericLeadValue,
               currency: 'INR'
-            });
-          }
-          if (typeof fbq === 'function') {
-            fbq('track', 'Lead', {
-              content_category: payload.service,
-              content_name: 'Contact Form Submission'
-            });
-          }
+            },
+            {
+              method: 'track',
+              name: 'Lead',
+              params: {
+                content_category: payload.service || 'General',
+                content_name: 'Contact Form Submission',
+                value: numericLeadValue,
+                currency: 'INR'
+              }
+            },
+            { key: 'lead_converted', val: payload.service || 'General' }
+          );
           // Success View matching original website styling
           const successContainer = document.createElement('div');
           successContainer.setAttribute('role', 'status');
@@ -1040,6 +1042,7 @@ async function handlePopupSubscribe(e) {
   }
 
   try {
+    const utmData = getStoredUtmParams();
     await fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1049,9 +1052,17 @@ async function handlePopupSubscribe(e) {
         phone: phone || '+91 00000 00000',
         service: 'Daily Blog Newsletter',
         message: 'Subscribed to Daily Growth Insights via 4-second article popup',
-        source_page: window.location.pathname
+        source_page: window.location.pathname,
+        ...utmData
       })
     });
+
+    trackMarketingEvent(
+      'newsletter_signup',
+      { signup_location: 'blog_popup', method: 'email_popup', value: 1000, currency: 'INR' },
+      { method: 'track', name: 'Lead', params: { content_name: 'Blog Newsletter Popup' } },
+      { key: 'newsletter_subscriber', val: 'true' }
+    );
 
     const popup = document.getElementById('vyaaptam-smart-blog-popup');
     if (popup) {
@@ -1088,6 +1099,7 @@ async function handleBlogSubscribe(e) {
   }
 
   try {
+    const utmData = getStoredUtmParams();
     await fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1097,9 +1109,17 @@ async function handleBlogSubscribe(e) {
         phone: '+91 00000 00000',
         service: 'Daily Blog Newsletter',
         message: 'Subscribed via bottom article newsletter box',
-        source_page: window.location.pathname
+        source_page: window.location.pathname,
+        ...utmData
       })
     });
+
+    trackMarketingEvent(
+      'newsletter_signup',
+      { signup_location: 'blog_inline', method: 'email_inline', value: 1000, currency: 'INR' },
+      { method: 'track', name: 'Lead', params: { content_name: 'Blog Newsletter Inline' } },
+      { key: 'newsletter_subscriber', val: 'true' }
+    );
 
     form.innerHTML = '<p class="text-sm font-semibold text-emerald-300 py-2">✓ Success! You\'re subscribed to daily updates.</p>';
   } catch(err) {
@@ -1114,7 +1134,82 @@ window.handleBlogSubscribe = handleBlogSubscribe;
 /* ==========================================================================
    14. DYNAMIC ANALYTICS & TRACKING ENGINE (GTM, GA4, Meta Pixel, Clarity, GSC)
    ========================================================================== */
+function getStoredUtmParams() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem('vyaaptam_utm') || '{}');
+    return {
+      utm_source: raw.utm_source || '',
+      utm_medium: raw.utm_medium || '',
+      utm_campaign: raw.utm_campaign || '',
+      utm_content: raw.utm_content || '',
+      utm_term: raw.utm_term || '',
+      gclid: raw.gclid || '',
+      fbclid: raw.fbclid || ''
+    };
+  } catch (e) {
+    return {};
+  }
+}
+
+function parseBudgetToInr(budgetStr) {
+  const b = String(budgetStr || '').toLowerCase();
+  if (b.includes('50k+')) return 60000;
+  if (b.includes('25k') && b.includes('50k')) return 37500;
+  if (b.includes('10k') && b.includes('25k')) return 17500;
+  if (b.includes('under')) return 7500;
+  return 5000;
+}
+
+function getPageCategory() {
+  const p = window.location.pathname.toLowerCase();
+  if (p === '/' || p === '/index.html') return 'home';
+  if (p.startsWith('/blog')) return 'blog';
+  if (p.startsWith('/services')) return 'service';
+  if (p.startsWith('/digital-marketing-agency') || p.startsWith('/locations')) return 'location';
+  if (p.startsWith('/contact')) return 'contact';
+  if (p.startsWith('/portfolio')) return 'portfolio';
+  if (p.startsWith('/about')) return 'about';
+  if (p.startsWith('/career')) return 'career';
+  return 'other';
+}
+
+function trackMarketingEvent(eventName, gaParams = {}, metaEvent = null, clarityTag = null) {
+  try {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: eventName,
+      ...gaParams,
+      page_location: window.location.href
+    });
+
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, {
+        ...gaParams,
+        page_location: window.location.href
+      });
+    }
+
+    if (metaEvent && typeof window.fbq === 'function') {
+      window.fbq(metaEvent.method || 'trackCustom', metaEvent.name, metaEvent.params || {});
+    }
+
+    if (typeof window.clarity === 'function') {
+      if (clarityTag && clarityTag.key) {
+        window.clarity('set', clarityTag.key, String(clarityTag.val || 'true'));
+      }
+      window.clarity('event', eventName);
+    }
+  } catch (e) {}
+}
+window.trackMarketingEvent = trackMarketingEvent;
+
 function initAnalytics() {
+  // Ensure global dataLayer & gtag queue exist immediately so early clicks never drop
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function() { window.dataLayer.push(arguments); };
+  }
+
   // Capture First-Touch UTM & Ad Click Parameters
   try {
     const params = new URLSearchParams(window.location.search);
@@ -1132,8 +1227,17 @@ function initAnalytics() {
     }
   } catch (e) {}
 
-  // Initialize Global Click Trackers (WhatsApp, Phone, CTA)
-  initGlobalConversionTrackers();
+  // Tag Microsoft Clarity session with page_type and UTM attribution for heatmap segmentation
+  const pageCategory = getPageCategory();
+  const utm = getStoredUtmParams();
+  if (typeof window.clarity === 'function') {
+    window.clarity('set', 'page_type', pageCategory);
+    if (utm.utm_source) window.clarity('set', 'utm_source', utm.utm_source);
+    if (utm.utm_campaign) window.clarity('set', 'utm_campaign', utm.utm_campaign);
+  }
+
+  // Initialize Global Click, Scroll & Engagement Trackers
+  initGlobalConversionTrackers(pageCategory);
 
   fetch('/api/content?type=settings')
     .then(r => r.json())
@@ -1160,11 +1264,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
         document.head.appendChild(gaScript);
 
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        window.gtag = gtag;
-        gtag('js', new Date());
-        gtag('config', s.ga4_id);
+        window.gtag('js', new Date());
+        window.gtag('config', s.ga4_id, { send_page_view: true, page_category: pageCategory });
       }
 
       // 3. Meta (Facebook) Pixel
@@ -1191,6 +1292,9 @@ fbq('track', 'PageView');`;
         cScript.type = 'text/javascript';
         cScript.text = `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${s.clarity_id}");`;
         document.head.appendChild(cScript);
+        if (typeof window.clarity === 'function') {
+          window.clarity('set', 'page_type', pageCategory);
+        }
       }
 
       // 5. Google Search Console (GSC) Verification Tag
@@ -1204,54 +1308,92 @@ fbq('track', 'PageView');`;
     .catch(() => {});
 }
 
-function initGlobalConversionTrackers() {
-  // WhatsApp Clicks
-  document.querySelectorAll('a[href*="wa.me"]').forEach(el => {
-    el.addEventListener('click', () => {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: 'contact_whatsapp',
-        link_url: el.href,
-        page_location: window.location.href
-      });
-      if (typeof gtag === 'function') {
-        gtag('event', 'contact_whatsapp', { method: 'WhatsApp', page_location: window.location.href });
-      }
-      if (typeof fbq === 'function') {
-        fbq('trackCustom', 'WhatsAppContact');
-      }
-    });
-  });
+function initGlobalConversionTrackers(pageCategory = getPageCategory()) {
+  // Delegated click listener so both static and dynamically rendered elements are tracked
+  if (!window.__vyaaptamClickTrackerBound) {
+    window.__vyaaptamClickTrackerBound = true;
+    document.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
 
-  // Direct Phone Calls
-  document.querySelectorAll('a[href^="tel:"]').forEach(el => {
-    el.addEventListener('click', () => {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: 'contact_phone',
-        phone_number: el.href,
-        page_location: window.location.href
-      });
-      if (typeof gtag === 'function') {
-        gtag('event', 'contact_phone', { method: 'Phone', page_location: window.location.href });
+      // 1. WhatsApp Clicks
+      if (href.includes('wa.me')) {
+        trackMarketingEvent(
+          'contact_whatsapp',
+          { method: 'WhatsApp', link_url: link.href, page_category: pageCategory },
+          { method: 'track', name: 'Contact', params: { content_name: 'WhatsApp Chat' } },
+          { key: 'intent_action', val: 'whatsapp' }
+        );
+        return;
       }
-      if (typeof fbq === 'function') {
-        fbq('trackCustom', 'PhoneCallContact');
-      }
-    });
-  });
 
-  // Strategy Call CTAs
-  document.querySelectorAll('a[href="/contact"]').forEach(el => {
-    el.addEventListener('click', () => {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: 'click_strategy_call',
-        button_text: el.innerText.trim(),
-        page_location: window.location.href
-      });
+      // 2. Direct Phone Calls
+      if (href.startsWith('tel:')) {
+        trackMarketingEvent(
+          'contact_phone',
+          { method: 'Phone', phone_number: href, page_category: pageCategory },
+          { method: 'track', name: 'Contact', params: { content_name: 'Phone Call' } },
+          { key: 'intent_action', val: 'phone_call' }
+        );
+        return;
+      }
+
+      // 3. Strategy Call CTAs
+      if (href === '/contact' || href.endsWith('/contact') || href.includes('#contact')) {
+        trackMarketingEvent(
+          'click_strategy_call',
+          { button_text: (link.innerText || '').trim().slice(0, 60), page_category: pageCategory },
+          { method: 'trackCustom', name: 'StrategyCallCTA', params: { location: window.location.pathname } },
+          { key: 'intent_action', val: 'strategy_cta' }
+        );
+        return;
+      }
+
+      // 4. Service Interest Clicks
+      if (href.startsWith('/services/') && href.length > 10) {
+        trackMarketingEvent(
+          'select_service',
+          { service_slug: href.replace('/services/', ''), link_text: (link.innerText || '').trim().slice(0, 60) }
+        );
+      }
     });
-  });
+  }
+
+  // Scroll Depth Tracking (50%, 75%, 90%) for SEO & Landing Page Quality
+  if (!window.__vyaaptamScrollTrackerBound) {
+    window.__vyaaptamScrollTrackerBound = true;
+    const milestones = [50, 75, 90];
+    const fired = new Set();
+    let ticking = false;
+
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const doc = document.documentElement;
+        const maxScroll = Math.max(doc.scrollHeight - window.innerHeight, 1);
+        const pct = Math.round((window.scrollY / maxScroll) * 100);
+        milestones.forEach(m => {
+          if (pct >= m && !fired.has(m)) {
+            fired.add(m);
+            trackMarketingEvent('scroll_depth', { percent_scrolled: m, page_category: pageCategory });
+          }
+        });
+      });
+    }, { passive: true });
+  }
+
+  // 30-Second Engaged Reader/Visitor Event
+  if (!window.__vyaaptamEngagementTimerBound) {
+    window.__vyaaptamEngagementTimerBound = true;
+    setTimeout(() => {
+      if (document.visibilityState !== 'hidden') {
+        trackMarketingEvent('engaged_session_30s', { page_category: pageCategory, page_path: window.location.pathname });
+      }
+    }, 30000);
+  }
 }
 
 /* ==========================================================================
