@@ -17,19 +17,54 @@ try {
 } catch (e) {}
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || 
-  process.env.SUPABASE_ANON_KEY || 
-  process.env.SUPABASE_PUBLISHABLE_KEY || 
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 
+const SUPABASE_SERVER_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_SECRET_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.SUPABASE_PUBLISHABLE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 let supabaseInstance = null;
+let keyWarningLogged = false;
+
+function getKeyRoleType(key = SUPABASE_SERVER_KEY) {
+  const val = String(key || '').trim();
+  if (!val) return 'missing';
+  if (val.startsWith('sb_secret_')) return 'secret';
+  if (val.startsWith('sb_publishable_')) return 'publishable';
+  if (val.startsWith('eyJ')) {
+    try {
+      const parts = val.split('.');
+      if (parts.length === 3) {
+        const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+        if (claims.role === 'service_role') return 'service_role';
+        if (claims.role === 'anon') return 'anon';
+      }
+    } catch (e) {}
+    return 'jwt';
+  }
+  return 'unknown';
+}
+
+function isMockFallbackAllowed() {
+  return process.env.ALLOW_MOCK_FALLBACK === 'true' && process.env.NODE_ENV !== 'production';
+}
 
 function getSupabaseClient() {
   if (supabaseInstance) return supabaseInstance;
 
-  if (SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY && !SUPABASE_URL.includes('your-project')) {
-    supabaseInstance = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  if (SUPABASE_URL && SUPABASE_SERVER_KEY && !SUPABASE_URL.includes('your-project')) {
+    const roleType = getKeyRoleType(SUPABASE_SERVER_KEY);
+    if (!keyWarningLogged && (roleType === 'publishable' || roleType === 'anon')) {
+      keyWarningLogged = true;
+      console.warn(
+        '[SUPABASE] Security warning: Backend client is initialized with a publishable/anon key instead of a server-side secret/service_role key. ' +
+        'Configure SUPABASE_SERVICE_ROLE_KEY with an sb_secret_* key for strict RLS enforcement.'
+      );
+    }
+
+    supabaseInstance = createClient(SUPABASE_URL, SUPABASE_SERVER_KEY, {
       auth: {
         persistSession: false,
         autoRefreshToken: false
@@ -176,6 +211,8 @@ function getSettingsStore() { return mockSettingsStore; }
 
 module.exports = {
   getSupabaseClient,
+  getKeyRoleType,
+  isMockFallbackAllowed,
   getMockStore,
   getServicesStore,
   getBlogStore,

@@ -1,6 +1,7 @@
 // netlify/functions/upload.js - Media Upload and Image Gallery Handler
 const fs = require('fs');
 const path = require('path');
+const { verifyAdminRequest } = require('./_auth');
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -20,6 +21,16 @@ const DEFAULT_BRAND_IMAGES = [
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') {
     return { statusCode: 200, headers: CORS_HEADERS, body: '' };
+  }
+
+  // Require Admin Studio authentication for media gallery listing and uploads
+  const auth = await verifyAdminRequest(event);
+  if (!auth.authenticated) {
+    return {
+      statusCode: auth.statusCode || 401,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: auth.error || 'Unauthorized. Please sign in to Vyaaptam Studio.' })
+    };
   }
 
   // 1. GET: Return list of all available images

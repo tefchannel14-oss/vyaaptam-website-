@@ -1,10 +1,21 @@
-const { getSupabaseClient, getMockStore } = require('./_supabase');
+const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_supabase');
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
+
+function cleanAttr(val, maxLen = 150) {
+  const s = String(val || '').trim();
+  return s ? s.slice(0, maxLen) : '';
+}
+
+function buildAttributionSummary(attr) {
+  const entries = Object.entries(attr).filter(([, v]) => Boolean(v));
+  if (!entries.length) return null;
+  return '[Attribution] ' + entries.map(([k, v]) => `${k}=${v}`).join(' | ');
+}
 
 exports.handler = async (event) => {
   // Handle CORS preflight
@@ -90,7 +101,20 @@ exports.handler = async (event) => {
       };
     }
 
-    const leadRecord = {
+    // Extract Marketing Attribution Parameters (UTM / GCLID / FBCLID)
+    const attribution = {
+      utm_source: cleanAttr(data.utm_source, 120),
+      utm_medium: cleanAttr(data.utm_medium, 120),
+      utm_campaign: cleanAttr(data.utm_campaign, 150),
+      utm_content: cleanAttr(data.utm_content, 150),
+      utm_term: cleanAttr(data.utm_term, 150),
+      gclid: cleanAttr(data.gclid, 255),
+      fbclid: cleanAttr(data.fbclid, 255)
+    };
+    const hasAttribution = Object.values(attribution).some(Boolean);
+    const attributionSummary = buildAttributionSummary(attribution);
+
+    const baseLeadRecord = {
       name,
       company,
       email,
@@ -101,7 +125,11 @@ exports.handler = async (event) => {
       status: 'new',
       source_page,
       notes: null,
-      ip_address: event.headers['client-ip'] || event.headers['x-forwarded-for'] || null,
+      ip_address:
+        event.headers['client-ip'] ||
+        event.headers['x-forwarded-for']?.split(',')[0].trim() ||
+        event.ip ||
+        null,
       user_agent: event.headers['user-agent'] || null
     };
 
@@ -109,34 +137,70 @@ exports.handler = async (event) => {
     let leadId;
 
     if (supabase) {
-      const { data: inserted, error } = await supabase
+      let insertPayload = hasAttribution ? { ...baseLeadRecord, ...attribution } : baseLeadRecord;
+      let { data: inserted, error } = await supabase
         .from('leads')
-        .insert([leadRecord])
+        .insert([insertPayload])
         .select()
         .single();
 
+      // Safe fallback if attribution columns have not yet been migrated in Supabase
+      if (error && hasAttribution && (error.code === 'PGRST204' || error.code === '42703')) {
+        console.warn('[LEADS] Attribution columns not yet present in DB schema; storing attribution in lead notes.');
+        const fallbackRecord = {
+          ...baseLeadRecord,
+          notes: attributionSummary
+        };
+        const retry = await supabase
+          .from('leads')
+          .insert([fallbackRecord])
+          .select()
+          .single();
+        inserted = retry.data;
+        error = retry.error;
+      }
+
       if (error) {
-        console.error('Supabase insert error:', error);
+        console.error('[LEADS] Supabase insert error:', error.code || '', error.message || error);
         throw error;
       }
+
+      if (!inserted || !inserted.id) {
+        throw new Error('Supabase insert succeeded without returning a persisted lead record ID.');
+      }
+
       leadId = inserted.id;
 
-      // Log activity
-      await supabase.from('lead_activity_log').insert([{
+      // Log activity and explicitly check error
+      const { error: logError } = await supabase.from('lead_activity_log').insert([{
         lead_id: leadId,
         action: 'CREATED',
-        details: `New enquiry received from ${name} (${company || 'Individual'}) via ${source_page}`
+        details: `New enquiry received from ${name} (${company || 'Individual'}) via ${source_page}${attributionSummary ? ' | ' + attributionSummary : ''}`
       }]);
-    } else {
-      // Local fallback mock store
+
+      if (logError) {
+        console.error('[LEADS] Activity log insert error:', logError.code || '', logError.message || logError);
+      }
+    } else if (isMockFallbackAllowed()) {
+      // Explicitly opted-in local development / test mock storage
       const mockStore = getMockStore();
       leadId = 'lead-' + Date.now();
       mockStore.unshift({
         id: leadId,
         created_at: new Date().toISOString(),
-        ...leadRecord
+        ...baseLeadRecord,
+        ...attribution,
+        notes: attributionSummary
       });
-      console.log('Saved lead to local memory store (configure SUPABASE_URL to persist to PostgreSQL):', leadRecord);
+    } else {
+      console.error('[LEADS] CRITICAL: Database persistence unavailable (Supabase client not configured). Rejecting lead submission instead of using volatile memory.');
+      return {
+        statusCode: 503,
+        headers: CORS_HEADERS,
+        body: JSON.stringify({
+          error: 'Enquiry storage is temporarily unavailable. Please try again shortly or call us at +91 63967 16516.'
+        })
+      };
     }
 
     return {
@@ -149,7 +213,7 @@ exports.handler = async (event) => {
       })
     };
   } catch (err) {
-    console.error('Leads handler error:', err);
+    console.error('Leads handler error:', err.message || err);
     return {
       statusCode: 500,
       headers: CORS_HEADERS,
@@ -159,4 +223,3 @@ exports.handler = async (event) => {
     };
   }
 };
-

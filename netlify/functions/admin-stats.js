@@ -1,4 +1,5 @@
-const { getSupabaseClient, getMockStore } = require('./_supabase');
+const { getSupabaseClient, getKeyRoleType, getMockStore, isMockFallbackAllowed } = require('./_supabase');
+const { verifyAdminRequest } = require('./_auth');
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -11,8 +12,29 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers: CORS_HEADERS, body: '' };
   }
 
+  if (event.httpMethod !== 'GET') {
+    return { statusCode: 405, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Method Not Allowed' }) };
+  }
+
+  const supabase = getSupabaseClient();
+  const auth = await verifyAdminRequest(event, supabase);
+  if (!auth.authenticated) {
+    return {
+      statusCode: auth.statusCode || 401,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: auth.error || 'Unauthorized. Please sign in to Vyaaptam Studio.' })
+    };
+  }
+
+  if (!supabase && !isMockFallbackAllowed()) {
+    return {
+      statusCode: 503,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: 'Database connection is unavailable.' })
+    };
+  }
+
   try {
-    const supabase = getSupabaseClient();
     let leads = [];
 
     if (supabase) {
@@ -65,11 +87,12 @@ exports.handler = async (event) => {
         counts,
         serviceCounts,
         recentLeads: leads.slice(0, 5),
-        isLiveDb: !!supabase
+        isLiveDb: !!supabase,
+        keyPrivilege: getKeyRoleType()
       })
     };
   } catch (err) {
-    console.error('Admin stats error:', err);
+    console.error('Admin stats error:', err.message || err);
     return {
       statusCode: 500,
       headers: CORS_HEADERS,

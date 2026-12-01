@@ -299,3 +299,32 @@ CREATE POLICY "Allow admin full access on site_settings" ON public.site_settings
 INSERT INTO public.site_settings (agency_name, phone, email, whatsapp, office_hours, primary_address, announcement_text)
 VALUES ('Vyaaptam', '+91 63967 16516', 'hello@vyaaptam.com', '+91 63967 16516', 'Mon – Sat, 10am – 7pm', 'Offices in Ahmedabad & Amroha', '🚀 Free 30-minute growth & compliance audit for new businesses.')
 ON CONFLICT DO NOTHING;
+
+-- ==============================================================================
+-- 13. SAFE PRODUCTION MIGRATIONS (UTM ATTRIBUTION & STRICT CMS RLS)
+-- ==============================================================================
+ALTER TABLE public.leads
+    ADD COLUMN IF NOT EXISTS utm_source VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS utm_medium VARCHAR(120),
+    ADD COLUMN IF NOT EXISTS utm_campaign VARCHAR(150),
+    ADD COLUMN IF NOT EXISTS utm_content VARCHAR(150),
+    ADD COLUMN IF NOT EXISTS utm_term VARCHAR(150),
+    ADD COLUMN IF NOT EXISTS gclid VARCHAR(255),
+    ADD COLUMN IF NOT EXISTS fbclid VARCHAR(255);
+
+-- Tighten CMS write policies so anonymous/publishable keys cannot mutate CMS rows
+DROP POLICY IF EXISTS "Allow admin full access on services" ON public.services;
+CREATE POLICY "Allow admin full access on services"
+    ON public.services FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow admin full access on blogs" ON public.blog_posts;
+CREATE POLICY "Allow admin full access on blogs"
+    ON public.blog_posts FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow admin full access on seo_pages" ON public.seo_pages;
+CREATE POLICY "Allow admin full access on seo_pages"
+    ON public.seo_pages FOR ALL TO authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow admin full access on site_settings" ON public.site_settings;
+CREATE POLICY "Allow admin full access on site_settings"
+    ON public.site_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);

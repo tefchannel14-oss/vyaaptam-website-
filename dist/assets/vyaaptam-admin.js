@@ -385,12 +385,36 @@ function switchTab(tab) {
 /* ==========================================================================
    3. DATA FETCHING & DASHBOARD REFRESH
    ========================================================================== */
+function handleUnauthorizedSession(message = 'Session expired. Please sign in to Vyaaptam Studio again.') {
+  localStorage.removeItem('vyaaptam_admin_token');
+  localStorage.removeItem('vyaaptam_admin_user');
+  authToken = '';
+  currentUser = null;
+  const loginModal = document.getElementById('login-modal');
+  const adminMain = document.getElementById('admin-content');
+  const loginForm = document.getElementById('admin-login-form');
+  const otpForm = document.getElementById('admin-otp-form');
+  const errorMsg = document.getElementById('login-error');
+  if (otpForm) otpForm.classList.add('hidden');
+  if (loginForm) loginForm.classList.remove('hidden');
+  if (errorMsg) {
+    errorMsg.textContent = message;
+    errorMsg.classList.remove('hidden');
+  }
+  if (loginModal) loginModal.style.display = 'flex';
+  if (adminMain) adminMain.style.display = 'none';
+}
+
 async function refreshDashboard() {
   try {
     // 1. Fetch Stats
     const statsRes = await fetch('/api/admin-stats', {
       headers: { 'Authorization': `Bearer ${authToken}` }
     });
+    if (statsRes.status === 401) {
+      handleUnauthorizedSession();
+      return;
+    }
     if (statsRes.ok) {
       statsData = await statsRes.json();
       renderKPIs(statsData);
@@ -401,6 +425,10 @@ async function refreshDashboard() {
     const leadsRes = await fetch('/api/admin-leads', {
       headers: { 'Authorization': `Bearer ${authToken}` }
     });
+    if (leadsRes.status === 401) {
+      handleUnauthorizedSession();
+      return;
+    }
     if (leadsRes.ok) {
       const data = await leadsRes.json();
       leadsList = data.leads || [];
@@ -1503,7 +1531,13 @@ async function toggleMediaGallery(targetInputId) {
   grid.innerHTML = '<p class="col-span-full text-xs text-muted p-2">Loading brand gallery...</p>';
 
   try {
-    const res = await fetch('/api/upload');
+    const res = await fetch('/api/upload', {
+      headers: { 'Authorization': `Bearer ${authToken}` }
+    });
+    if (res.status === 401) {
+      handleUnauthorizedSession();
+      return;
+    }
     const data = await res.json();
     const images = data.images || [
       { url: '/img/blog-agency.webp', name: 'Agency Strategy' },
@@ -2576,43 +2610,14 @@ function updateAdminPassword() {
   const newInput = document.getElementById('admin-new-password');
   const alertEl = document.getElementById('password-change-alert');
 
-  if (!currentInput || !newInput) return;
-
-  const currentVal = currentInput.value.trim();
-  const newVal = newInput.value.trim();
-  const existingPass = localStorage.getItem('vyaaptam_admin_passcode') || 'vyaaptam2026';
-
-  if (!currentVal) {
-    if (alertEl) {
-      alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-red-100 text-red-800 border border-red-200 block';
-      alertEl.textContent = 'Please enter your current password.';
-    }
-    return;
-  }
-
-  if (currentVal !== existingPass) {
-    if (alertEl) {
-      alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-red-100 text-red-800 border border-red-200 block';
-      alertEl.textContent = 'Current password is incorrect. Please try again.';
-    }
-    return;
-  }
-
-  if (newVal.length < 6) {
-    if (alertEl) {
-      alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-amber-100 text-amber-800 border border-amber-200 block';
-      alertEl.textContent = 'New password must be at least 6 characters long.';
-    }
-    return;
-  }
-
-  localStorage.setItem('vyaaptam_admin_passcode', newVal);
-  currentInput.value = '';
-  newInput.value = '';
+  if (currentInput) currentInput.value = '';
+  if (newInput) newInput.value = '';
+  localStorage.removeItem('vyaaptam_admin_passcode');
 
   if (alertEl) {
-    alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200 block';
-    alertEl.textContent = '✓ Password updated successfully! Use your new password next time you sign in.';
+    alertEl.className = 'p-3 rounded-xl text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200 block leading-relaxed';
+    alertEl.innerHTML =
+      '🔐 <strong>Server-Side Security Active:</strong> Admin passwords are never stored in the browser. To change your login password safely, update the <code>ADMIN_PASSCODE</code> variable in <strong>Hostinger hPanel → Environment variables</strong> and restart the application.';
   }
 }
 

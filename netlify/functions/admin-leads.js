@@ -1,4 +1,5 @@
-const { getSupabaseClient, getMockStore } = require('./_supabase');
+const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_supabase');
+const { verifyAdminRequest } = require('./_auth');
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -11,26 +12,23 @@ exports.handler = async (event) => {
     return { statusCode: 200, headers: CORS_HEADERS, body: '' };
   }
 
-  // Verify Admin Authorization
-  const authHeader = event.headers.authorization || event.headers.Authorization || '';
-  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
   const supabase = getSupabaseClient();
-  let user = null;
 
-  if (supabase && token) {
-    const { data, error } = await supabase.auth.getUser(token);
-    if (!error && data?.user) {
-      user = data.user;
-    }
+  // Strictly verify signed Admin Studio token or authorized Supabase admin JWT
+  const auth = await verifyAdminRequest(event, supabase);
+  if (!auth.authenticated) {
+    return {
+      statusCode: auth.statusCode || 401,
+      headers: CORS_HEADERS,
+      body: JSON.stringify({ error: auth.error || 'Unauthorized. Please sign in to Vyaaptam Studio.' })
+    };
   }
 
-  // If Supabase is connected but token is invalid, reject
-  if (supabase && !user && process.env.ENFORCE_AUTH === 'true') {
+  if (!supabase && !isMockFallbackAllowed()) {
     return {
-      statusCode: 401,
+      statusCode: 503,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ error: 'Unauthorized. Please sign in to Vyaaptam Studio.' })
+      body: JSON.stringify({ error: 'Database connection is unavailable.' })
     };
   }
 
@@ -63,7 +61,7 @@ exports.handler = async (event) => {
           body: JSON.stringify({ leads })
         };
       } else {
-        // Fallback local memory store
+        // Local dev/test fallback store
         let results = [...mockStore];
         if (status && status !== 'all') {
           results = results.filter(l => l.status === status);
@@ -116,13 +114,15 @@ exports.handler = async (event) => {
 
         if (error) throw error;
 
-        // Log status change
         if (status) {
-          await supabase.from('lead_activity_log').insert([{
+          const { error: logError } = await supabase.from('lead_activity_log').insert([{
             lead_id: id,
             action: 'STATUS_UPDATED',
-            details: `Status changed to '${status}'`
+            details: `Status changed to '${status}' by ${auth.user.email}`
           }]);
+          if (logError) {
+            console.error('[ADMIN-LEADS] Activity log insert error:', logError.code || '', logError.message || logError);
+          }
         }
 
         return {
@@ -197,7 +197,7 @@ exports.handler = async (event) => {
       body: JSON.stringify({ error: 'Method Not Allowed' })
     };
   } catch (err) {
-    console.error('Admin leads API error:', err);
+    console.error('Admin leads API error:', err.message || err);
     return {
       statusCode: 500,
       headers: CORS_HEADERS,
@@ -205,4 +205,3 @@ exports.handler = async (event) => {
     };
   }
 };
-

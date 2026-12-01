@@ -59,6 +59,7 @@ async function handleApi(req, res, handler) {
       httpMethod: req.method,
       path: parsedUrl.pathname,
       headers: req.headers,
+      ip: req.socket?.remoteAddress || null,
       queryStringParameters: parsedUrl.query || {},
       body: body
     };

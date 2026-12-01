@@ -1,0 +1,13 @@
+# Environment variables (keep secrets out of Git)
+.env
+.env.*
+!.env.example
+
+# Dependencies & logs
+node_modules/
+*.log
+*.zip
+
+# Local workspace scratch & temp runtime files
+scratch/
+tmp/

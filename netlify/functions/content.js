@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { getSupabaseClient, getServicesStore, getBlogStore, getSeoStore, getSettingsStore } = require('./_supabase');
 const { invalidateTrackingCache } = require('./_tracking');
+const { verifyAdminRequest } = require('./_auth');
 
 const TEAM_FILE = path.join(__dirname, '../../site/data/team.json');
 const SETTINGS_FILE = path.join(__dirname, '../../site/data/settings.json');
@@ -185,6 +186,20 @@ exports.handler = async (event) => {
         headers: CORS_HEADERS,
         body: JSON.stringify({ error: 'Invalid content type requested.' })
       };
+    }
+
+    // -------------------------------------------------------------
+    // Enforce Admin Studio Authentication for ALL Write Operations
+    // -------------------------------------------------------------
+    if (event.httpMethod === 'POST' || event.httpMethod === 'PATCH' || event.httpMethod === 'DELETE') {
+      const auth = await verifyAdminRequest(event, supabase);
+      if (!auth.authenticated) {
+        return {
+          statusCode: auth.statusCode || 401,
+          headers: CORS_HEADERS,
+          body: JSON.stringify({ error: auth.error || 'Unauthorized. Please sign in to Vyaaptam Studio.' })
+        };
+      }
     }
 
     // -------------------------------------------------------------
