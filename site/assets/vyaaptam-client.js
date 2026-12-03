@@ -220,7 +220,7 @@ function initHomePracticeTabs() {
       title: 'Digital Marketing',
       desc: 'SEO, social media, ads, content and memes that put your brand in front of the people who actually buy.',
       btnText: 'See all marketing services',
-      btnHref: '/services?pillar=marketing',
+      btnHref: '/services#marketing',
       services: [
         { name: 'Search Engine Optimisation', desc: 'Rank for the searches your customers type every day.', href: '/services/seo' },
         { name: 'Social Media Marketing', desc: 'A feed people follow — and a page that sells.', href: '/services/social-media-marketing' },
@@ -235,7 +235,7 @@ function initHomePracticeTabs() {
       title: 'Web & App Development',
       desc: 'Fast, secure websites, Shopify stores and custom applications built to convert visitors into paying clients.',
       btnText: 'See all web & app services',
-      btnHref: '/services?pillar=web',
+      btnHref: '/services#web',
       services: [
         { name: 'WordPress Websites', desc: 'Business websites you can edit yourself.', href: '/services/wordpress-development' },
         { name: 'Shopify Store Setup', desc: 'Start selling online in weeks, not months.', href: '/services/shopify-store' },
@@ -248,7 +248,7 @@ function initHomePracticeTabs() {
       title: 'Legal & Compliance',
       desc: 'Company registrations, GST returns, licences and trademarks handled by professionals with zero guesswork.',
       btnText: 'See all legal services',
-      btnHref: '/services?pillar=legal',
+      btnHref: '/services#legal',
       services: [
         { name: 'GST & ITR Filing', desc: 'Registrations and returns filed on time, every time.', href: '/services/gst-itr' },
         { name: 'Company Registration', desc: 'Private Limited, LLP, OPC or partnership — set up right.', href: '/services/company-registration' },
@@ -448,9 +448,10 @@ function initServiceDirectoryFilters() {
       });
     });
 
-    // Check URL parameters (e.g. /services?pillar=web)
+    // Check URL hash (#marketing, #web, #legal) or legacy query parameters
     const urlParams = new URLSearchParams(window.location.search);
-    const pillarParam = urlParams.get('pillar');
+    const hashPillar = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+    const pillarParam = urlParams.get('pillar') || hashPillar;
     if (pillarParam) {
       const targetIdx = categories.indexOf(pillarParam.toLowerCase());
       if (targetIdx !== -1 && tabs[targetIdx]) {
@@ -654,7 +655,9 @@ function initForms() {
             },
             { key: 'lead_converted', val: payload.service || 'General' }
           );
-          // Success View matching original website styling
+          // Success View matching original website styling (+ instant download button if form has data-download-url)
+          const downloadUrl = form.getAttribute('data-download-url');
+          const downloadLabel = form.getAttribute('data-download-label') || 'Download Free Template (.xlsx) ⬇';
           const successContainer = document.createElement('div');
           successContainer.setAttribute('role', 'status');
           successContainer.className = 'lead-alert card flex flex-col items-start gap-4 p-8 sm:p-10 animate-rise';
@@ -664,10 +667,13 @@ function initForms() {
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </span>
-            <h3 class="text-2xl font-semibold">Thank you — we have your enquiry.</h3>
+            <h3 class="text-2xl font-semibold">${downloadUrl ? 'Unlocked! Your download is ready.' : 'Thank you — we have your enquiry.'}</h3>
             <p class="text-muted leading-relaxed">
-              A strategist will call or WhatsApp you within 24 hours on working days to book your free 30-minute strategy call.
+              ${downloadUrl
+                ? 'Click below to save your 2026 Excel template (licensed under Vyaaptam EULA for internal business use). A strategist can also walk you through it on a free audit call.'
+                : 'A strategist will call or WhatsApp you within 24 hours on working days to book your free 30-minute strategy call.'}
             </p>
+            ${downloadUrl ? `<a href="${downloadUrl}" download class="btn-brand px-6 py-3 text-sm font-semibold">${downloadLabel}</a>` : ''}
             <button type="button" class="reset-enquiry-btn text-sm font-semibold text-violet underline underline-offset-4 hover:text-ink transition">
               Send another enquiry
             </button>

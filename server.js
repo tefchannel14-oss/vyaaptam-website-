@@ -59,6 +59,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff'
 };
@@ -218,10 +219,10 @@ const server = http.createServer((req, res) => {
     '/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
     '/local-seo-india-2026': '/blog/local-seo-checklist-for-small-businesses',
     '/google-ads-costs-2026': '/services/performance-marketing',
-    '/whatsapp-marketing-for-businesses-in-india': '/services/marketing-automation-services',
-    '/seo-checklist-2025-free-download': '/services/seo',
-    '/how-to-rank-in-google-sge-seo-tips-for-2026': '/blog/gsc-regex-audit-untapped-traffic',
-    '/seo-in-2026-new-google-ranking-factors-explained': '/services/seo',
+    '/whatsapp-marketing-for-businesses-in-india': '/blog/whatsapp-marketing-india-guide',
+    '/seo-checklist-2025-free-download': '/resources/seo-checklist-2026',
+    '/how-to-rank-in-google-sge-seo-tips-for-2026': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
+    '/seo-in-2026-new-google-ranking-factors-explained': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
     '/2026-ai-powered-digital-marketing-glossary': '/blog',
     '/2025-digital-marketing-trends-to-act-upon-today': '/blog',
     '/digital-marketing-not-working-7-reasons-agencies-fail-businesses': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
