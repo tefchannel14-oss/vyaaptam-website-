@@ -1,0 +1,39 @@
+# Vyaaptam
+
+> Integrated Indian Digital Marketing, Web & App Engineering, and Statutory Legal Compliance Agency (HQ: Ahmedabad, Gujarat; Branches: Laxmi Nagar Delhi NCR & Amroha UP).
+
+## Core Practices & Pricing
+- [All 15+ Services](https://vyaaptam.com/services): Unified marketing, custom engineering, and compliance services.
+- [SEO & Local Maps 3-Pack](https://vyaaptam.com/services/seo): Technical audits, GSC Regex optimization, Schema, and local 3-Pack rankings.
+- [Marketing Automation Services](https://vyaaptam.com/services/marketing-automation-services): Flagship USP — Official WhatsApp Business API triage, hospital OPD reminders, CRM lead funnels.
+- [Performance Marketing](https://vyaaptam.com/services/performance-marketing): High-ROAS Google Search Ads & Click-to-WhatsApp Meta Ads.
+- [Custom Web Development](https://vyaaptam.com/services/custom-web-development): Portals, dashboards, and sub-second web apps (from ₹39,999).
+- [WordPress Websites](https://vyaaptam.com/services/wordpress-development): Silver (₹9,999, 8 pages), Gold (₹19,999, 15 pages / Shopify), Diamond (₹39,999).
+- [Shopify Store Setup](https://vyaaptam.com/services/shopify-store): Indian D2C storefronts with UPI & COD verification flows.
+- [Mobile App Development](https://vyaaptam.com/services/mobile-app-development): iOS & Android React Native applications.
+- [Company Registration](https://vyaaptam.com/services/company-registration): Private Limited, LLP, OPC & Startup India incorporation.
+- [GST & ITR Filing](https://vyaaptam.com/services/gst-itr): Monthly/quarterly returns and corporate tax compliance.
+- [Trademark & ISO](https://vyaaptam.com/services/trademark-iso): Brand IP protection and ISO certifications.
+- [Business Licences](https://vyaaptam.com/services/business-licences): FSSAI, MSME Udyam, PAN, TAN & DSC.
+- [NGO & Society 12A/80G](https://vyaaptam.com/services/ngo-registration): Trust, Society & Section-8 registrations.
+
+## High-Value Guides & Free Tools
+- [2026 SEO Checklist Excel (.xlsx)](https://vyaaptam.com/resources/seo-checklist-2026): Downloadable 17-point Technical, On-Page, Local & AI Overview checklist.
+- [WhatsApp Marketing India 2026 Playbook](https://vyaaptam.com/blog/whatsapp-marketing-india-guide): Business API, Meta Click-to-WhatsApp Ads & DPDP compliance.
+- [Rank in Google AI Overviews (SGE) 2026](https://vyaaptam.com/blog/how-to-rank-in-google-ai-overviews-sge-2026): Entity Schema, direct answers & 2026 ranking factors.
+- [15-Minute GSC Regex Audit](https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic): Regex formulas for Search Console keyword mining.
+- [Hospital Marketing Automation](https://vyaaptam.com/blog/hospital-marketing-automation-workflows): 5 automated patient acquisition & OPD reminder workflows.
+
+## Locations & Contact
+- Ahmedabad HQ: B-713, Umang Aslali, Aslali Circle, SP Ring Road, Ahmedabad, Gujarat 382427 — [Ahmedabad Office](https://vyaaptam.com/digital-marketing-agency-in-ahmedabad)
+- Delhi NCR Hub: Vikas Marg, Near Metro Station, Laxmi Nagar, New Delhi 110092 — [Delhi Office](https://vyaaptam.com/digital-marketing-agency-in-delhi)
+- Amroha Office: Station Road / Moradabad Road, Amroha, Uttar Pradesh 244221 — [Amroha Office](https://vyaaptam.com/digital-marketing-agency-in-amroha)
+- Direct Phone / WhatsApp: +91 63967 16516 · Email: hello@vyaaptam.com
+- [Book Strategy Call](https://vyaaptam.com/contact)
+
+## Legal, Privacy & Agent Discovery
+- [Privacy Policy (DPDP Act 2023 & GDPR)](https://vyaaptam.com/privacy-policy)
+- [Terms & Conditions](https://vyaaptam.com/terms)
+- [End-User License Agreement (EULA)](https://vyaaptam.com/eula)
+- [XML Sitemap](https://vyaaptam.com/sitemap.xml)
+- [MCP Server Card](https://vyaaptam.com/.well-known/mcp/server-card.json)

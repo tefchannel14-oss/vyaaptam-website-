@@ -111,6 +111,148 @@ async function handleApi(req, res, handler) {
   });
 }
 
+const AGENT_LINK_HEADER = '</llms.txt>; rel="alternate"; type="text/plain", </.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json", </sitemap.xml>; rel="sitemap"; type="application/xml"';
+
+function wantsMarkdown(req, pathname) {
+  const lower = String(pathname || '').toLowerCase();
+  if (lower.includes('admin')) return false;
+  const accept = String(req.headers['accept'] || '').toLowerCase();
+  if (!accept.includes('text/markdown')) return false;
+  if (!accept.includes('text/html')) return true;
+  return accept.indexOf('text/markdown') < accept.indexOf('text/html');
+}
+
+function htmlToAgentMarkdown(html, reqPath) {
+  const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+  const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([\s\S]*?)["']/i);
+  const canonMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([\s\S]*?)["']/i);
+  const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+  const decode = (s) => String(s || '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+
+  let body = (mainMatch ? mainMatch[1] : html)
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .replace(/<style[\s\S]*?<\/style>/gi, '')
+    .replace(/<svg[\s\S]*?<\/svg>/gi, '')
+    .replace(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi, '\n\n# $1\n')
+    .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, '\n\n## $1\n')
+    .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi, '\n\n### $1\n')
+    .replace(/<summary\b[^>]*>([\s\S]*?)<\/summary>/gi, '\n\n### $1\n')
+    .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+    .replace(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+    .replace(/<p\b[^>]*>([\s\S]*?)<\/p>/gi, '\n\n$1\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ');
+
+  body = decode(body).replace(/[ \t]+/g, ' ').replace(/\n[ \t]+/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  const title = decode(titleMatch ? titleMatch[1].trim() : 'Vyaaptam');
+  const desc = decode(descMatch ? descMatch[1].trim() : '');
+  const urlStr = canonMatch ? canonMatch[1].trim() : `https://vyaaptam.com${reqPath}`;
+
+  return [
+    `# ${title}`,
+    desc ? `\n> ${desc}` : '',
+    `\nCanonical: ${urlStr}`,
+    `\n---\n\n${body}`,
+    `\n\n---\nResources: [llms.txt](/llms.txt) | [MCP Server Card](/.well-known/mcp/server-card.json) | [Book Strategy Call](/contact)`
+  ].filter(Boolean).join('');
+}
+
+function handleMcp(req, res) {
+  const mcpCors = {
+    ...SECURITY_HEADERS,
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Accept',
+    'Content-Type': 'application/json; charset=utf-8'
+  };
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, mcpCors);
+    return res.end();
+  }
+
+  const cardPath = path.join(SITE_DIR, '.well-known', 'mcp', 'server-card.json');
+  const readCard = () => {
+    try {
+      return JSON.parse(fs.readFileSync(cardPath, 'utf8'));
+    } catch (e) {
+      return { name: 'vyaaptam-agency-mcp', version: '1.0.0', endpoint: 'https://vyaaptam.com/api/mcp', tools: [], resources: [] };
+    }
+  };
+
+  if (req.method === 'GET' || req.method === 'HEAD') {
+    const payload = JSON.stringify(readCard());
+    res.writeHead(200, { ...mcpCors, 'Content-Length': Buffer.byteLength(payload, 'utf8') });
+    if (req.method === 'HEAD') return res.end();
+    return res.end(payload);
+  }
+
+  if (req.method !== 'POST') {
+    res.writeHead(405, mcpCors);
+    return res.end(JSON.stringify({ error: 'Method Not Allowed' }));
+  }
+
+  let body = '';
+  let size = 0;
+  req.on('data', c => {
+    size += c.length;
+    if (size <= 16384) body += c.toString('utf8');
+  });
+  req.on('end', () => {
+    if (size > 16384) {
+      res.writeHead(413, mcpCors);
+      return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Payload too large' } }));
+    }
+    let rpc;
+    try {
+      rpc = JSON.parse(body || '{}');
+    } catch (e) {
+      res.writeHead(400, mcpCors);
+      return res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }));
+    }
+
+    const id = rpc.id !== undefined ? rpc.id : null;
+    const method = rpc.method;
+    const card = readCard();
+    let result = null;
+
+    if (method === 'initialize') {
+      result = { protocolVersion: '2025-06-18', capabilities: card.capabilities || { tools: {} }, serverInfo: card.serverInfo || { name: card.name, version: card.version } };
+    } else if (method === 'notifications/initialized') {
+      res.writeHead(202, mcpCors);
+      return res.end();
+    } else if (method === 'tools/list') {
+      result = { tools: card.tools || [] };
+    } else if (method === 'resources/list') {
+      result = { resources: card.resources || [] };
+    } else if (method === 'resources/read') {
+      const llmsPath = path.join(SITE_DIR, 'llms.txt');
+      const text = fs.existsSync(llmsPath) ? fs.readFileSync(llmsPath, 'utf8') : 'Vyaaptam Digital Growth, Web & Legal Agency — https://vyaaptam.com';
+      result = { contents: [{ uri: 'https://vyaaptam.com/llms.txt', mimeType: 'text/plain', text }] };
+    } else if (method === 'tools/call') {
+      const toolName = rpc.params && rpc.params.name;
+      if (toolName === 'get_vyaaptam_services_and_pricing') {
+        const llmsPath = path.join(SITE_DIR, 'llms.txt');
+        const text = fs.existsSync(llmsPath) ? fs.readFileSync(llmsPath, 'utf8') : 'https://vyaaptam.com/services';
+        result = { content: [{ type: 'text', text }] };
+      } else if (toolName === 'submit_strategy_enquiry') {
+        result = { content: [{ type: 'text', text: 'Submit consultation enquiries via POST https://vyaaptam.com/api/leads with { name, email, phone, message, consent_accepted: true } or https://vyaaptam.com/contact' }] };
+      } else {
+        res.writeHead(200, mcpCors);
+        return res.end(JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32601, message: `Unknown tool: ${toolName}` } }));
+      }
+    } else {
+      res.writeHead(200, mcpCors);
+      return res.end(JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32601, message: `Method not found: ${method}` } }));
+    }
+
+    const out = JSON.stringify({ jsonrpc: '2.0', id, result });
+    res.writeHead(200, { ...mcpCors, 'Content-Length': Buffer.byteLength(out, 'utf8') });
+    return res.end(out);
+  });
+}
+
 const server = http.createServer((req, res) => {
   const host = req.headers['host'] || '';
   if (host.startsWith('www.')) {
@@ -142,6 +284,9 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/api/auth-otp' || pathname === '/.netlify/functions/auth-otp') {
     return handleApi(req, res, authOtpHandler);
+  }
+  if (pathname === '/api/mcp') {
+    return handleMcp(req, res);
   }
 
   // 1b. Intercept Netlify image transform requests and serve local WebP images
@@ -314,11 +459,28 @@ const server = http.createServer((req, res) => {
           res.writeHead(500, { 'Content-Type': 'text/plain' });
           return res.end('Internal Server Error');
         }
+        const isPublic = !String(pathname || '').toLowerCase().includes('admin');
+        const extraHeaders = isPublic ? { 'Link': AGENT_LINK_HEADER, 'Vary': 'Accept' } : {};
+
+        if (wantsMarkdown(req, pathname)) {
+          const md = htmlToAgentMarkdown(html, pathname);
+          res.writeHead(200, {
+            ...SECURITY_HEADERS,
+            ...extraHeaders,
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Content-Length': Buffer.byteLength(md, 'utf8'),
+            'Cache-Control': 'no-cache'
+          });
+          if (req.method === 'HEAD') return res.end();
+          return res.end(md);
+        }
+
         try {
           const cfg = await getTrackingConfig();
           const finalHtml = injectTrackingTags(html, pathname, cfg);
           res.writeHead(200, {
             ...SECURITY_HEADERS,
+            ...extraHeaders,
             'Content-Type': contentType,
             'Content-Length': Buffer.byteLength(finalHtml, 'utf8'),
             'Cache-Control': 'no-cache'
@@ -328,6 +490,7 @@ const server = http.createServer((req, res) => {
         } catch (injErr) {
           res.writeHead(200, {
             ...SECURITY_HEADERS,
+            ...extraHeaders,
             'Content-Type': contentType,
             'Content-Length': Buffer.byteLength(html, 'utf8'),
             'Cache-Control': 'no-cache'

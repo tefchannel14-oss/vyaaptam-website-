@@ -1,0 +1,76 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/sep-1649/server-card.json",
+  "name": "vyaaptam-agency-mcp",
+  "title": "Vyaaptam Digital Growth, Web & Compliance Agency",
+  "version": "1.0.0",
+  "description": "Public MCP Server Card for Vyaaptam (https://vyaaptam.com) exposing agency services, INR website packages, office locations, guides, and strategy call booking.",
+  "protocolVersion": "2025-06-18",
+  "endpoint": "https://vyaaptam.com/api/mcp",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://vyaaptam.com/api/mcp"
+  },
+  "serverInfo": {
+    "name": "vyaaptam-agency-mcp",
+    "title": "Vyaaptam Agency Tools",
+    "version": "1.0.0"
+  },
+  "authentication": {
+    "required": false
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "get_vyaaptam_services_and_pricing",
+      "description": "Returns Vyaaptam's integrated digital marketing, WhatsApp automation, web engineering (Silver ₹9,999 / Gold ₹19,999 / Diamond ₹39,999), legal compliance offerings, and office locations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["all", "marketing", "web", "legal", "locations"],
+            "description": "Optional practice filter."
+          }
+        }
+      }
+    },
+    {
+      "name": "submit_strategy_enquiry",
+      "description": "Books a free 30-minute strategy consultation at https://vyaaptam.com/api/leads with explicit DPDP/GDPR consent.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["name", "email", "phone", "message", "consent_accepted"],
+        "properties": {
+          "name": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": "string" },
+          "company": { "type": "string" },
+          "service": { "type": "string" },
+          "message": { "type": "string" },
+          "consent_accepted": { "type": "boolean" }
+        }
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "https://vyaaptam.com/llms.txt",
+      "name": "Vyaaptam AI Directory (llms.txt)",
+      "mimeType": "text/plain"
+    },
+    {
+      "uri": "https://vyaaptam.com/resources/seo-checklist-2026",
+      "name": "Free 2026 SEO Checklist Excel (.xlsx)",
+      "mimeType": "text/html"
+    }
+  ],
+  "documentationUrl": "https://vyaaptam.com/llms.txt"
+}

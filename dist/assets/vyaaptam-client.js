@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initPortfolioBrandsSync();
   initConsentCompliance();
   initLegalFooterLinks();
+  initWebMcpTools();
   initFooterContrast();
 });
 
@@ -553,6 +554,10 @@ function initForms() {
   } catch (e) {}
 
   forms.forEach(form => {
+    if (!form.hasAttribute('toolname')) {
+      form.setAttribute('toolname', 'book_vyaaptam_strategy_call');
+      form.setAttribute('tooldescription', 'Submit a business growth, SEO, web development, or statutory compliance enquiry to Vyaaptam (requires DPDP consent).');
+    }
     ensureContactFormConsent(form);
 
     if (prefillService) {
@@ -2083,6 +2088,97 @@ function initLegalFooterLinks() {
       linksBar.appendChild(btn);
     }
   }
+}
+
+/* ==========================================================================
+   23. WEBMCP TOOLS REGISTRATION FOR IN-BROWSER AI AGENTS
+   ========================================================================== */
+function initWebMcpTools() {
+  if (typeof navigator === 'undefined' || !navigator.modelContext || typeof navigator.modelContext.registerTool !== 'function') {
+    return;
+  }
+
+  try {
+    navigator.modelContext.registerTool({
+      name: 'get_vyaaptam_services_and_pricing',
+      description: 'Get Vyaaptam Digital Marketing, Web & App Engineering (Silver INR 9,999, Gold INR 19,999, Diamond INR 39,999), Statutory Legal Compliance services, and office addresses.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          category: {
+            type: 'string',
+            enum: ['all', 'marketing', 'web', 'legal', 'locations'],
+            description: 'Filter by service practice or office locations.'
+          }
+        }
+      },
+      execute: async ({ category = 'all' } = {}) => {
+        const catalog = {
+          brand: 'Vyaaptam',
+          website: 'https://vyaaptam.com',
+          contact: { phone: '+91 63967 16516', email: 'hello@vyaaptam.com', hours: 'Mon-Sat 10:00-19:00 IST' },
+          marketing: ['SEO & Local Maps 3-Pack', 'Marketing Automation & WhatsApp Business API', 'Google & Meta Performance Ads', 'Social Media & Meme Marketing', 'Branding & Content Marketing'],
+          web: [
+            { name: 'WordPress Websites (Silver)', priceInr: 9999, details: 'Up to 8 pages, contact form, WhatsApp chat, basic SEO' },
+            { name: 'Growth Web / Shopify (Gold)', priceInr: 19999, details: 'Up to 15 pages or Shopify store, GA4/GSC, lead capture' },
+            { name: 'Custom Web Apps & Portals (Diamond)', priceInr: 39999, details: 'Custom workflows, speed & security hardening' },
+            { name: 'Mobile App Development', priceInr: 'Custom quote', details: 'iOS & Android React Native builds' }
+          ],
+          legal: ['Private Limited / LLP / OPC Incorporation', 'GST & ITR Statutory Filing', 'Trademark & ISO Protection', 'FSSAI, MSME, PAN, TAN & DSC', 'NGO & Society 12A/80G Registration'],
+          locations: [
+            { city: 'Ahmedabad (HQ)', address: 'B-713, Umang Aslali, Aslali Circle, SP Ring Road, Ahmedabad, Gujarat 382427' },
+            { city: 'New Delhi (Laxmi Nagar)', address: 'Vikas Marg, Near Metro Station, Laxmi Nagar, New Delhi 110092' },
+            { city: 'Amroha (UP)', address: 'Station Road / Moradabad Road, Amroha, Uttar Pradesh 244221' }
+          ],
+          freeChecklistResource: 'https://vyaaptam.com/resources/seo-checklist-2026'
+        };
+        if (category !== 'all' && catalog[category]) {
+          return { brand: catalog.brand, contact: catalog.contact, [category]: catalog[category] };
+        }
+        return catalog;
+      }
+    });
+
+    navigator.modelContext.registerTool({
+      name: 'book_strategy_call',
+      description: 'Submit a strategy consultation or service enquiry to Vyaaptam. User must explicitly provide DPDP/GDPR consent (consent_accepted: true).',
+      inputSchema: {
+        type: 'object',
+        required: ['name', 'email', 'phone', 'message', 'consent_accepted'],
+        properties: {
+          name: { type: 'string', description: 'Contact full name' },
+          email: { type: 'string', description: 'Work or business email' },
+          phone: { type: 'string', description: 'Phone or WhatsApp number' },
+          company: { type: 'string', description: 'Optional business name' },
+          service: { type: 'string', description: 'Requested service area' },
+          message: { type: 'string', description: 'Business goals or project details' },
+          consent_accepted: { type: 'boolean', description: 'Must be true after user accepts Privacy Policy, Terms & EULA' }
+        }
+      },
+      execute: async (args = {}) => {
+        if (args.consent_accepted !== true) {
+          return { success: false, error: 'Explicit consent_accepted=true (Privacy Policy, Terms & EULA) is required under DPDP Act 2023.' };
+        }
+        const res = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: args.name,
+            email: args.email,
+            phone: args.phone,
+            company: args.company || '',
+            service: args.service || 'AI Agent Enquiry',
+            message: args.message,
+            consent_accepted: true,
+            consent_version: 'dpdp-gdpr-2026.12',
+            consent_timestamp: new Date().toISOString(),
+            source_page: window.location.pathname
+          })
+        });
+        return res.json();
+      }
+    });
+  } catch (e) {}
 }
 
 /* ==========================================================================
