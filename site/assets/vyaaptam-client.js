@@ -675,7 +675,7 @@ function initForms() {
             <h3 class="text-2xl font-semibold">${downloadUrl ? 'Unlocked! Your download is ready.' : 'Thank you — we have your enquiry.'}</h3>
             <p class="text-muted leading-relaxed">
               ${downloadUrl
-                ? 'Click below to save your 2026 Excel template (licensed under Vyaaptam EULA for internal business use). A strategist can also walk you through it on a free audit call.'
+                ? 'Click below to save your 2027 Excel workbook (licensed under Vyaaptam EULA for internal business use). A strategist can also walk you through it on a free audit call.'
                 : 'A strategist will call or WhatsApp you within 24 hours on working days to book your free 30-minute strategy call.'}
             </p>
             ${downloadUrl ? `<a href="${downloadUrl}" download class="btn-brand px-6 py-3 text-sm font-semibold">${downloadLabel}</a>` : ''}
@@ -1059,7 +1059,7 @@ function initSmartBlogLeadPopup() {
           <span class="text-[11px] text-muted font-medium">Free Download</span>
         </div>
         <h4 class="text-lg font-bold text-ink leading-snug">Enjoying this article?</h4>
-        <p class="text-xs text-muted mt-1 leading-relaxed">Get our daily 2-minute growth breakdowns & 2026 digital compliance checklist straight to your inbox.</p>
+        <p class="text-xs text-muted mt-1 leading-relaxed">Get our daily 2-minute growth breakdowns &amp; The 2027 SEO Checklist Excel (.xlsx) straight to your inbox.</p>
         
         <form onsubmit="handlePopupSubscribe(event)" class="mt-4 space-y-2.5">
           <input type="email" id="popup-sub-email" required placeholder="Enter your work email" class="form-input text-xs py-2.5 px-3.5 rounded-xl w-full border-line bg-sand/30 focus:bg-white"/>
@@ -1073,7 +1073,7 @@ function initSmartBlogLeadPopup() {
           </button>
         </form>
         <div class="mt-2.5 flex items-center justify-between text-[10px] text-muted">
-          <span>No spam. Opt-out anytime.</span>
+          <a href="/resources/seo-checklist-2027" class="font-semibold text-ink hover:text-brand underline">2027 SEO Excel (.xlsx) ⬇</a>
           <a href="/contact?service=SEO" class="font-semibold text-brand hover:underline">Book Free Audit ↗</a>
         </div>
       </div>
@@ -1145,7 +1145,7 @@ async function handlePopupSubscribe(e) {
         <div class="text-center py-4 space-y-2">
           <div class="inline-grid size-12 place-items-center rounded-full bg-emerald-100 text-emerald-600 text-xl font-bold mx-auto mb-1">✓</div>
           <h4 class="text-base font-bold text-ink">You're on the list!</h4>
-          <p class="text-xs text-muted">Check your inbox for our latest 2026 Growth Playbook.</p>
+          <p class="text-xs text-muted">Check your inbox for our latest 2027 Growth &amp; SEO Playbook.</p>
           <button type="button" onclick="closeSmartBlogPopup(true)" class="btn-ghost py-1.5 px-4 text-xs rounded-xl mt-2">Close</button>
         </div>
       `;
@@ -2130,7 +2130,7 @@ function initWebMcpTools() {
             { city: 'New Delhi (Laxmi Nagar)', address: 'Vikas Marg, Near Metro Station, Laxmi Nagar, New Delhi 110092' },
             { city: 'Amroha (UP)', address: 'Station Road / Moradabad Road, Amroha, Uttar Pradesh 244221' }
           ],
-          freeChecklistResource: 'https://vyaaptam.com/resources/seo-checklist-2026'
+          freeChecklistResource: 'https://vyaaptam.com/resources/seo-checklist-2027'
         };
         if (category !== 'all' && catalog[category]) {
           return { brand: catalog.brand, contact: catalog.contact, [category]: catalog[category] };

@@ -18,7 +18,7 @@
 - [NGO & Society 12A/80G](https://vyaaptam.com/services/ngo-registration): Trust, Society & Section-8 registrations.
 
 ## High-Value Guides & Free Tools
-- [2026 SEO Checklist Excel (.xlsx)](https://vyaaptam.com/resources/seo-checklist-2026): Downloadable 17-point Technical, On-Page, Local & AI Overview checklist.
+- [The 2027 On-Page & Technical SEO Checklist Excel Template (.xlsx)](https://vyaaptam.com/resources/seo-checklist-2027): Branded 8-tab, 123-point audit workbook for 2027 Google Updates, INP, AI Overviews & DPDP CRO.
 - [WhatsApp Marketing India 2026 Playbook](https://vyaaptam.com/blog/whatsapp-marketing-india-guide): Business API, Meta Click-to-WhatsApp Ads & DPDP compliance.
 - [Rank in Google AI Overviews (SGE) 2026](https://vyaaptam.com/blog/how-to-rank-in-google-ai-overviews-sge-2026): Entity Schema, direct answers & 2026 ranking factors.
 - [15-Minute GSC Regex Audit](https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic): Regex formulas for Search Console keyword mining.
