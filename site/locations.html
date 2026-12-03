@@ -37,6 +37,7 @@
     },
     {
       "@type": "Organization",
+      "@id": "https://vyaaptam.com/#organization",
       "name": "Vyaaptam",
       "url": "https://vyaaptam.com",
       "logo": "https://vyaaptam.com/img/vyaaptam-logo.png",
@@ -44,6 +45,7 @@
         {
           "@type": "LocalBusiness",
           "name": "Vyaaptam Ahmedabad HQ",
+          "url": "https://vyaaptam.com/digital-marketing-agency-in-ahmedabad",
           "telephone": "+91-6396716516",
           "address": {
             "@type": "PostalAddress",
@@ -57,6 +59,7 @@
         {
           "@type": "LocalBusiness",
           "name": "Vyaaptam Delhi NCR Branch",
+          "url": "https://vyaaptam.com/digital-marketing-agency-in-delhi",
           "telephone": "+91-6396716516",
           "address": {
             "@type": "PostalAddress",
@@ -70,6 +73,7 @@
         {
           "@type": "LocalBusiness",
           "name": "Vyaaptam Amroha Office",
+          "url": "https://vyaaptam.com/digital-marketing-agency-in-amroha",
           "telephone": "+91-6396716516",
           "address": {
             "@type": "PostalAddress",
@@ -78,6 +82,42 @@
             "addressRegion": "Uttar Pradesh",
             "postalCode": "244221",
             "addressCountry": "IN"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://vyaaptam.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Locations", "item": "https://vyaaptam.com/locations" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Vyaaptam work only in Ahmedabad, Delhi, and Amroha, or across India?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Our three physical hubs in Ahmedabad, Delhi NCR, and Amroha host in-person client meetings, while our remote execution pods serve startups, healthcare networks, D2C brands, and exporters PAN-India (including Mumbai, Bengaluru, Hyderabad, Surat, Pune, Jaipur, and Chennai) plus international markets."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I meet Vyaaptam's strategists in person before signing a retainer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can book an appointment at our Ahmedabad HQ (Aslali Circle, SP Ring Road), Laxmi Nagar Delhi NCR hub (Vikas Marg), or Amroha regional office Monday through Saturday between 10:00 AM and 7:00 PM IST, or join a 30-minute Google Meet audit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are marketing, web tech, and legal compliance teams synchronized across all Vyaaptam branches?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Every branch connects to one unified operations team with shared GA4 attribution, one client CRM, and a 24-hour working-day response SLA."
           }
         }
       ]
@@ -92,7 +132,7 @@
   <header class="sticky top-0 z-40 transition-all duration-300 border-b border-line bg-paper">
     <div class="container-x flex h-[72px] items-center justify-between gap-6">
       <a aria-label="Vyaaptam home" href="/">
-        <img src="/img/vyaaptam-logo.png" alt="Vyaaptam — Digital Growth &amp; Compliance Agency" width="160" height="47" class="h-9 w-auto brightness-0 invert"/>
+        <img src="/img/vyaaptam-logo.png" alt="Vyaaptam — Digital Marketing Agency" width="347" height="102" class="h-9 sm:h-11 w-auto"/>
       </a>
       <nav aria-label="Main" class="hidden lg:block">
         <ul class="flex items-center gap-1">
@@ -112,12 +152,33 @@
         </a>
         <a class="btn-brand" href="/contact">Free Strategy Call ↗</a>
       </div>
+      <button type="button" class="grid size-11 place-items-center rounded-full border border-line bg-white lg:hidden" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+    </div>
+
+    <div id="mobile-nav" class="fixed inset-x-0 top-[72px] bottom-0 z-40 bg-paper transition duration-300 lg:hidden invisible -translate-y-3 opacity-0">
+      <nav aria-label="Mobile" class="container-x flex h-full flex-col pt-6 pb-10">
+        <ul class="space-y-1">
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/">Home</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/services">Services</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/portfolio">Portfolio</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/about">About</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/blog">Insights</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/career">Career</a></li>
+          <li><a class="flex items-center justify-between border-b border-line py-3.5 font-display text-2xl font-semibold" href="/contact">Contact</a></li>
+        </ul>
+        <div class="mt-auto space-y-3 pt-6">
+          <a class="btn-brand w-full justify-center" href="/contact">Book a free strategy call</a>
+          <a href="tel:+916396716516" class="btn-ghost w-full justify-center text-sm font-semibold">+91 63967 16516</a>
+        </div>
+      </nav>
     </div>
   </header>
 
   <main id="main">
     <section class="py-16 sm:py-24 container-x">
-      <div class="max-w-3xl">
+      <div class="max-w-4xl">
         <span class="text-xs font-bold uppercase tracking-wider text-brand bg-brand/10 px-3 py-1 rounded-full">Nationwide Reach</span>
         <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-ink mt-4 leading-tight">
           Vyaaptam Office Locations
@@ -168,6 +229,67 @@
             </div>
             <a href="/digital-marketing-agency-in-amroha" class="btn border border-line text-ink hover:bg-sand w-full justify-center text-xs mt-6">Explore Amroha Office ↗</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAN-INDIA COVERAGE & DELIVERY -->
+    <section class="py-16 bg-sand/40 border-y border-line">
+      <div class="container-x">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand">PAN-India &amp; Global Remote Delivery</span>
+            <h2 class="font-display text-3xl font-bold text-ink mt-2">One Accountable Team Across Every Indian Corridor</h2>
+            <p class="text-sm text-muted mt-3 leading-relaxed">
+              While our in-person consulting desks anchor Gujarat, Delhi NCR, and Western Uttar Pradesh, our cross-functional SEO, WhatsApp automation, performance ads, custom web, and compliance pods execute daily for businesses in Mumbai, Pune, Bengaluru, Hyderabad, Surat, Jaipur, Chennai, and international export markets.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href="/contact" class="btn-brand text-xs py-3 px-6">Book Free 30-Min Audit ↗</a>
+              <a href="/services" class="btn-ghost text-xs">Explore 15+ Services →</a>
+            </div>
+          </div>
+          <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4 text-xs">
+            <div class="card p-6 bg-white border border-line rounded-2xl">
+              <h3 class="text-base font-bold text-ink">Gujarat Industrial &amp; Commercial Belt</h3>
+              <p class="mt-2 text-muted leading-relaxed">Ahmedabad (Aslali, SG Highway, Prahlad Nagar, Vatva/Naroda GIDC), Gandhinagar &amp; GIFT City, Surat, Vadodara, and Rajkot — B2B SEO, GIDC buyer funnels, and GST/Company filings.</p>
+            </div>
+            <div class="card p-6 bg-white border border-line rounded-2xl">
+              <h3 class="text-base font-bold text-ink">Delhi NCR Metro Ecosystem</h3>
+              <p class="mt-2 text-muted leading-relaxed">Laxmi Nagar, East Delhi, Connaught Place, Noida, Gurugram, and Faridabad — high-ROAS Google &amp; Meta campaigns, coaching/EdTech funnels, and healthcare WhatsApp CRM.</p>
+            </div>
+            <div class="card p-6 bg-white border border-line rounded-2xl">
+              <h3 class="text-base font-bold text-ink">Western UP &amp; Export Clusters</h3>
+              <p class="mt-2 text-muted leading-relaxed">Amroha, Moradabad, Gajraula, Sambhal, Rampur, Meerut — handicraft/brass exporter SEO, school admissions, clinics, and NGO 12A/80G statutory registrations.</p>
+            </div>
+            <div class="card p-6 bg-white border border-line rounded-2xl">
+              <h3 class="text-base font-bold text-ink">Metro &amp; Tier-2 Remote Pods</h3>
+              <p class="mt-2 text-muted leading-relaxed">Mumbai, Bengaluru, Hyderabad, Pune, Jaipur, and Chennai — D2C Shopify growth, mobile app development, vernacular ads, and weekly GA4 + Search Console growth sprints.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCATIONS FAQs -->
+    <section class="py-16 container-x">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand">Office &amp; Delivery FAQs</span>
+          <h2 class="font-display text-3xl font-bold text-ink mt-2">Frequently Asked Questions</h2>
+        </div>
+        <div class="space-y-4">
+          <details class="card p-5 bg-white border border-line rounded-2xl" open>
+            <summary class="font-semibold text-sm sm:text-base text-ink cursor-pointer">Does Vyaaptam work only in Ahmedabad, Delhi, and Amroha, or across India?</summary>
+            <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">Our three physical hubs in Ahmedabad, Delhi NCR, and Amroha host in-person client meetings, while our remote execution pods serve startups, healthcare networks, D2C brands, and exporters PAN-India (including Mumbai, Bengaluru, Hyderabad, Surat, Pune, Jaipur, and Chennai) plus international markets.</p>
+          </details>
+          <details class="card p-5 bg-white border border-line rounded-2xl">
+            <summary class="font-semibold text-sm sm:text-base text-ink cursor-pointer">Can I meet Vyaaptam's strategists in person before signing a retainer?</summary>
+            <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">Yes. You can book an appointment at our Ahmedabad HQ (Aslali Circle, SP Ring Road), Laxmi Nagar Delhi NCR hub (Vikas Marg), or Amroha regional office Monday through Saturday between 10:00 AM and 7:00 PM IST, or join a 30-minute Google Meet audit.</p>
+          </details>
+          <details class="card p-5 bg-white border border-line rounded-2xl">
+            <summary class="font-semibold text-sm sm:text-base text-ink cursor-pointer">Are marketing, web tech, and legal compliance teams synchronized across all Vyaaptam branches?</summary>
+            <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">Yes. Every branch connects to one unified operations team with shared GA4 attribution, one client CRM, and a 24-hour working-day response SLA.</p>
+          </details>
         </div>
       </div>
     </section>
