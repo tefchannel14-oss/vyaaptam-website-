@@ -60,33 +60,46 @@
         <p class="mt-2 text-sm text-muted">Register to initiate your growth sprints, review project scope, and collaborate with Vyaaptam.</p>
       </div>
 
-      <form class="space-y-4" onsubmit="event.preventDefault(); window.location.href='/login';">
-        <div>
-          <label for="reg-name" class="form-label block text-sm font-semibold mb-1.5">Full Name</label>
-          <input id="reg-name" type="text" required placeholder="Priya Sharma" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
-        </div>
-        <div>
-          <label for="reg-company" class="form-label block text-sm font-semibold mb-1.5">Company / Brand Name</label>
-          <input id="reg-company" type="text" required placeholder="Sharma Textiles" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
-        </div>
-        <div>
-          <label for="reg-email" class="form-label block text-sm font-semibold mb-1.5">Business Email</label>
-          <input id="reg-email" type="email" required placeholder="priya@sharmatextiles.com" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
-        </div>
-        <div>
-          <label for="reg-phone" class="form-label block text-sm font-semibold mb-1.5">Phone / WhatsApp</label>
-          <input id="reg-phone" type="tel" required placeholder="+91 98765 43210" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
-        </div>
-        <div>
-          <label for="reg-service" class="form-label block text-sm font-semibold mb-1.5">Primary Service Needed</label>
-          <select id="reg-service" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand">
-            <option>Digital Marketing &amp; SEO Growth</option>
-            <option>PPC &amp; Performance Advertising</option>
-            <option>Custom Web &amp; App Development</option>
-            <option>Legal &amp; Business Compliance</option>
-            <option>Integrated Agency Retainer</option>
-          </select>
-        </div>
+      <form name="contact" class="space-y-4" method="POST" action="/api/leads">
+        <input type="hidden" name="form-name" value="contact"/>
+        <p hidden=""><label>Leave this empty <input tabindex="-1" autocomplete="off" name="bot-field"/></label></p>
+        <fieldset class="space-y-4">
+          <legend class="sr-only">Client Onboarding Registration</legend>
+          <div>
+            <label for="reg-name" class="form-label block text-sm font-semibold mb-1.5">Full Name</label>
+            <input id="reg-name" name="name" type="text" required minlength="2" maxlength="100" placeholder="Priya Sharma" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
+          </div>
+          <div>
+            <label for="reg-company" class="form-label block text-sm font-semibold mb-1.5">Company / Brand Name</label>
+            <input id="reg-company" name="company" type="text" required maxlength="120" placeholder="Sharma Textiles" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
+          </div>
+          <div>
+            <label for="reg-email" class="form-label block text-sm font-semibold mb-1.5">Business Email</label>
+            <input id="reg-email" name="email" type="email" required maxlength="254" placeholder="priya@sharmatextiles.com" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
+          </div>
+          <div>
+            <label for="reg-phone" class="form-label block text-sm font-semibold mb-1.5">Phone / WhatsApp</label>
+            <input id="reg-phone" name="phone" type="tel" required pattern="[0-9+\-\s()]{8,18}" placeholder="+91 98765 43210" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
+          </div>
+          <div>
+            <label for="reg-service" class="form-label block text-sm font-semibold mb-1.5">Primary Service Needed</label>
+            <select id="reg-service" name="service" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand">
+              <option value="Digital Marketing &amp; SEO Growth">Digital Marketing &amp; SEO Growth</option>
+              <option value="PPC &amp; Performance Advertising">PPC &amp; Performance Advertising</option>
+              <option value="Custom Web &amp; App Development">Custom Web &amp; App Development</option>
+              <option value="Legal &amp; Business Compliance">Legal &amp; Business Compliance</option>
+              <option value="Integrated Agency Retainer">Integrated Agency Retainer</option>
+            </select>
+          </div>
+          <div>
+            <label for="reg-message" class="form-label block text-sm font-semibold mb-1.5">Onboarding Goals &amp; Timeline</label>
+            <textarea id="reg-message" name="message" rows="2" required minlength="5" placeholder="Share your website/business goal so our onboarding team prepares your workspace..." class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"></textarea>
+          </div>
+          <label class="flex items-start gap-2.5 text-xs leading-relaxed text-muted cursor-pointer">
+            <input type="checkbox" name="consent_accepted" required class="mt-0.5 size-4 rounded border-line accent-brand shrink-0"/>
+            <span>I agree to Vyaaptam’s <a href="/privacy-policy" class="text-brand underline hover:text-ink">Privacy Policy (DPDP &amp; GDPR)</a>, <a href="/terms" class="text-brand underline hover:text-ink">Terms</a>, and <a href="/eula" class="text-brand underline hover:text-ink">EULA</a>, and consent to onboarding contact via email/phone/WhatsApp.</span>
+          </label>
+        </fieldset>
         <button type="submit" class="btn-brand w-full py-3.5 text-base font-semibold rounded-xl mt-2">Register &amp; Request Access</button>
       </form>
 
@@ -102,6 +115,6 @@
       <p>© 2026 Vyaaptam. All Rights Reserved. · <a href="/" class="hover:underline">Home</a> · <a href="/services" class="hover:underline">Services</a> · <a href="/contact" class="hover:underline">Contact</a></p>
     </div>
   </footer>
-  <script src="/assets/vyaaptam-client.js?v=20261201_1" defer></script>
+  <script src="/assets/vyaaptam-client.js?v=20261203_1" defer></script>
 </body>
 </html>

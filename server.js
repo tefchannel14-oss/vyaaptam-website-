@@ -152,11 +152,15 @@ const server = http.createServer((req, res) => {
       const directTarget = path.join(SITE_DIR, cleanImg);
       const target = fs.existsSync(webpTarget) ? webpTarget : directTarget;
       if (fs.existsSync(target)) {
+        const imgStat = fs.statSync(target);
         const ext = path.extname(target).toLowerCase();
         res.writeHead(200, {
+          ...SECURITY_HEADERS,
           'Content-Type': MIME_TYPES[ext] || 'image/webp',
+          'Content-Length': imgStat.size,
           'Cache-Control': 'public, max-age=31536000'
         });
+        if (req.method === 'HEAD') return res.end();
         return fs.createReadStream(target).pipe(res);
       }
     }
@@ -206,7 +210,25 @@ const server = http.createServer((req, res) => {
     '/legal-drafting-compliance': '/services/business-licences',
     '/ngo-society-registration': '/services/ngo-registration',
     '/iso-trademark-registration': '/services/trademark-iso',
-    '/itr-filing': '/services/gst-itr'
+    '/itr-filing': '/services/gst-itr',
+    '/digital-tech-insider-blog': '/blog',
+    '/web-app-development': '/services/custom-web-development',
+    '/legal-solution': '/services/business-licences',
+    '/our-services/digital-marketing': '/services/seo',
+    '/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
+    '/local-seo-india-2026': '/blog/local-seo-checklist-for-small-businesses',
+    '/google-ads-costs-2026': '/services/performance-marketing',
+    '/whatsapp-marketing-for-businesses-in-india': '/services/marketing-automation-services',
+    '/seo-checklist-2025-free-download': '/services/seo',
+    '/how-to-rank-in-google-sge-seo-tips-for-2026': '/blog/gsc-regex-audit-untapped-traffic',
+    '/seo-in-2026-new-google-ranking-factors-explained': '/services/seo',
+    '/2026-ai-powered-digital-marketing-glossary': '/blog',
+    '/2025-digital-marketing-trends-to-act-upon-today': '/blog',
+    '/digital-marketing-not-working-7-reasons-agencies-fail-businesses': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
+    '/end-user-license-agreement': '/eula',
+    '/dpdp': '/privacy-policy',
+    '/gdpr': '/privacy-policy',
+    '/cookies': '/privacy-policy#cookies'
   };
 
   const cleanPath = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;
@@ -268,10 +290,17 @@ const server = http.createServer((req, res) => {
       // 404 Fallback
       const notFoundPath = path.join(SITE_DIR, '404.html');
       if (fs.existsSync(notFoundPath)) {
-        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        const notFoundStat = fs.statSync(notFoundPath);
+        res.writeHead(404, {
+          ...SECURITY_HEADERS,
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': notFoundStat.size
+        });
+        if (req.method === 'HEAD') return res.end();
         return fs.createReadStream(notFoundPath).pipe(res);
       }
-      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.writeHead(404, { ...SECURITY_HEADERS, 'Content-Type': 'text/html; charset=utf-8' });
+      if (req.method === 'HEAD') return res.end();
       return res.end('<h1>404 Not Found</h1><p>The page requested was not found.</p><a href="/">Return Home</a>');
     }
 
@@ -290,27 +319,34 @@ const server = http.createServer((req, res) => {
           res.writeHead(200, {
             ...SECURITY_HEADERS,
             'Content-Type': contentType,
+            'Content-Length': Buffer.byteLength(finalHtml, 'utf8'),
             'Cache-Control': 'no-cache'
           });
+          if (req.method === 'HEAD') return res.end();
           return res.end(finalHtml);
         } catch (injErr) {
           res.writeHead(200, {
             ...SECURITY_HEADERS,
             'Content-Type': contentType,
+            'Content-Length': Buffer.byteLength(html, 'utf8'),
             'Cache-Control': 'no-cache'
           });
+          if (req.method === 'HEAD') return res.end();
           return res.end(html);
         }
       });
       return;
     }
 
+    const isStaticAsset = ['.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico', '.woff', '.woff2', '.css', '.js'].includes(ext);
     res.writeHead(200, {
       ...SECURITY_HEADERS,
       'Content-Type': contentType,
-      'Cache-Control': 'no-cache'
+      'Content-Length': stats.size,
+      'Cache-Control': isStaticAsset ? 'public, max-age=86400' : 'no-cache'
     });
 
+    if (req.method === 'HEAD') return res.end();
     const stream = fs.createReadStream(filePath);
     stream.pipe(res);
   });

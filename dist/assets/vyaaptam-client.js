@@ -23,6 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initThemeController();
   initServicesMegaDropdown();
   initPortfolioBrandsSync();
+  initConsentCompliance();
+  initLegalFooterLinks();
   initFooterContrast();
 });
 
@@ -518,13 +520,57 @@ function initBlogDirectoryFilters() {
 /* ==========================================================================
    7. FORM SUBMISSIONS (Direct to Serverless /api/leads)
    ========================================================================== */
+function ensureContactFormConsent(form) {
+  if (!form || form.querySelector('input[name="consent_accepted"]')) return;
+  const wrapper = document.createElement('div');
+  wrapper.className = 'sm:col-span-2 pt-1';
+  wrapper.innerHTML = `
+    <label class="flex items-start gap-2.5 text-xs leading-relaxed text-muted cursor-pointer">
+      <input type="checkbox" name="consent_accepted" required class="mt-0.5 size-4 rounded border-line accent-brand shrink-0"/>
+      <span>I agree to Vyaaptam’s <a href="/privacy-policy" class="text-brand underline hover:text-ink">Privacy Policy (DPDP &amp; GDPR)</a>, <a href="/terms" class="text-brand underline hover:text-ink">Terms</a>, and <a href="/eula" class="text-brand underline hover:text-ink">EULA</a>, and consent to be contacted regarding this enquiry.</span>
+    </label>
+  `;
+  const fieldset = form.querySelector('fieldset');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (fieldset && !fieldset.contains(submitBtn)) {
+    fieldset.appendChild(wrapper);
+  } else if (submitBtn && submitBtn.parentNode) {
+    submitBtn.parentNode.insertBefore(wrapper, submitBtn);
+  } else {
+    form.appendChild(wrapper);
+  }
+}
+
 function initForms() {
   const forms = document.querySelectorAll('form[name="contact"]');
   if (!forms.length) return;
 
+  // CRO: Pre-fill service dropdown if ?service= query parameter is present
+  let prefillService = '';
+  try {
+    prefillService = new URLSearchParams(window.location.search).get('service') || '';
+  } catch (e) {}
+
   forms.forEach(form => {
+    ensureContactFormConsent(form);
+
+    if (prefillService) {
+      const sel = form.querySelector('select[name="service"]');
+      if (sel) {
+        const match = Array.from(sel.options).find(o => o.value.toLowerCase().includes(prefillService.toLowerCase()));
+        if (match) sel.value = match.value;
+      }
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      const consentCheckbox = form.querySelector('input[name="consent_accepted"]');
+      if (consentCheckbox && !consentCheckbox.checked) {
+        consentCheckbox.focus();
+        consentCheckbox.reportValidity();
+        return;
+      }
 
       const submitBtn = form.querySelector('button[type="submit"]');
       const originalBtnHTML = submitBtn ? submitBtn.innerHTML : 'Send enquiry';
@@ -549,6 +595,9 @@ function initForms() {
         service: formData.get('service') || '',
         budget: formData.get('budget') || '',
         message: formData.get('message'),
+        consent_accepted: consentCheckbox ? consentCheckbox.checked : true,
+        consent_version: 'dpdp-gdpr-2026.12',
+        consent_timestamp: new Date().toISOString(),
         source_page: window.location.pathname,
         utm_source: utmData.utm_source || '',
         utm_medium: utmData.utm_medium || '',
@@ -1004,11 +1053,18 @@ function initSmartBlogLeadPopup() {
         <form onsubmit="handlePopupSubscribe(event)" class="mt-4 space-y-2.5">
           <input type="email" id="popup-sub-email" required placeholder="Enter your work email" class="form-input text-xs py-2.5 px-3.5 rounded-xl w-full border-line bg-sand/30 focus:bg-white"/>
           <input type="tel" id="popup-sub-phone" placeholder="WhatsApp Number (Optional for instant PDF)" class="form-input text-xs py-2 px-3.5 rounded-xl w-full border-line bg-sand/30 focus:bg-white"/>
+          <label class="flex items-start gap-2 text-[11px] leading-snug text-muted cursor-pointer">
+            <input type="checkbox" id="popup-sub-consent" required class="mt-0.5 size-3.5 rounded border-line accent-brand shrink-0"/>
+            <span>I agree to the <a href="/privacy-policy" class="text-brand underline">Privacy Policy</a> &amp; <a href="/eula" class="text-brand underline">EULA</a> to receive this checklist &amp; updates.</span>
+          </label>
           <button type="submit" id="popup-sub-btn" class="btn-brand text-xs py-2.5 px-4 w-full rounded-xl flex items-center justify-center gap-1.5 font-bold shadow-md">
             <span>Send Me Daily Insights 🚀</span>
           </button>
         </form>
-        <p class="text-[10px] text-center text-muted mt-2.5">No spam ever. Unsubscribe in 1 click.</p>
+        <div class="mt-2.5 flex items-center justify-between text-[10px] text-muted">
+          <span>No spam. Opt-out anytime.</span>
+          <a href="/contact?service=SEO" class="font-semibold text-brand hover:underline">Book Free Audit ↗</a>
+        </div>
       </div>
     `;
     document.body.appendChild(popup);
@@ -1033,6 +1089,11 @@ window.closeSmartBlogPopup = closeSmartBlogPopup;
 
 async function handlePopupSubscribe(e) {
   e.preventDefault();
+  const consentBox = document.getElementById('popup-sub-consent');
+  if (consentBox && !consentBox.checked) {
+    consentBox.reportValidity();
+    return;
+  }
   const email = document.getElementById('popup-sub-email')?.value.trim();
   const phone = document.getElementById('popup-sub-phone')?.value.trim() || '';
   const btn = document.getElementById('popup-sub-btn');
@@ -1052,6 +1113,9 @@ async function handlePopupSubscribe(e) {
         phone: phone || '+91 00000 00000',
         service: 'Daily Blog Newsletter',
         message: 'Subscribed to Daily Growth Insights via 4-second article popup',
+        consent_accepted: true,
+        consent_version: 'dpdp-gdpr-2026.12',
+        consent_timestamp: new Date().toISOString(),
         source_page: window.location.pathname,
         ...utmData
       })
@@ -1109,6 +1173,9 @@ async function handleBlogSubscribe(e) {
         phone: '+91 00000 00000',
         service: 'Daily Blog Newsletter',
         message: 'Subscribed via bottom article newsletter box',
+        consent_accepted: true,
+        consent_version: 'dpdp-gdpr-2026.12',
+        consent_timestamp: new Date().toISOString(),
         source_page: window.location.pathname,
         ...utmData
       })
@@ -1173,35 +1240,114 @@ function getPageCategory() {
   return 'other';
 }
 
+function isAnalyticsConsentGranted() {
+  if (typeof window.__vyaaptamConsentAllowAnalytics === 'function') {
+    return window.__vyaaptamConsentAllowAnalytics();
+  }
+  return !(window.__vyaaptamConsentState && window.__vyaaptamConsentState.isEu);
+}
+
+function isMarketingConsentGranted() {
+  if (typeof window.__vyaaptamConsentAllowMarketing === 'function') {
+    return window.__vyaaptamConsentAllowMarketing();
+  }
+  return !(window.__vyaaptamConsentState && window.__vyaaptamConsentState.isEu);
+}
+
 function trackMarketingEvent(eventName, gaParams = {}, metaEvent = null, clarityTag = null) {
   try {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      event: eventName,
-      ...gaParams,
-      page_location: window.location.href
-    });
+    const allowAnalytics = isAnalyticsConsentGranted();
+    const allowMarketing = isMarketingConsentGranted();
 
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, {
+    if (allowAnalytics) {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: eventName,
         ...gaParams,
         page_location: window.location.href
       });
-    }
 
-    if (metaEvent && typeof window.fbq === 'function') {
-      window.fbq(metaEvent.method || 'trackCustom', metaEvent.name, metaEvent.params || {});
-    }
-
-    if (typeof window.clarity === 'function') {
-      if (clarityTag && clarityTag.key) {
-        window.clarity('set', clarityTag.key, String(clarityTag.val || 'true'));
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', eventName, {
+          ...gaParams,
+          page_location: window.location.href
+        });
       }
-      window.clarity('event', eventName);
+
+      if (typeof window.clarity === 'function') {
+        if (clarityTag && clarityTag.key) {
+          window.clarity('set', clarityTag.key, String(clarityTag.val || 'true'));
+        }
+        window.clarity('event', eventName);
+      }
+    }
+
+    if (allowMarketing && metaEvent && typeof window.fbq === 'function') {
+      window.fbq(metaEvent.method || 'trackCustom', metaEvent.name, metaEvent.params || {});
     }
   } catch (e) {}
 }
 window.trackMarketingEvent = trackMarketingEvent;
+
+function activateAllowedTrackingScripts(s = {}, pageCategory = getPageCategory()) {
+  if (!s) return;
+  const allowAnalytics = isAnalyticsConsentGranted();
+  const allowMarketing = isMarketingConsentGranted();
+
+  // 1. Google Tag Manager (GTM)
+  if (allowAnalytics && s.gtm_id && s.gtm_id.startsWith('GTM-') && !document.getElementById('gtm-script')) {
+    const gtmScript = document.createElement('script');
+    gtmScript.id = 'gtm-script';
+    gtmScript.text = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${s.gtm_id}');`;
+    document.head.appendChild(gtmScript);
+  }
+
+  // 2. Google Analytics 4 (GA4 - respects Consent Mode v2)
+  if (s.ga4_id && s.ga4_id.startsWith('G-') && !document.getElementById('ga4-script')) {
+    const gaScript = document.createElement('script');
+    gaScript.id = 'ga4-script';
+    gaScript.async = true;
+    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
+    document.head.appendChild(gaScript);
+
+    window.gtag('js', new Date());
+    window.gtag('config', s.ga4_id, { send_page_view: true, page_category: pageCategory });
+  }
+
+  // 3. Meta (Facebook) Pixel
+  if (allowMarketing && s.meta_pixel_id && !document.getElementById('fb-pixel-script')) {
+    const fbScript = document.createElement('script');
+    fbScript.id = 'fb-pixel-script';
+    fbScript.text = `!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${s.meta_pixel_id}');
+fbq('track', 'PageView');`;
+    document.head.appendChild(fbScript);
+  }
+
+  // 4. Microsoft Clarity (Heatmaps & Session Replays)
+  if (allowAnalytics && s.clarity_id && !document.getElementById('clarity-script')) {
+    const cScript = document.createElement('script');
+    cScript.id = 'clarity-script';
+    cScript.type = 'text/javascript';
+    cScript.text = `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${s.clarity_id}");`;
+    document.head.appendChild(cScript);
+    if (typeof window.clarity === 'function') {
+      window.clarity('consent', true);
+      window.clarity('set', 'page_type', pageCategory);
+    }
+  }
+}
 
 function initAnalytics() {
   // Ensure global dataLayer & gtag queue exist immediately so early clicks never drop
@@ -1227,10 +1373,10 @@ function initAnalytics() {
     }
   } catch (e) {}
 
-  // Tag Microsoft Clarity session with page_type and UTM attribution for heatmap segmentation
+  // Tag Microsoft Clarity session with page_type and UTM attribution when allowed
   const pageCategory = getPageCategory();
   const utm = getStoredUtmParams();
-  if (typeof window.clarity === 'function') {
+  if (isAnalyticsConsentGranted() && typeof window.clarity === 'function') {
     window.clarity('set', 'page_type', pageCategory);
     if (utm.utm_source) window.clarity('set', 'utm_source', utm.utm_source);
     if (utm.utm_campaign) window.clarity('set', 'utm_campaign', utm.utm_campaign);
@@ -1243,61 +1389,10 @@ function initAnalytics() {
     .then(r => r.json())
     .then(data => {
       const s = data.item || data.settings || {};
+      window.__vyaaptamTrackingCfg = Object.assign({}, window.__vyaaptamTrackingCfg || {}, s);
+      activateAllowedTrackingScripts(window.__vyaaptamTrackingCfg, pageCategory);
 
-      // 1. Google Tag Manager (GTM)
-      if (s.gtm_id && s.gtm_id.startsWith('GTM-') && !document.getElementById('gtm-script')) {
-        const gtmScript = document.createElement('script');
-        gtmScript.id = 'gtm-script';
-        gtmScript.text = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${s.gtm_id}');`;
-        document.head.appendChild(gtmScript);
-      }
-
-      // 2. Google Analytics 4 (GA4)
-      if (s.ga4_id && s.ga4_id.startsWith('G-') && !document.getElementById('ga4-script')) {
-        const gaScript = document.createElement('script');
-        gaScript.id = 'ga4-script';
-        gaScript.async = true;
-        gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
-        document.head.appendChild(gaScript);
-
-        window.gtag('js', new Date());
-        window.gtag('config', s.ga4_id, { send_page_view: true, page_category: pageCategory });
-      }
-
-      // 3. Meta (Facebook) Pixel
-      if (s.meta_pixel_id && !document.getElementById('fb-pixel-script')) {
-        const fbScript = document.createElement('script');
-        fbScript.id = 'fb-pixel-script';
-        fbScript.text = `!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${s.meta_pixel_id}');
-fbq('track', 'PageView');`;
-        document.head.appendChild(fbScript);
-      }
-
-      // 4. Microsoft Clarity (Heatmaps & Session Replays)
-      if (s.clarity_id && !document.getElementById('clarity-script')) {
-        const cScript = document.createElement('script');
-        cScript.id = 'clarity-script';
-        cScript.type = 'text/javascript';
-        cScript.text = `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${s.clarity_id}");`;
-        document.head.appendChild(cScript);
-        if (typeof window.clarity === 'function') {
-          window.clarity('set', 'page_type', pageCategory);
-        }
-      }
-
-      // 5. Google Search Console (GSC) Verification Tag
+      // Google Search Console (GSC) Verification Tag
       if (s.gsc_verification && !document.querySelector('meta[name="google-site-verification"]')) {
         const meta = document.createElement('meta');
         meta.name = 'google-site-verification';
@@ -1759,6 +1854,232 @@ async function initPortfolioBrandsSync() {
 }
 
 /* ==========================================================================
+   21. SMART GDPR & DPDP ACT 2023 COOKIE CONSENT BANNER + PREFERENCE MODAL
+   ========================================================================== */
+function getConsentStorageKey() {
+  return 'vyaaptam_cookie_consent_v1';
+}
+
+function expireTrackingCookies(prefixes = ['_ga', '_gid', '_clck', '_clsk', '_fbp', '_fbc']) {
+  try {
+    const cookies = document.cookie ? document.cookie.split(';') : [];
+    const hostParts = (window.location.hostname || '').split('.');
+    const domains = ['', window.location.hostname];
+    if (hostParts.length >= 2) {
+      domains.push('.' + hostParts.slice(-2).join('.'));
+    }
+    cookies.forEach(c => {
+      const name = c.split('=')[0].trim();
+      if (prefixes.some(p => name === p || name.startsWith(p))) {
+        domains.forEach(d => {
+          document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/` + (d ? `; domain=${d}` : '');
+        });
+      }
+    });
+  } catch (e) {}
+}
+
+function applyConsentPreferences({ analytics, marketing }) {
+  const cleanAnalytics = Boolean(analytics);
+  const cleanMarketing = Boolean(marketing);
+  const record = {
+    analytics: cleanAnalytics,
+    marketing: cleanMarketing,
+    version: '2026.12',
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    localStorage.setItem(getConsentStorageKey(), JSON.stringify(record));
+  } catch (e) {}
+
+  window.__vyaaptamConsentState = Object.assign({}, window.__vyaaptamConsentState || {}, {
+    hasChoice: true,
+    analytics: cleanAnalytics,
+    marketing: cleanMarketing
+  });
+  window.__vyaaptamConsentAllowAnalytics = () => cleanAnalytics;
+  window.__vyaaptamConsentAllowMarketing = () => cleanMarketing;
+
+  if (typeof window.gtag === 'function') {
+    window.gtag('consent', 'update', {
+      ad_storage: cleanMarketing ? 'granted' : 'denied',
+      analytics_storage: cleanAnalytics ? 'granted' : 'denied',
+      ad_user_data: cleanMarketing ? 'granted' : 'denied',
+      ad_personalization: cleanMarketing ? 'granted' : 'denied'
+    });
+  }
+
+  if (typeof window.clarity === 'function') {
+    try { window.clarity('consent', cleanAnalytics); } catch (e) {}
+  }
+
+  if (!cleanAnalytics) {
+    expireTrackingCookies(['_ga', '_gid', '_clck', '_clsk']);
+  }
+  if (!cleanMarketing) {
+    expireTrackingCookies(['_fbp', '_fbc']);
+  }
+
+  if (cleanAnalytics || cleanMarketing) {
+    const cfg = window.__vyaaptamTrackingCfg || {};
+    activateAllowedTrackingScripts(cfg, getPageCategory());
+  }
+
+  const banner = document.getElementById('vyaaptam-cookie-banner');
+  if (banner) banner.remove();
+  const modal = document.getElementById('vyaaptam-cookie-modal');
+  if (modal) modal.remove();
+}
+
+function openCookiePreferencesModal() {
+  if (document.getElementById('vyaaptam-cookie-modal')) return;
+  const state = window.__vyaaptamConsentState || { analytics: true, marketing: true };
+
+  const modal = document.createElement('div');
+  modal.id = 'vyaaptam-cookie-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Privacy & Cookie Preferences');
+  modal.className = 'fixed inset-0 z-[10000] grid place-items-center bg-black/60 backdrop-blur-sm p-4';
+  modal.innerHTML = `
+    <div class="card w-full max-w-md rounded-3xl bg-white dark:bg-[#151128] border border-line dark:border-white/15 p-6 shadow-2xl space-y-4 text-left">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-brand">DPDP Act &amp; GDPR Privacy</p>
+          <h3 class="text-lg font-bold text-ink dark:text-white mt-0.5">Manage Cookie Preferences</h3>
+        </div>
+        <button type="button" id="consent-modal-close" aria-label="Close" class="grid size-8 place-items-center rounded-full bg-sand text-ink text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="flex items-start justify-between gap-3 rounded-2xl border border-line dark:border-white/10 p-3 bg-sand/40 dark:bg-white/5">
+          <div>
+            <p class="font-semibold text-ink dark:text-white">Strictly Necessary</p>
+            <p class="text-muted mt-0.5">Security, form anti-spam, theme &amp; consent preference storage.</p>
+          </div>
+          <span class="rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-0.5 font-bold shrink-0">Always On</span>
+        </div>
+        <label class="flex items-start justify-between gap-3 rounded-2xl border border-line dark:border-white/10 p-3 cursor-pointer">
+          <div>
+            <p class="font-semibold text-ink dark:text-white">Analytics (GA4 &amp; Clarity)</p>
+            <p class="text-muted mt-0.5">Helps us improve website speed, UX, and search relevance.</p>
+          </div>
+          <input type="checkbox" id="consent-toggle-analytics" ${state.analytics ? 'checked' : ''} class="mt-1 size-4 accent-brand shrink-0"/>
+        </label>
+        <label class="flex items-start justify-between gap-3 rounded-2xl border border-line dark:border-white/10 p-3 cursor-pointer">
+          <div>
+            <p class="font-semibold text-ink dark:text-white">Marketing Attribution (Meta Pixel)</p>
+            <p class="text-muted mt-0.5">Measures ad campaign ROI when active.</p>
+          </div>
+          <input type="checkbox" id="consent-toggle-marketing" ${state.marketing ? 'checked' : ''} class="mt-1 size-4 accent-brand shrink-0"/>
+        </label>
+      </div>
+      <p class="text-[11px] text-muted">
+        Read our <a href="/privacy-policy" class="text-brand underline">Privacy Policy</a>, <a href="/terms" class="text-brand underline">Terms</a> &amp; <a href="/eula" class="text-brand underline">EULA</a>.
+      </p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" id="consent-save-prefs" class="btn-brand flex-1 py-2.5 text-xs justify-center">Save Preferences</button>
+        <button type="button" id="consent-reject-all" class="btn-ghost py-2.5 px-3 text-xs">Essential Only</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  modal.querySelector('#consent-modal-close').addEventListener('click', () => modal.remove());
+  modal.querySelector('#consent-save-prefs').addEventListener('click', () => {
+    const a = modal.querySelector('#consent-toggle-analytics').checked;
+    const m = modal.querySelector('#consent-toggle-marketing').checked;
+    applyConsentPreferences({ analytics: a, marketing: m });
+  });
+  modal.querySelector('#consent-reject-all').addEventListener('click', () => {
+    applyConsentPreferences({ analytics: false, marketing: false });
+  });
+}
+window.openCookiePreferences = openCookiePreferencesModal;
+
+function initConsentCompliance() {
+  if (window.location.pathname.startsWith('/admin')) return;
+  const state = window.__vyaaptamConsentState;
+  if (state && state.hasChoice) return;
+
+  let hasStored = false;
+  try {
+    hasStored = Boolean(localStorage.getItem(getConsentStorageKey()));
+  } catch (e) {}
+  if (hasStored) return;
+
+  const isEu = Boolean(state && state.isEu);
+  const banner = document.createElement('div');
+  banner.id = 'vyaaptam-cookie-banner';
+  banner.setAttribute('role', 'region');
+  banner.setAttribute('aria-label', 'Privacy and Cookie Notice');
+  banner.className = 'fixed bottom-4 left-4 z-40 max-w-sm w-[calc(100vw-6.5rem)] sm:w-[360px] rounded-2xl bg-white dark:bg-[#151128] border border-line dark:border-white/15 shadow-2xl p-4 text-xs text-ink dark:text-white animate-rise';
+  banner.innerHTML = `
+    <div class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-bold uppercase tracking-wider text-[10px] text-brand">${isEu ? 'GDPR Privacy Control' : 'DPDP &amp; Cookie Notice'}</span>
+        <a href="/privacy-policy" class="text-[11px] text-muted underline hover:text-brand">Privacy Policy</a>
+      </div>
+      <p class="text-[11.5px] leading-relaxed text-muted">
+        ${isEu
+          ? 'We pause analytics &amp; marketing cookies until you opt in. Choose Accept All or stay on Essential cookies only.'
+          : 'We use essential cookies plus analytics (GA4/Clarity) under DPDP Act 2023 to improve UX and lead attribution.'}
+      </p>
+      <div class="flex flex-wrap items-center gap-2 pt-0.5">
+        <button type="button" id="vyaaptam-consent-accept" class="btn-brand py-1.5 px-3.5 text-[11px] font-semibold">Accept All</button>
+        <button type="button" id="vyaaptam-consent-essential" class="btn-ghost py-1.5 px-3 text-[11px] font-semibold">${isEu ? 'Essential Only' : 'Opt Out'}</button>
+        <button type="button" id="vyaaptam-consent-manage" class="text-[11px] font-semibold text-muted underline hover:text-ink ml-auto">Manage</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(banner);
+
+  banner.querySelector('#vyaaptam-consent-accept').addEventListener('click', () => {
+    applyConsentPreferences({ analytics: true, marketing: true });
+  });
+  banner.querySelector('#vyaaptam-consent-essential').addEventListener('click', () => {
+    applyConsentPreferences({ analytics: false, marketing: false });
+  });
+  banner.querySelector('#vyaaptam-consent-manage').addEventListener('click', () => {
+    openCookiePreferencesModal();
+  });
+}
+
+/* ==========================================================================
+   22. RUNTIME LEGAL FOOTER LINKS GUARANTEE
+   ========================================================================== */
+function initLegalFooterLinks() {
+  const footer = document.querySelector('footer');
+  if (!footer) return;
+  const linksBar = footer.querySelector('.flex.items-center.gap-6, .flex.flex-wrap.items-center.gap-6');
+  if (linksBar) {
+    const required = [
+      { href: '/privacy-policy', label: 'Privacy Policy' },
+      { href: '/terms', label: 'Terms' },
+      { href: '/eula', label: 'EULA' }
+    ];
+    required.forEach(item => {
+      if (!footer.querySelector(`a[href="${item.href}"]`)) {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.className = 'hover:text-white';
+        a.textContent = item.label;
+        linksBar.prepend(a);
+      }
+    });
+    if (!footer.querySelector('[data-cookie-prefs-btn]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-cookie-prefs-btn', '1');
+      btn.className = 'hover:text-white cursor-pointer';
+      btn.textContent = 'Cookie Settings';
+      btn.addEventListener('click', openCookiePreferencesModal);
+      linksBar.appendChild(btn);
+    }
+  }
+}
+
+/* ==========================================================================
    20. UNIVERSAL FOOTER CONTRAST GUARANTEE
    Ensures all footer links, text, and headings maintain high contrast
    regardless of theme variable flips or browser CSS caching.
@@ -1779,12 +2100,14 @@ function initFooterContrast() {
         color: #ef7a2d !important;
       }
       footer ul li a, footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400),
-      html.dark footer ul li a, html.dark footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400) {
+      footer button[data-cookie-prefs-btn],
+      html.dark footer ul li a, html.dark footer a:not(.text-brand):not(.text-orange):not(.text-emerald-400),
+      html.dark footer button[data-cookie-prefs-btn] {
         color: rgba(255, 255, 255, 0.85) !important;
         transition: color 0.2s ease !important;
       }
-      footer ul li a:hover, footer a:hover,
-      html.dark footer ul li a:hover, html.dark footer a:hover {
+      footer ul li a:hover, footer a:hover, footer button[data-cookie-prefs-btn]:hover,
+      html.dark footer ul li a:hover, html.dark footer a:hover, html.dark footer button[data-cookie-prefs-btn]:hover {
         color: #ffffff !important;
       }
       footer p, footer li, footer span:not(.text-brand):not(.text-orange),

@@ -75,6 +75,9 @@ async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary 
   const waNumber = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
   const smtpFrom = getSmtpFrom();
   const toRecipients = getLeadNotificationRecipients();
+  const consentLabel = leadRecord.consent_accepted
+    ? `Granted (${leadRecord.consent_version || 'dpdp-gdpr-2026.12'})`
+    : 'Submitted via API';
 
   const html = `
   <!DOCTYPE html>
@@ -95,6 +98,7 @@ async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary 
           <tr><td style="padding:6px 0; color:#7f7a8c;">Service</td><td style="padding:6px 0;">${escapeHtml(leadRecord.service || 'General Enquiry')}</td></tr>
           ${leadRecord.budget ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Budget</td><td style="padding:6px 0;">${escapeHtml(leadRecord.budget)}</td></tr>` : ''}
           <tr><td style="padding:6px 0; color:#7f7a8c;">Source Page</td><td style="padding:6px 0;"><code>${escapeHtml(leadRecord.source_page || '/')}</code></td></tr>
+          <tr><td style="padding:6px 0; color:#7f7a8c;">DPDP Consent</td><td style="padding:6px 0; font-size:12px;">${escapeHtml(consentLabel)}</td></tr>
           ${attributionSummary ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Attribution</td><td style="padding:6px 0; font-size:12px;">${escapeHtml(attributionSummary)}</td></tr>` : ''}
         </table>
         <div style="margin-top:16px; padding:14px 16px; background:#faf8f5; border-left:3px solid #ef7a2d; border-radius:8px;">
@@ -222,6 +226,19 @@ exports.handler = async (event) => {
       };
     }
 
+    if (data.consent_accepted === false || data.consent_accepted === 'false') {
+      return {
+        statusCode: 400,
+        headers: corsHeaders,
+        body: JSON.stringify({ error: 'Please accept the Privacy Policy, Terms & EULA before submitting.' })
+      };
+    }
+
+    const consentAccepted = data.consent_accepted === true || data.consent_accepted === 'true' || data.consent_accepted === 'on';
+    const consentVersion = cleanAttr(data.consent_version, 40) || 'dpdp-gdpr-2026.12';
+    const consentTimestamp = cleanAttr(data.consent_timestamp, 40) || new Date().toISOString();
+    const consentSummary = consentAccepted ? `[Consent] ${consentVersion} @ ${consentTimestamp}` : null;
+
     // Extract Marketing Attribution Parameters (UTM / GCLID / FBCLID)
     const attribution = {
       utm_source: cleanAttr(data.utm_source, 120),
@@ -234,6 +251,7 @@ exports.handler = async (event) => {
     };
     const hasAttribution = Object.values(attribution).some(Boolean);
     const attributionSummary = buildAttributionSummary(attribution);
+    const combinedNotes = [attributionSummary, consentSummary].filter(Boolean).join(' | ') || null;
 
     const baseLeadRecord = {
       name,
@@ -245,7 +263,7 @@ exports.handler = async (event) => {
       message,
       status: 'new',
       source_page,
-      notes: null,
+      notes: consentSummary,
       ip_address: clientIp !== 'unknown-ip' ? clientIp : null,
       user_agent: event.headers['user-agent'] || null
     };
@@ -266,7 +284,7 @@ exports.handler = async (event) => {
         console.warn('[LEADS] Attribution columns not yet present in DB schema; storing attribution in lead notes.');
         const fallbackRecord = {
           ...baseLeadRecord,
-          notes: attributionSummary
+          notes: combinedNotes
         };
         const retry = await supabase
           .from('leads')
@@ -292,7 +310,7 @@ exports.handler = async (event) => {
       const { error: logError } = await supabase.from('lead_activity_log').insert([{
         lead_id: leadId,
         action: 'CREATED',
-        details: `New enquiry received from ${name} (${company || 'Individual'}) via ${source_page}${attributionSummary ? ' | ' + attributionSummary : ''}`
+        details: `New enquiry received from ${name} (${company || 'Individual'}) via ${source_page}${combinedNotes ? ' | ' + combinedNotes : ''}`
       }]);
 
       if (logError) {
@@ -307,7 +325,10 @@ exports.handler = async (event) => {
         created_at: new Date().toISOString(),
         ...baseLeadRecord,
         ...attribution,
-        notes: attributionSummary
+        consent_accepted: consentAccepted,
+        consent_version: consentVersion,
+        consent_timestamp: consentTimestamp,
+        notes: combinedNotes
       });
     } else {
       console.error('[LEADS] CRITICAL: Database persistence unavailable (Supabase client not configured). Rejecting lead submission instead of using volatile memory.');
@@ -322,7 +343,11 @@ exports.handler = async (event) => {
 
     // Dispatch New Lead Email Notification (non-blocking fail-safe so saved leads always succeed)
     try {
-      await sendNewLeadNotification({ leadId, leadRecord: baseLeadRecord, attributionSummary });
+      await sendNewLeadNotification({
+        leadId,
+        leadRecord: { ...baseLeadRecord, consent_accepted: consentAccepted, consent_version: consentVersion },
+        attributionSummary
+      });
     } catch (notifyErr) {
       console.error('[LEADS] Notification email failed (lead still saved):', notifyErr.message || notifyErr);
     }
