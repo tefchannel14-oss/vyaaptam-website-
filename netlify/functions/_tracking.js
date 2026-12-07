@@ -44,6 +44,14 @@ function readLocalTrackingDefaults() {
   return { gtm_id: '', ga4_id: '', meta_pixel_id: '', clarity_id: '', gsc_verification: '' };
 }
 
+function normalizeGscToken(val) {
+  let str = String(val || '').trim();
+  const metaMatch = str.match(/content=["']([^"']+)["']/i);
+  if (metaMatch) str = metaMatch[1].trim();
+  str = str.replace(/^google-site-verification=/i, '').trim();
+  return str;
+}
+
 function sanitizeTrackingConfig(raw = {}) {
   const cleanId = (val, regex) => {
     const str = String(val || '').trim();
@@ -54,7 +62,7 @@ function sanitizeTrackingConfig(raw = {}) {
     ga4_id: cleanId(raw.ga4_id, /^G-[A-Z0-9]{6,14}$/i),
     meta_pixel_id: cleanId(raw.meta_pixel_id, /^[0-9]{8,20}$/),
     clarity_id: cleanId(raw.clarity_id, /^[a-z0-9]{6,16}$/i),
-    gsc_verification: cleanId(raw.gsc_verification, /^[A-Za-z0-9_-]{10,80}$/)
+    gsc_verification: cleanId(normalizeGscToken(raw.gsc_verification), /^[A-Za-z0-9_-]{10,80}$/)
   };
 }
 
