@@ -11,6 +11,23 @@ let cachedConfig = null;
 let cacheExpiresAt = 0;
 let inflightPromise = null;
 
+const TRACKING_KEYS = ['gtm_id', 'ga4_id', 'meta_pixel_id', 'clarity_id', 'gsc_verification'];
+
+function mergeTrackingFields(base = {}, incoming = {}, { allowExplicitClear = false } = {}) {
+  const out = { ...base };
+  const isExplicit = Boolean(allowExplicitClear && incoming && incoming._explicit === true);
+  for (const k of TRACKING_KEYS) {
+    if (!incoming || !Object.prototype.hasOwnProperty.call(incoming, k)) continue;
+    const val = String(incoming[k] || '').trim();
+    if (val) {
+      out[k] = val;
+    } else if (isExplicit) {
+      out[k] = '';
+    }
+  }
+  return out;
+}
+
 function readLocalTrackingDefaults() {
   try {
     if (fs.existsSync(SETTINGS_FILE)) {
@@ -69,7 +86,7 @@ async function getTrackingConfig() {
         const { data } = await Promise.race([query, timeout]);
         if (data && data.announcement_text) {
           const parsed = JSON.parse(data.announcement_text);
-          Object.assign(merged, parsed);
+          merged = mergeTrackingFields(merged, parsed, { allowExplicitClear: true });
         }
       }
     } catch (e) {
@@ -169,6 +186,8 @@ function injectTrackingTags(html, pathname, cfg) {
 }
 
 module.exports = {
+  TRACKING_KEYS,
+  mergeTrackingFields,
   getTrackingConfig,
   invalidateTrackingCache,
   injectTrackingTags,

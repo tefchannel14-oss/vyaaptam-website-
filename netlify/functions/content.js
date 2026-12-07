@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getSupabaseClient, getServicesStore, getBlogStore, getSeoStore, getSettingsStore } = require('./_supabase');
-const { invalidateTrackingCache } = require('./_tracking');
+const { invalidateTrackingCache, mergeTrackingFields, TRACKING_KEYS } = require('./_tracking');
 const { verifyAdminRequest } = require('./_auth');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
 
@@ -148,20 +148,24 @@ exports.handler = async (event) => {
 
       if (type === 'settings') {
         const TRACKING_ID = '00000000-0000-0000-0000-000000000099';
-        let merged = {};
         const diskSettings = getDiskSettingsStore() || settingsStore || {};
-        Object.assign(merged, diskSettings);
+        let merged = { ...diskSettings };
 
         if (supabase) {
           try {
             const { data: mainData } = await supabase.from('site_settings').select('*').neq('id', TRACKING_ID).limit(1).single();
-            if (mainData) Object.assign(merged, mainData);
+            if (mainData) {
+              const nonTrackingMain = { ...mainData };
+              TRACKING_KEYS.forEach(k => delete nonTrackingMain[k]);
+              Object.assign(merged, nonTrackingMain);
+              merged = mergeTrackingFields(merged, mainData);
+            }
 
             const { data: trackData } = await supabase.from('site_settings').select('*').eq('id', TRACKING_ID).single();
             if (trackData && trackData.announcement_text) {
               try {
                 const parsedTrack = JSON.parse(trackData.announcement_text);
-                Object.assign(merged, parsedTrack);
+                merged = mergeTrackingFields(merged, parsedTrack, { allowExplicitClear: true });
               } catch (e) {}
             }
           } catch (e) {}
@@ -341,13 +345,16 @@ exports.handler = async (event) => {
 
       if (type === 'settings') {
         const TRACKING_ID = '00000000-0000-0000-0000-000000000099';
-        const trackingPayload = {
-          gtm_id: data.gtm_id || '',
-          ga4_id: data.ga4_id || '',
-          meta_pixel_id: data.meta_pixel_id || '',
-          clarity_id: data.clarity_id || '',
-          gsc_verification: data.gsc_verification || ''
-        };
+        const diskSettings = getDiskSettingsStore() || settingsStore || {};
+        const hasTrackingUpdate = TRACKING_KEYS.some(k => Object.prototype.hasOwnProperty.call(data, k));
+        const trackingPayload = hasTrackingUpdate ? {
+          gtm_id: data.gtm_id !== undefined ? String(data.gtm_id || '').trim() : (diskSettings.gtm_id || ''),
+          ga4_id: data.ga4_id !== undefined ? String(data.ga4_id || '').trim() : (diskSettings.ga4_id || ''),
+          meta_pixel_id: data.meta_pixel_id !== undefined ? String(data.meta_pixel_id || '').trim() : (diskSettings.meta_pixel_id || ''),
+          clarity_id: data.clarity_id !== undefined ? String(data.clarity_id || '').trim() : (diskSettings.clarity_id || ''),
+          gsc_verification: data.gsc_verification !== undefined ? String(data.gsc_verification || '').trim() : (diskSettings.gsc_verification || ''),
+          _explicit: true
+        } : null;
 
         // Filter out non-column keys for the main site_settings table to prevent PGRST204 error
         const mainPayload = {
@@ -367,26 +374,31 @@ exports.handler = async (event) => {
         Object.keys(mainPayload).forEach(k => mainPayload[k] === undefined && delete mainPayload[k]);
 
         if (supabase) {
-          try {
-            await supabase.from('site_settings').update(mainPayload).neq('id', TRACKING_ID);
-          } catch(e) {}
+          if (Object.keys(mainPayload).length > 0) {
+            try {
+              await supabase.from('site_settings').update(mainPayload).neq('id', TRACKING_ID);
+            } catch(e) {}
+          }
 
-          try {
-            await supabase.from('site_settings').upsert({
-              id: TRACKING_ID,
-              agency_name: '__TRACKING_CONFIG__',
-              announcement_text: JSON.stringify(trackingPayload)
-            });
-          } catch(e) {}
+          if (trackingPayload) {
+            try {
+              await supabase.from('site_settings').upsert({
+                id: TRACKING_ID,
+                agency_name: '__TRACKING_CONFIG__',
+                announcement_text: JSON.stringify(trackingPayload)
+              });
+            } catch(e) {}
+          }
         }
 
-        const diskSettings = getDiskSettingsStore() || settingsStore;
         Object.assign(diskSettings, data);
         saveDiskSettingsStore(diskSettings);
         Object.assign(settingsStore, data);
-        invalidateTrackingCache(trackingPayload);
+        if (trackingPayload) {
+          invalidateTrackingCache(trackingPayload);
+        }
 
-        const finalMerged = { ...diskSettings, ...mainPayload, ...trackingPayload };
+        const finalMerged = { ...diskSettings, ...mainPayload, ...(trackingPayload || {}) };
         return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, item: finalMerged }) };
       }
 
