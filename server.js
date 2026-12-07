@@ -365,6 +365,7 @@ const server = http.createServer((req, res) => {
     '/local-seo-india-2026': '/blog/local-seo-checklist-for-small-businesses',
     '/google-ads-costs-2026': '/services/performance-marketing',
     '/whatsapp-marketing-for-businesses-in-india': '/blog/whatsapp-marketing-india-guide',
+    '/meta-click-to-whatsapp-ads-india-2027': '/blog/meta-click-to-whatsapp-ads-india-2027',
     '/seo-checklist-2025-free-download': '/resources/seo-checklist-2027',
     '/resources/seo-checklist-2026': '/resources/seo-checklist-2027',
     '/downloads/vyaaptam-seo-checklist-2026.xlsx': '/downloads/vyaaptam-seo-checklist-2027.xlsx',

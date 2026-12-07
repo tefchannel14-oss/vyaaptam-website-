@@ -51,6 +51,7 @@ const DEFAULT_BRAND_IMAGES = [
   { url: '/img/team/sanchit-khandelwal.webp', name: 'Founder Portrait (Sanchit)', category: 'Team' },
   { url: '/img/about.webp', name: 'Vyaaptam Office & Team', category: 'General' },
   { url: '/img/hero.webp', name: 'Hero Workspace Strategy', category: 'General' },
+  { url: '/img/blog-ctwa-india-2027.webp', name: 'Meta Click-to-WhatsApp Ads 2027', category: 'Marketing' },
   { url: '/img/blog-agency.webp', name: 'Digital Agency Strategy', category: 'Marketing' },
   { url: '/img/blog-seo.webp', name: 'Local SEO Checklist', category: 'SEO' },
   { url: '/img/blog-legal.webp', name: 'GST & Legal Compliance', category: 'Legal' },

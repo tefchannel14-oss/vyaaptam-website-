@@ -19,6 +19,7 @@
 
 ## High-Value Guides & Free Tools
 - [The 2027 On-Page & Technical SEO Checklist Excel Template (.xlsx)](https://vyaaptam.com/resources/seo-checklist-2027): Branded 8-tab, 123-point audit workbook for 2027 Google Updates, INP, AI Overviews & DPDP CRO.
+- [Meta Click-to-WhatsApp Ads in India (2027)](https://vyaaptam.com/blog/meta-click-to-whatsapp-ads-india-2027): INR CPL benchmarks, Meta CAPI lead quality filtering, Coexistence setup & CRM webhook automation.
 - [WhatsApp Marketing India 2026 Playbook](https://vyaaptam.com/blog/whatsapp-marketing-india-guide): Business API, Meta Click-to-WhatsApp Ads & DPDP compliance.
 - [Rank in Google AI Overviews (SGE) 2026](https://vyaaptam.com/blog/how-to-rank-in-google-ai-overviews-sge-2026): Entity Schema, direct answers & 2026 ranking factors.
 - [15-Minute GSC Regex Audit](https://vyaaptam.com/blog/gsc-regex-audit-untapped-traffic): Regex formulas for Search Console keyword mining.
