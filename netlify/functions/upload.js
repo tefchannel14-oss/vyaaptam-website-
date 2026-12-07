@@ -30,12 +30,30 @@ function hasValidImageMagicBytes(buffer, ext) {
   return false;
 }
 
+function scanImageDir(dirPath, urlPrefix, category, seenUrls) {
+  const results = [];
+  if (!fs.existsSync(dirPath)) return results;
+  for (const f of fs.readdirSync(dirPath)) {
+    if (!/\.(png|jpe?g|webp|gif)$/i.test(f)) continue;
+    const url = `${urlPrefix}/${f}`;
+    if (seenUrls.has(url)) continue;
+    seenUrls.add(url);
+    results.push({
+      url,
+      name: f.replace(/^(upload-)?\d+-/, '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+      category
+    });
+  }
+  return results;
+}
+
 const DEFAULT_BRAND_IMAGES = [
+  { url: '/img/team/sanchit-khandelwal.webp', name: 'Founder Portrait (Sanchit)', category: 'Team' },
+  { url: '/img/about.webp', name: 'Vyaaptam Office & Team', category: 'General' },
+  { url: '/img/hero.webp', name: 'Hero Workspace Strategy', category: 'General' },
   { url: '/img/blog-agency.webp', name: 'Digital Agency Strategy', category: 'Marketing' },
   { url: '/img/blog-seo.webp', name: 'Local SEO Checklist', category: 'SEO' },
   { url: '/img/blog-legal.webp', name: 'GST & Legal Compliance', category: 'Legal' },
-  { url: '/img/about.webp', name: 'Vyaaptam Office & Team', category: 'General' },
-  { url: '/img/hero.webp', name: 'Hero Workspace Strategy', category: 'General' },
   { url: '/img/vyaaptam-logo.png', name: 'Vyaaptam Brand Logo', category: 'Branding' }
 ];
 
@@ -56,24 +74,28 @@ exports.handler = async (event) => {
     };
   }
 
-  // 1. GET: Return list of all available images
+  // 1. GET: Return list of all available images (team + uploads + defaults)
   if (event.httpMethod === 'GET') {
     try {
-      const uploadDir = path.join(__dirname, '../../site/img/uploads');
-      let uploadedList = [];
+      const seen = new Set();
+      const teamDirs = [
+        path.join(__dirname, '../../site/img/team'),
+        path.join(__dirname, '../../dist/img/team')
+      ];
+      const uploadDirs = [
+        path.join(__dirname, '../../site/img/uploads'),
+        path.join(__dirname, '../../dist/img/uploads')
+      ];
 
-      if (fs.existsSync(uploadDir)) {
-        const files = fs.readdirSync(uploadDir);
-        uploadedList = files
-          .filter(f => /\.(png|jpe?g|webp|svg|gif)$/i.test(f))
-          .map(f => ({
-            url: `/img/uploads/${f}`,
-            name: f.replace(/^\d+-/, '').replace(/[-_]/g, ' '),
-            category: 'Uploads'
-          }));
-      }
+      const teamList = teamDirs.flatMap(d => scanImageDir(d, '/img/team', 'Team', seen));
+      const uploadedList = uploadDirs.flatMap(d => scanImageDir(d, '/img/uploads', 'Uploads', seen));
+      const defaultList = DEFAULT_BRAND_IMAGES.filter(img => {
+        if (seen.has(img.url)) return false;
+        seen.add(img.url);
+        return true;
+      });
 
-      const allImages = [...uploadedList, ...DEFAULT_BRAND_IMAGES];
+      const allImages = [...teamList, ...uploadedList, ...defaultList];
       return {
         statusCode: 200,
         headers: corsHeaders,
@@ -92,7 +114,7 @@ exports.handler = async (event) => {
   // 2. POST: Handle image upload
   if (event.httpMethod === 'POST') {
     try {
-      const { filename, dataUrl } = JSON.parse(event.body || '{}');
+      const { filename, dataUrl, folder } = JSON.parse(event.body || '{}');
 
       if (!dataUrl || !filename) {
         return {
@@ -147,9 +169,11 @@ exports.handler = async (event) => {
       }
 
       const safeBase = path.basename(filename, ext).replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
-      const finalName = `upload-${Date.now()}-${safeBase}${ext}`;
+      const targetFolder = folder === 'team' ? 'team' : 'uploads';
+      const prefix = targetFolder === 'team' ? 'team' : 'upload';
+      const finalName = `${prefix}-${Date.now()}-${safeBase}${ext}`;
 
-      const uploadDir = path.join(__dirname, '../../site/img/uploads');
+      const uploadDir = path.join(__dirname, '../../site/img', targetFolder);
       if (!fs.existsSync(uploadDir)) {
         fs.mkdirSync(uploadDir, { recursive: true });
       }
@@ -157,7 +181,17 @@ exports.handler = async (event) => {
       const destPath = path.join(uploadDir, finalName);
       fs.writeFileSync(destPath, buffer);
 
-      const publicUrl = `/img/uploads/${finalName}`;
+      // Keep dist/ synced so production server.js serves uploaded images immediately
+      const distRoot = path.join(__dirname, '../../dist');
+      if (fs.existsSync(distRoot)) {
+        const distImgDir = path.join(distRoot, 'img', targetFolder);
+        if (!fs.existsSync(distImgDir)) {
+          fs.mkdirSync(distImgDir, { recursive: true });
+        }
+        fs.writeFileSync(path.join(distImgDir, finalName), buffer);
+      }
+
+      const publicUrl = `/img/${targetFolder}/${finalName}`;
 
       return {
         statusCode: 200,

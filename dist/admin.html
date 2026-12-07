@@ -663,20 +663,41 @@
             </button>
           </div>
 
-          <!-- 1. About Page Hero Image & Visual Media -->
+          <!-- 1. About Page Photos (Workspace + Founder Portrait) -->
           <div class="card p-6 sm:p-8 space-y-6 mb-8">
             <div class="flex items-center justify-between pb-3 border-b border-line">
               <div class="flex items-center gap-2">
                 <span class="grid size-7 place-items-center rounded-lg bg-brand/10 text-brand font-semibold text-xs">📸</span>
-                <h2 class="text-lg font-semibold text-ink">About Page Workspace Photo</h2>
+                <h2 class="text-lg font-semibold text-ink">About Page Photos (Founder &amp; Workspace)</h2>
               </div>
               <a href="/about" target="_blank" class="text-xs text-brand font-semibold hover:underline">View Live About Page ↗</a>
             </div>
 
             <div>
+              <label class="form-label text-xs">Founder Portrait Photo (/about Hero Card)</label>
+              <div class="flex items-center gap-2">
+                <img id="preview-setting-about-founder-image" src="/img/team/sanchit-khandelwal.webp" alt="Founder preview" class="size-10 rounded-full object-cover border border-line bg-sand shrink-0"/>
+                <input type="text" id="setting-about-founder-image" oninput="syncImagePreview('setting-about-founder-image', this.value)" class="form-input text-xs flex-1" value="/img/team/sanchit-khandelwal.webp" placeholder="/img/team/sanchit-khandelwal.webp"/>
+                <label class="btn-ghost py-2 px-3 text-xs cursor-pointer shrink-0 flex items-center gap-1.5 bg-sand hover:bg-line transition">
+                  <span>📁 Upload Photo</span>
+                  <input type="file" accept="image/*" class="sr-only" onchange="uploadImageFromAdmin(event, 'setting-about-founder-image')"/>
+                </label>
+                <button type="button" onclick="toggleMediaGallery('setting-about-founder-image')" class="btn-ghost py-2 px-3 text-xs shrink-0 flex items-center gap-1.5 bg-sand hover:bg-line transition">
+                  <span>🖼️ Gallery</span>
+                </button>
+              </div>
+
+              <div id="media-gallery-setting-about-founder-image" class="hidden mt-3 p-3 rounded-2xl bg-sand/40 border border-line">
+                <p class="text-xs font-semibold text-ink mb-2">Team &amp; Uploaded Photos:</p>
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="media-gallery-grid-setting-about-founder-image"></div>
+              </div>
+            </div>
+
+            <div>
               <label class="form-label text-xs">Workspace Team Image URL</label>
-              <div class="flex gap-2">
-                <input type="text" id="setting-about-image" class="form-input text-xs flex-1" value="/img/about.webp" placeholder="/img/about.webp"/>
+              <div class="flex items-center gap-2">
+                <img id="preview-setting-about-image" src="/img/about.webp" alt="Workspace preview" class="size-10 rounded-xl object-cover border border-line bg-sand shrink-0"/>
+                <input type="text" id="setting-about-image" oninput="syncImagePreview('setting-about-image', this.value)" class="form-input text-xs flex-1" value="/img/about.webp" placeholder="/img/about.webp"/>
                 <label class="btn-ghost py-2 px-3 text-xs cursor-pointer shrink-0 flex items-center gap-1.5 bg-sand hover:bg-line transition">
                   <span>📁 Upload Image</span>
                   <input type="file" accept="image/*" class="sr-only" onchange="uploadImageFromAdmin(event, 'setting-about-image')"/>
@@ -694,7 +715,7 @@
 
             <div class="flex justify-end">
               <button type="button" onclick="saveAboutMedia()" id="btn-save-about-media" class="btn-brand py-2.5 px-6 text-xs flex items-center gap-1.5">
-                Save About Image
+                Save About Images
               </button>
             </div>
           </div>
@@ -1156,8 +1177,9 @@
 
         <div>
           <label class="form-label text-xs">Face Reveal Photo URL</label>
-          <div class="flex gap-2">
-            <input type="text" id="team-edit-image" class="form-input text-xs flex-1" placeholder="/img/hero.webp or https://..."/>
+          <div class="flex items-center gap-2">
+            <img id="preview-team-edit-image" src="/img/team/sanchit-khandelwal.webp" alt="Team member photo preview" class="size-10 rounded-xl object-cover border border-line bg-sand shrink-0"/>
+            <input type="text" id="team-edit-image" oninput="syncImagePreview('team-edit-image', this.value)" class="form-input text-xs flex-1" placeholder="/img/team/... or click Upload Photo"/>
             <label class="btn-ghost py-2 px-3 text-xs cursor-pointer shrink-0 flex items-center gap-1.5 bg-sand hover:bg-line transition">
               <span>📁 Upload Photo</span>
               <input type="file" accept="image/*" class="sr-only" onchange="uploadImageFromAdmin(event, 'team-edit-image')"/>
@@ -1167,7 +1189,7 @@
             </button>
           </div>
           <div id="media-gallery-team-edit-image" class="hidden mt-3 p-3 rounded-2xl bg-sand/40 border border-line">
-            <p class="text-xs font-semibold text-ink mb-2">Select Photo from Brand Gallery:</p>
+            <p class="text-xs font-semibold text-ink mb-2">Team &amp; Uploaded Photos:</p>
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="media-gallery-grid-team-edit-image"></div>
           </div>
         </div>

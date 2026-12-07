@@ -10,6 +10,25 @@ const TEAM_FILE = path.join(__dirname, '../../site/data/team.json');
 const SETTINGS_FILE = path.join(__dirname, '../../site/data/settings.json');
 const BRANDS_FILE = path.join(__dirname, '../../site/data/brands.json');
 
+const DIST_ROOT = path.join(__dirname, '../../dist');
+
+function saveJsonSync(siteFile, distRelPath, data, label) {
+  try {
+    const dir = path.dirname(siteFile);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const serialized = JSON.stringify(data, null, 2);
+    fs.writeFileSync(siteFile, serialized, 'utf8');
+    if (fs.existsSync(DIST_ROOT)) {
+      const distTarget = path.join(DIST_ROOT, distRelPath);
+      const distDir = path.dirname(distTarget);
+      if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
+      fs.writeFileSync(distTarget, serialized, 'utf8');
+    }
+  } catch (e) {
+    console.error(`Failed to save ${label} file:`, e);
+  }
+}
+
 function getBrandsStore() {
   try {
     if (fs.existsSync(BRANDS_FILE)) {
@@ -20,13 +39,7 @@ function getBrandsStore() {
 }
 
 function saveBrandsStore(data) {
-  try {
-    const dir = path.dirname(BRANDS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(BRANDS_FILE, JSON.stringify(data, null, 2), 'utf8');
-  } catch(e) {
-    console.error('Failed to save brands file:', e);
-  }
+  saveJsonSync(BRANDS_FILE, 'data/brands.json', data, 'brands');
 }
 
 function getTeamStore() {
@@ -39,13 +52,7 @@ function getTeamStore() {
 }
 
 function saveTeamStore(data) {
-  try {
-    const dir = path.dirname(TEAM_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(TEAM_FILE, JSON.stringify(data, null, 2), 'utf8');
-  } catch(e) {
-    console.error('Failed to save team file:', e);
-  }
+  saveJsonSync(TEAM_FILE, 'data/team.json', data, 'team');
 }
 
 function getDiskSettingsStore() {
@@ -58,13 +65,7 @@ function getDiskSettingsStore() {
 }
 
 function saveDiskSettingsStore(data) {
-  try {
-    const dir = path.dirname(SETTINGS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(SETTINGS_FILE, JSON.stringify(data, null, 2), 'utf8');
-  } catch(e) {
-    console.error('Failed to save settings file:', e);
-  }
+  saveJsonSync(SETTINGS_FILE, 'data/settings.json', data, 'settings');
 }
 
 exports.handler = async (event) => {

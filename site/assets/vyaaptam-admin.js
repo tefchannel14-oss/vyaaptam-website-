@@ -1474,10 +1474,24 @@ function updateBlogCoverThumbnail() {
   }
 }
 
+function syncImagePreview(inputId, url) {
+  const preview = document.getElementById(`preview-${inputId}`);
+  if (!preview) return;
+  const cleanUrl = (url || '').trim();
+  if (cleanUrl) {
+    preview.src = cleanUrl;
+    preview.classList.remove('opacity-40');
+  } else {
+    preview.src = '/img/brand-icon.png';
+    preview.classList.add('opacity-40');
+  }
+}
+
 async function uploadImageFromAdmin(event, targetInputId) {
   const file = event.target.files?.[0];
   if (!file) return;
 
+  const isTeamField = targetInputId === 'team-edit-image' || targetInputId === 'setting-about-founder-image';
   const inputEl = document.getElementById(targetInputId);
   const fileLabel = event.target.closest('label');
   const originalLabelHtml = fileLabel ? fileLabel.innerHTML : '';
@@ -1493,16 +1507,24 @@ async function uploadImageFromAdmin(event, targetInputId) {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${authToken}`
         },
-        body: JSON.stringify({ filename: file.name, dataUrl })
+        body: JSON.stringify({
+          filename: file.name,
+          dataUrl,
+          folder: isTeamField ? 'team' : 'uploads'
+        })
       });
 
       if (res.ok) {
         const data = await res.json();
         if (inputEl) {
           inputEl.value = data.url;
-          updateBlogCoverThumbnail();
+          syncImagePreview(targetInputId, data.url);
+          if (targetInputId === 'blog-edit-cover-image') {
+            updateBlogCoverThumbnail();
+          }
         }
-        alert('✅ Image uploaded successfully!\n\nPublic Image URL:\n' + data.url + '\n\nAutomatically assigned as Cover Image.');
+        const label = isTeamField ? 'Team photo' : 'Image';
+        alert(`✅ ${label} uploaded successfully!\n\nPublic Image URL:\n${data.url}\n\nClick Save to publish it live.`);
       } else {
         const err = await res.json();
         alert('Upload failed: ' + (err.error || 'Server error'));
@@ -1517,18 +1539,19 @@ async function uploadImageFromAdmin(event, targetInputId) {
   }
 }
 
-async function toggleMediaGallery(targetInputId) {
+async function toggleMediaGallery(targetInputId, forceShowAll = false) {
   const container = document.getElementById(`media-gallery-${targetInputId}`);
   const grid = document.getElementById(`media-gallery-grid-${targetInputId}`);
   if (!container || !grid) return;
 
-  if (!container.classList.contains('hidden')) {
+  if (!forceShowAll && !container.classList.contains('hidden')) {
     container.classList.add('hidden');
     return;
   }
 
+  const isTeamPicker = targetInputId === 'team-edit-image' || targetInputId === 'setting-about-founder-image';
   container.classList.remove('hidden');
-  grid.innerHTML = '<p class="col-span-full text-xs text-muted p-2">Loading brand gallery...</p>';
+  grid.innerHTML = `<p class="col-span-full text-xs text-muted p-2">Loading ${isTeamPicker ? 'team photos' : 'brand gallery'}...</p>`;
 
   try {
     const res = await fetch('/api/upload', {
@@ -1539,18 +1562,24 @@ async function toggleMediaGallery(targetInputId) {
       return;
     }
     const data = await res.json();
-    const images = data.images || [
-      { url: '/img/blog-agency.webp', name: 'Agency Strategy' },
-      { url: '/img/blog-seo.webp', name: 'SEO Checklist' },
-      { url: '/img/blog-legal.webp', name: 'Legal Guide' },
-      { url: '/img/about.webp', name: 'About Team' },
-      { url: '/img/hero.webp', name: 'Hero Workspace' },
-      { url: '/img/vyaaptam-logo.png', name: 'Brand Logo' }
+    const rawImages = data.images || [
+      { url: '/img/team/sanchit-khandelwal.webp', name: 'Founder Portrait', category: 'Team' },
+      { url: '/img/about.webp', name: 'About Team', category: 'General' },
+      { url: '/img/hero.webp', name: 'Hero Workspace', category: 'General' },
+      { url: '/img/blog-agency.webp', name: 'Agency Strategy', category: 'Marketing' },
+      { url: '/img/blog-seo.webp', name: 'SEO Checklist', category: 'SEO' },
+      { url: '/img/blog-legal.webp', name: 'Legal Guide', category: 'Legal' },
+      { url: '/img/vyaaptam-logo.png', name: 'Brand Logo', category: 'Branding' }
     ];
+
+    const isBlogAsset = (img) => ['Marketing', 'SEO', 'Legal', 'Branding'].includes(img.category) || /\/blog-|logo\.png$/i.test(img.url);
+    const images = (isTeamPicker && !forceShowAll)
+      ? rawImages.filter(img => img.category === 'Team' || img.category === 'Uploads' || !isBlogAsset(img))
+      : rawImages;
 
     const currentUrl = (document.getElementById(targetInputId)?.value || '').trim();
 
-    grid.innerHTML = images.map(img => {
+    let html = images.map(img => {
       const isSelected = currentUrl === img.url;
       return `
         <div onclick="selectGalleryImage('${img.url}', '${targetInputId}')" 
@@ -1560,6 +1589,17 @@ async function toggleMediaGallery(targetInputId) {
         </div>
       `;
     }).join('');
+
+    if (isTeamPicker) {
+      html += `
+        <div class="col-span-full flex items-center justify-between pt-2 text-[11px] text-muted border-t border-line/60 mt-1">
+          <span>Use <b>📁 Upload Photo</b> above to add new team portraits into Team Gallery.</span>
+          ${!forceShowAll ? `<button type="button" onclick="toggleMediaGallery('${targetInputId}', true)" class="text-brand font-semibold hover:underline shrink-0 ml-2">Show Blog Assets</button>` : ''}
+        </div>
+      `;
+    }
+
+    grid.innerHTML = html;
   } catch (err) {
     console.error('Failed to load gallery:', err);
     grid.innerHTML = '<p class="col-span-full text-xs text-red-500 p-2">Failed to load media gallery.</p>';
@@ -1570,7 +1610,10 @@ function selectGalleryImage(url, targetInputId) {
   const inputEl = document.getElementById(targetInputId);
   if (inputEl) {
     inputEl.value = url;
-    updateBlogCoverThumbnail();
+    syncImagePreview(targetInputId, url);
+    if (targetInputId === 'blog-edit-cover-image') {
+      updateBlogCoverThumbnail();
+    }
   }
   const container = document.getElementById(`media-gallery-${targetInputId}`);
   if (container) container.classList.add('hidden');
@@ -2087,6 +2130,7 @@ window.loadAdminServices = loadAdminServices;
 window.loadAdminBlogs = loadAdminBlogs;
 window.loadAdminSEO = loadAdminSEO;
 window.showToast = showToast;
+window.syncImagePreview = syncImagePreview;
 window.uploadImageFromAdmin = uploadImageFromAdmin;
 window.toggleMediaGallery = toggleMediaGallery;
 window.selectGalleryImage = selectGalleryImage;
@@ -2124,6 +2168,12 @@ async function loadAdminTeam() {
       const aboutInput = document.getElementById('setting-about-image');
       if (aboutInput && item.about_image) {
         aboutInput.value = item.about_image;
+        syncImagePreview('setting-about-image', item.about_image);
+      }
+      const founderInput = document.getElementById('setting-about-founder-image');
+      if (founderInput && item.about_founder_image) {
+        founderInput.value = item.about_founder_image;
+        syncImagePreview('setting-about-founder-image', item.about_founder_image);
       }
     }
   } catch (e) {}
@@ -2187,6 +2237,7 @@ function openTeamModal(id) {
       setVal('team-edit-initials', member.initials);
       setVal('team-edit-linkedin', member.linkedin);
       setVal('team-edit-image', member.image);
+      syncImagePreview('team-edit-image', member.image);
       setVal('team-edit-bio', member.bio);
       if (delBtn) delBtn.style.display = 'block';
     }
@@ -2198,6 +2249,7 @@ function openTeamModal(id) {
     setVal('team-edit-initials', '');
     setVal('team-edit-linkedin', '');
     setVal('team-edit-image', '');
+    syncImagePreview('team-edit-image', '');
     setVal('team-edit-bio', '');
     if (delBtn) delBtn.style.display = 'none';
   }
@@ -2312,7 +2364,9 @@ async function deleteCurrentTeamMember(optionalId) {
 async function saveAboutMedia() {
   const btn = document.getElementById('btn-save-about-media');
   const imgInput = document.getElementById('setting-about-image');
+  const founderInput = document.getElementById('setting-about-founder-image');
   const imageUrl = imgInput?.value.trim() || '/img/about.webp';
+  const founderImageUrl = founderInput?.value.trim() || '/img/team/sanchit-khandelwal.webp';
 
   const originalHtml = btn ? btn.innerHTML : '';
   if (btn) {
@@ -2327,7 +2381,7 @@ async function saveAboutMedia() {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${authToken}`
       },
-      body: JSON.stringify({ about_image: imageUrl })
+      body: JSON.stringify({ about_image: imageUrl, about_founder_image: founderImageUrl })
     });
 
     if (res.ok) {
@@ -2340,8 +2394,8 @@ async function saveAboutMedia() {
           btn.innerHTML = originalHtml;
         }, 2500);
       }
-      showToast('About workspace image updated!');
-      alert('✅ About page image successfully updated!');
+      showToast('About page photos updated!');
+      alert('✅ About page photos successfully updated!');
     } else {
       alert('Failed to save image.');
       if (btn) {

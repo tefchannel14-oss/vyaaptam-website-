@@ -15,7 +15,7 @@
     "role": "Sr. Full-Stack Developer",
     "bio": "Architect of fast, secure web portals, Node.js APIs, responsive Shopify stores, and modern React web applications.",
     "initials": "AA",
-    "image": "/img/about.webp",
+    "image": "",
     "linkedin": "https://www.linkedin.com/company/vyaaptam/",
     "is_founder": false
   },
@@ -25,7 +25,7 @@
     "role": "SEO & Performance Lead",
     "bio": "Specialized in data-driven technical SEO, local Google Maps ranking 3-packs, and organic traffic growth funnels.",
     "initials": "NP",
-    "image": "/img/blog-seo.webp",
+    "image": "",
     "linkedin": "https://www.linkedin.com/company/vyaaptam/",
     "is_founder": false
   },
@@ -35,7 +35,7 @@
     "role": "Senior Financial & Tax Consultant",
     "bio": "Expert in corporate compliance, GST/ITR statutory audits, MCA company incorporation, and financial advisory.",
     "initials": "SK",
-    "image": "/img/blog-legal.webp",
+    "image": "",
     "linkedin": "https://www.linkedin.com/company/vyaaptam/",
     "is_founder": false
   },
@@ -45,7 +45,7 @@
     "role": "Data Scientist & Media Buyer",
     "bio": "Meta & Google Ads performance specialist focused on high ROAS, conversion rate optimization, and analytics tracking.",
     "initials": "AK",
-    "image": "/img/blog-agency.webp",
+    "image": "",
     "linkedin": "https://www.linkedin.com/company/vyaaptam/",
     "is_founder": false
   }

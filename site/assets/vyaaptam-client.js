@@ -897,12 +897,19 @@ async function initDynamicSettingsSync() {
       existingBanner.remove();
     }
 
-    // 7. About page workspace image sync
+    // 7. About page workspace & founder image sync
     if (settings.about_image) {
       const aboutImg = document.getElementById('about-workspace-image') || document.querySelector('img[src*="about.webp"]');
       if (aboutImg) {
         aboutImg.src = settings.about_image;
         aboutImg.srcset = settings.about_image;
+      }
+    }
+    if (settings.about_founder_image) {
+      const founderImg = document.getElementById('about-founder-image');
+      if (founderImg) {
+        founderImg.src = settings.about_founder_image;
+        founderImg.srcset = settings.about_founder_image;
       }
     }
   } catch (err) {
@@ -947,10 +954,10 @@ async function initAboutTeamSection() {
     if (!team.length) {
       team = [
         { id: '1', name: 'Sanchit Khandelwal', role: 'Founder & Growth Strategist', initials: 'SK', bio: '8+ years in digital training & marketing. Trained 10,000+ professionals across India and built Vyaaptam to serve growing businesses.', image: '/img/team/sanchit-khandelwal.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
-        { id: '2', name: 'Aadil Ahmed', role: 'Sr. Full-Stack Developer', initials: 'AA', bio: 'Architect of high-performance web systems, custom apps, and secure e-commerce portals.', image: '/img/about.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
-        { id: '3', name: 'Nidhi Patel', role: 'SEO & Performance Lead', initials: 'NP', bio: 'Specialized in Google Maps ranking 3-packs, data-driven SEO, and organic traffic growth.', image: '/img/blog-seo.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
-        { id: '4', name: 'Surbhi Khandelwal', role: 'Senior Financial & Tax Consultant', initials: 'SK', bio: 'Expert in corporate compliance, GST/ITR statutory audits, and company incorporation.', image: '/img/blog-legal.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
-        { id: '5', name: 'Ajeet Kumar', role: 'Data Scientist & Media Buyer', initials: 'AK', bio: 'Meta & Google Ads performance specialist focused on high ROAS and conversion optimization.', image: '/img/blog-agency.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' }
+        { id: '2', name: 'Aadil Ahmed', role: 'Sr. Full-Stack Developer', initials: 'AA', bio: 'Architect of high-performance web systems, custom apps, and secure e-commerce portals.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
+        { id: '3', name: 'Nidhi Patel', role: 'SEO & Performance Lead', initials: 'NP', bio: 'Specialized in Google Maps ranking 3-packs, data-driven SEO, and organic traffic growth.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
+        { id: '4', name: 'Surbhi Khandelwal', role: 'Senior Financial & Tax Consultant', initials: 'SK', bio: 'Expert in corporate compliance, GST/ITR statutory audits, and company incorporation.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
+        { id: '5', name: 'Ajeet Kumar', role: 'Data Scientist & Media Buyer', initials: 'AK', bio: 'Meta & Google Ads performance specialist focused on high ROAS and conversion optimization.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' }
       ];
     }
 
@@ -982,15 +989,25 @@ async function initAboutTeamSection() {
 
         <!-- Back: Face Photo & Full Bio (Revealed on Tap) -->
         <div class="team-back hidden opacity-0 transition-all duration-500">
-          <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-sand/40 border border-line mb-4 shadow-md">
-            <img src="${m.image || '/img/hero.webp'}" alt="${m.name}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-105" onerror="this.src='/img/vyaaptam-logo.png'; this.className='w-full h-full object-contain p-6 bg-sand/30';"/>
-            <div class="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent flex items-end p-3.5">
-              <div>
-                <span class="block text-xs font-bold text-white">${m.name}</span>
-                <span class="block text-[11px] text-white/80">${m.role}</span>
+          ${m.image ? `
+            <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-sand/40 border border-line mb-4 shadow-md">
+              <img src="${m.image}" alt="${m.name}" class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105" onerror="this.src='/img/vyaaptam-logo.png'; this.className='w-full h-full object-contain p-6 bg-sand/30';"/>
+              <div class="absolute inset-0" style="display:flex;align-items:flex-end;padding:14px;background:linear-gradient(to top,rgba(27,21,51,0.88) 0%,rgba(27,21,51,0.3) 55%,transparent 100%);">
+                <div>
+                  <span class="block text-xs font-bold text-white">${m.name}</span>
+                  <span class="block text-[11px]" style="color:rgba(255,255,255,0.85);">${m.role}</span>
+                </div>
               </div>
             </div>
-          </div>
+          ` : `
+            <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-sand/40 border border-line mb-4">
+              <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-tr from-brand to-magenta text-lg font-bold text-white shadow-sm">${m.initials || 'VK'}</span>
+              <div class="min-w-0">
+                <span class="block text-sm font-bold text-ink truncate">${m.name}</span>
+                <span class="block text-xs font-semibold text-brand truncate">${m.role}</span>
+              </div>
+            </div>
+          `}
           <p class="text-xs text-ink/85 leading-relaxed bg-sand/30 p-3 rounded-xl border border-line/60">${m.bio || 'Core growth strategist driving business performance at Vyaaptam.'}</p>
           <div class="mt-4 pt-3 border-t border-line flex items-center justify-between">
             <a href="${m.linkedin || 'https://www.linkedin.com/company/vyaaptam/'}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-xs font-semibold text-violet hover:underline flex items-center gap-1">
