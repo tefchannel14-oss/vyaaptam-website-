@@ -953,7 +953,7 @@ async function initAboutTeamSection() {
 
     if (!team.length) {
       team = [
-        { id: '1', name: 'Sanchit Khandelwal', role: 'Founder & Growth Strategist', initials: 'SK', bio: '8+ years in digital training & marketing. Trained 10,000+ professionals across India and built Vyaaptam to serve growing businesses.', image: '/img/team/sanchit-khandelwal.webp', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
+        { id: '1', name: 'Sanchit Khandelwal', role: 'Founder & Growth Strategist', initials: 'SK', bio: '8+ years in digital training & marketing. Trained 10,000+ professionals across India and built Vyaaptam to serve growing businesses.', image: '/img/team/sanchit-khandelwal.webp?v=20261207', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
         { id: '2', name: 'Aadil Ahmed', role: 'Sr. Full-Stack Developer', initials: 'AA', bio: 'Architect of high-performance web systems, custom apps, and secure e-commerce portals.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
         { id: '3', name: 'Nidhi Patel', role: 'SEO & Performance Lead', initials: 'NP', bio: 'Specialized in Google Maps ranking 3-packs, data-driven SEO, and organic traffic growth.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
         { id: '4', name: 'Surbhi Khandelwal', role: 'Senior Financial & Tax Consultant', initials: 'SK', bio: 'Expert in corporate compliance, GST/ITR statutory audits, and company incorporation.', image: '', linkedin: 'https://www.linkedin.com/company/vyaaptam/' },
