@@ -9,6 +9,7 @@ const { getCorsHeaders, handlePreflight } = require('./_cors');
 const TEAM_FILE = path.join(__dirname, '../../site/data/team.json');
 const SETTINGS_FILE = path.join(__dirname, '../../site/data/settings.json');
 const BRANDS_FILE = path.join(__dirname, '../../site/data/brands.json');
+const TEAM_ROW_ID = '00000000-0000-0000-0000-000000000098';
 
 const DIST_ROOT = path.join(__dirname, '../../dist');
 
@@ -34,7 +35,7 @@ function getBrandsStore() {
     if (fs.existsSync(BRANDS_FILE)) {
       return JSON.parse(fs.readFileSync(BRANDS_FILE, 'utf8'));
     }
-  } catch(e) {}
+  } catch (e) { }
   return [];
 }
 
@@ -47,7 +48,7 @@ function getTeamStore() {
     if (fs.existsSync(TEAM_FILE)) {
       return JSON.parse(fs.readFileSync(TEAM_FILE, 'utf8'));
     }
-  } catch(e) {}
+  } catch (e) { }
   return [];
 }
 
@@ -55,12 +56,39 @@ function saveTeamStore(data) {
   saveJsonSync(TEAM_FILE, 'data/team.json', data, 'team');
 }
 
+async function loadTeamList(supabase) {
+  const diskTeam = getTeamStore();
+  if (supabase) {
+    try {
+      const { data } = await supabase.from('site_settings').select('announcement_text').eq('id', TEAM_ROW_ID).single();
+      if (data && data.announcement_text) {
+        const parsed = JSON.parse(data.announcement_text);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) { }
+  }
+  return diskTeam;
+}
+
+async function persistTeamList(supabase, team) {
+  saveTeamStore(team);
+  if (supabase) {
+    try {
+      await supabase.from('site_settings').upsert({
+        id: TEAM_ROW_ID,
+        agency_name: '__TEAM_CONFIG__',
+        announcement_text: JSON.stringify(team)
+      });
+    } catch (e) { }
+  }
+}
+
 function getDiskSettingsStore() {
   try {
     if (fs.existsSync(SETTINGS_FILE)) {
       return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
     }
-  } catch(e) {}
+  } catch (e) { }
   return null;
 }
 
@@ -166,15 +194,15 @@ exports.handler = async (event) => {
               try {
                 const parsedTrack = JSON.parse(trackData.announcement_text);
                 merged = mergeTrackingFields(merged, parsedTrack, { allowExplicitClear: true });
-              } catch (e) {}
+              } catch (e) { }
             }
-          } catch (e) {}
+          } catch (e) { }
         }
         return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ item: merged }) };
       }
 
       if (type === 'team') {
-        const team = getTeamStore();
+        const team = await loadTeamList(supabase);
         return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ items: team }) };
       }
 
@@ -261,19 +289,19 @@ exports.handler = async (event) => {
       }
 
       if (type === 'team') {
-        const team = getTeamStore();
+        const team = await loadTeamList(supabase);
         const newMember = {
           id: 'team-' + Date.now(),
           name: data.name || 'Team Member',
           role: data.role || 'Growth Strategist',
           bio: data.bio || '',
-          initials: data.initials || (data.name ? data.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase() : 'VM'),
+          initials: data.initials || (data.name ? data.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() : 'VM'),
           image: data.image || '',
           linkedin: data.linkedin || 'https://www.linkedin.com/company/vyaaptam/',
           is_founder: Boolean(data.is_founder)
         };
         team.push(newMember);
-        saveTeamStore(team);
+        await persistTeamList(supabase, team);
         return { statusCode: 201, headers: corsHeaders, body: JSON.stringify({ success: true, item: newMember }) };
       }
 
@@ -377,7 +405,7 @@ exports.handler = async (event) => {
           if (Object.keys(mainPayload).length > 0) {
             try {
               await supabase.from('site_settings').update(mainPayload).neq('id', TRACKING_ID);
-            } catch(e) {}
+            } catch (e) { }
           }
 
           if (trackingPayload) {
@@ -387,7 +415,7 @@ exports.handler = async (event) => {
                 agency_name: '__TRACKING_CONFIG__',
                 announcement_text: JSON.stringify(trackingPayload)
               });
-            } catch(e) {}
+            } catch (e) { }
           }
         }
 
@@ -403,11 +431,11 @@ exports.handler = async (event) => {
       }
 
       if (type === 'team') {
-        const team = getTeamStore();
-        const idx = team.findIndex(t => t.id === data.id);
+        const team = await loadTeamList(supabase);
+        const idx = team.findIndex(t => String(t.id) === String(data.id));
         if (idx !== -1) {
           team[idx] = { ...team[idx], ...data };
-          saveTeamStore(team);
+          await persistTeamList(supabase, team);
           return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, item: team[idx] }) };
         }
         return { statusCode: 404, headers: corsHeaders, body: JSON.stringify({ error: 'Team member not found.' }) };
@@ -444,9 +472,9 @@ exports.handler = async (event) => {
 
       if (type === 'team') {
         const targetId = id || (event.body ? (typeof event.body === 'string' ? JSON.parse(event.body).id : event.body.id) : null);
-        let team = getTeamStore();
+        let team = await loadTeamList(supabase);
         team = team.filter(t => String(t.id) !== String(targetId));
-        saveTeamStore(team);
+        await persistTeamList(supabase, team);
         return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, message: 'Team member removed.' }) };
       }
 

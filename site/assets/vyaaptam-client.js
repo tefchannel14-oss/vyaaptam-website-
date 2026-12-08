@@ -968,7 +968,7 @@ async function initAboutTeamSection() {
           <div>
             <div class="relative mb-6 flex items-center justify-between">
               <div class="relative">
-                <span class="grid size-20 place-items-center rounded-2xl bg-gradient-to-tr from-brand to-magenta text-2xl font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-105">
+                <span class="grid size-20 place-items-center rounded-2xl text-2xl font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-105" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">
                   ${m.initials || 'VK'}
                 </span>
                 <span class="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-emerald-500 text-white text-[10px] border-2 border-white shadow font-bold">✓</span>
@@ -1001,7 +1001,7 @@ async function initAboutTeamSection() {
             </div>
           ` : `
             <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-sand/40 border border-line mb-4">
-              <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-tr from-brand to-magenta text-lg font-bold text-white shadow-sm">${m.initials || 'VK'}</span>
+              <span class="grid size-14 shrink-0 place-items-center rounded-2xl text-lg font-bold text-white shadow-sm" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">${m.initials || 'VK'}</span>
               <div class="min-w-0">
                 <span class="block text-sm font-bold text-ink truncate">${m.name}</span>
                 <span class="block text-xs font-semibold text-brand truncate">${m.role}</span>

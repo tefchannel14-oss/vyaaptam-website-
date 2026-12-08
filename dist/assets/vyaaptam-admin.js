@@ -1487,6 +1487,74 @@ function syncImagePreview(inputId, url) {
   }
 }
 
+async function compressImageDataUrl(file, maxDim = 1000) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = (ev) => {
+      const dataUrl = ev.target.result;
+      if (!file.type || file.type === 'image/gif' || file.size <= 350 * 1024) {
+        return resolve({ filename: file.name, dataUrl });
+      }
+      const img = new Image();
+      img.onerror = () => resolve({ filename: file.name, dataUrl });
+      img.onload = () => {
+        const ratio = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+        const w = Math.max(1, Math.round((img.width || maxDim) * ratio));
+        const h = Math.max(1, Math.round((img.height || maxDim) * ratio));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const outUrl = canvas.toDataURL('image/webp', 0.86);
+        if (outUrl && outUrl.startsWith('data:image/webp')) {
+          const base = file.name.replace(/\.[^.]+$/, '');
+          resolve({ filename: `${base}.webp`, dataUrl: outUrl });
+        } else {
+          const jpgUrl = canvas.toDataURL('image/jpeg', 0.86);
+          const base = file.name.replace(/\.[^.]+$/, '');
+          resolve({ filename: `${base}.jpg`, dataUrl: jpgUrl });
+        }
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function autoSyncExistingTeamPhoto(imageUrl) {
+  const editId = document.getElementById('team-edit-id')?.value?.trim();
+  const statusEl = document.getElementById('team-upload-status');
+  if (editId && imageUrl) {
+    try {
+      const res = await fetch('/api/content?type=team', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ id: editId, image: imageUrl })
+      });
+      if (res.ok) {
+        const idx = adminTeamList.findIndex(m => String(m.id) === String(editId));
+        if (idx !== -1) adminTeamList[idx].image = imageUrl;
+        renderAdminTeam();
+        if (statusEl) {
+          statusEl.textContent = '✅ Photo uploaded & saved live on /about!';
+          statusEl.classList.remove('hidden');
+        }
+        return true;
+      }
+    } catch (e) {}
+  }
+  if (statusEl) {
+    statusEl.textContent = '✅ Photo uploaded — click Save Team Member below to publish.';
+    statusEl.classList.remove('hidden');
+  }
+  return false;
+}
+
 async function uploadImageFromAdmin(event, targetInputId) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -1498,44 +1566,45 @@ async function uploadImageFromAdmin(event, targetInputId) {
   if (fileLabel) fileLabel.innerHTML = `<span>⏳ Uploading...</span>`;
 
   try {
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const dataUrl = e.target.result;
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
-        },
-        body: JSON.stringify({
-          filename: file.name,
-          dataUrl,
-          folder: isTeamField ? 'team' : 'uploads'
-        })
-      });
+    const { filename, dataUrl } = await compressImageDataUrl(file);
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`
+      },
+      body: JSON.stringify({
+        filename,
+        dataUrl,
+        folder: isTeamField ? 'team' : 'uploads'
+      })
+    });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (inputEl) {
-          inputEl.value = data.url;
-          syncImagePreview(targetInputId, data.url);
-          if (targetInputId === 'blog-edit-cover-image') {
-            updateBlogCoverThumbnail();
-          }
+    if (res.ok) {
+      const data = await res.json();
+      if (inputEl) {
+        inputEl.value = data.url;
+        syncImagePreview(targetInputId, data.url);
+        if (targetInputId === 'blog-edit-cover-image') {
+          updateBlogCoverThumbnail();
         }
-        const label = isTeamField ? 'Team photo' : 'Image';
-        alert(`✅ ${label} uploaded successfully!\n\nPublic Image URL:\n${data.url}\n\nClick Save to publish it live.`);
-      } else {
-        const err = await res.json();
-        alert('Upload failed: ' + (err.error || 'Server error'));
       }
-      if (fileLabel) fileLabel.innerHTML = originalLabelHtml;
-    };
-    reader.readAsDataURL(file);
+      if (targetInputId === 'team-edit-image') {
+        const synced = await autoSyncExistingTeamPhoto(data.url);
+        showToast(synced ? 'Team photo uploaded & saved!' : 'Photo uploaded!');
+      } else {
+        const label = isTeamField ? 'Founder photo' : 'Image';
+        showToast(`${label} uploaded! Click Save to confirm.`);
+      }
+    } else {
+      const err = await res.json().catch(() => ({}));
+      alert('Upload failed: ' + (err.error || 'Server error'));
+    }
   } catch (err) {
-    console.error('File read error:', err);
+    console.error('File upload error:', err);
+    alert('Failed to upload image file.');
+  } finally {
     if (fileLabel) fileLabel.innerHTML = originalLabelHtml;
-    alert('Failed to read image file.');
   }
 }
 
@@ -1613,6 +1682,8 @@ function selectGalleryImage(url, targetInputId) {
     syncImagePreview(targetInputId, url);
     if (targetInputId === 'blog-edit-cover-image') {
       updateBlogCoverThumbnail();
+    } else if (targetInputId === 'team-edit-image') {
+      autoSyncExistingTeamPhoto(url);
     }
   }
   const container = document.getElementById(`media-gallery-${targetInputId}`);
@@ -2193,7 +2264,7 @@ function renderAdminTeam() {
       <div>
         <div class="flex items-center gap-3.5 mb-3.5">
           <div class="relative size-14 shrink-0 rounded-2xl overflow-hidden bg-sand border border-line">
-            ${m.image ? `<img src="${m.image}" alt="${m.name}" class="size-full object-cover"/>` : `<div class="size-full grid place-items-center bg-gradient-to-tr from-brand to-magenta text-white font-bold text-sm">${m.initials || 'VP'}</div>`}
+            ${m.image ? `<img src="${m.image}" alt="${m.name}" class="size-full object-cover"/>` : `<div class="size-full grid place-items-center font-bold text-sm" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">${m.initials || 'VP'}</div>`}
           </div>
           <div class="min-w-0">
             <h3 class="font-semibold text-sm text-ink truncate">${m.name}</h3>
@@ -2222,6 +2293,11 @@ function openTeamModal(id) {
   const delBtn = document.getElementById('team-delete-btn');
   if (!modal) return;
 
+  const statusEl = document.getElementById('team-upload-status');
+  if (statusEl) {
+    statusEl.textContent = '';
+    statusEl.classList.add('hidden');
+  }
   const setVal = (fid, val) => {
     const el = document.getElementById(fid);
     if (el) el.value = val || '';
