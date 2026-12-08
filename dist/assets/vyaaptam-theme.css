@@ -467,6 +467,25 @@ html.dark .team-card {
   border-color: #2b234d !important;
 }
 
+.team-card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(107, 54, 200, 0.38);
+  box-shadow: 0 22px 44px -18px rgba(27, 21, 51, 0.22);
+}
+
+html.dark .team-card:hover {
+  border-color: rgba(167, 139, 250, 0.45) !important;
+  box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.65) !important;
+}
+
+.team-card.team-cta-card {
+  background-color: #1b1533 !important;
+}
+
 html.dark .team-front,
 html.dark .team-back {
   color: #f5f3ff !important;

@@ -943,6 +943,15 @@ async function initAboutTeamSection() {
   const grid = document.getElementById('team-cards-grid');
   if (!grid) return;
 
+  const getPracticeTag = (role = '') => {
+    const r = role.toLowerCase();
+    if (r.includes('founder') || r.includes('growth')) return { label: 'Strategy & Growth', bg: 'rgba(107,54,200,0.12)', color: '#6b36c8' };
+    if (r.includes('developer') || r.includes('tech') || r.includes('engineer')) return { label: 'Web & App Engineering', bg: 'rgba(14,165,233,0.12)', color: '#0284c7' };
+    if (r.includes('seo')) return { label: 'Search & Organic', bg: 'rgba(16,185,129,0.12)', color: '#059669' };
+    if (r.includes('tax') || r.includes('financial') || r.includes('legal')) return { label: 'GST & Compliance', bg: 'rgba(239,122,45,0.14)', color: '#d96216' };
+    return { label: 'Performance & Data', bg: 'rgba(194,45,134,0.12)', color: '#c22d86' };
+  };
+
   try {
     const res = await fetch('/api/content?type=team');
     let team = [];
@@ -961,63 +970,72 @@ async function initAboutTeamSection() {
       ];
     }
 
-    grid.innerHTML = team.map(m => `
-      <li class="team-card group relative overflow-hidden rounded-3xl border border-line bg-white p-7 transition-all duration-500 hover:shadow-2xl hover:border-brand/40 cursor-pointer" onclick="toggleFaceReveal(this)" data-revealed="false">
-        <!-- Front: Initials & Hook -->
-        <div class="team-front flex flex-col justify-between transition-all duration-300">
-          <div>
-            <div class="relative mb-6 flex items-center justify-between">
-              <div class="relative">
-                <span class="grid size-20 place-items-center rounded-2xl text-2xl font-bold text-white shadow-md transition-transform duration-300 group-hover:scale-105" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">
-                  ${m.initials || 'VK'}
-                </span>
-                <span class="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-emerald-500 text-white text-[10px] border-2 border-white shadow font-bold">✓</span>
-              </div>
-              <span class="rounded-full px-3 py-1 text-xs font-semibold bg-sand text-ink border border-line group-hover:bg-brand group-hover:text-white transition-all flex items-center gap-1 shadow-sm">
-                <span>✨ Tap to Reveal Face</span>
-              </span>
-            </div>
-            <h3 class="text-xl font-bold text-ink">${m.name}</h3>
-            <p class="text-sm font-semibold text-brand mt-0.5">${m.role}</p>
-            <p class="text-xs text-muted mt-3 line-clamp-2 leading-relaxed">${m.bio || ''}</p>
+    const memberCardsHtml = team.map(m => {
+      const tag = getPracticeTag(m.role || '');
+      const initials = (m.initials || 'VK').toUpperCase();
+      const visualHeader = m.image ? `
+        <div class="relative w-full aspect-[4/3] overflow-hidden rounded-2xl bg-ink/5 border border-line/70">
+          <img src="${m.image}" alt="${m.name} — ${m.role}" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+          <div style="display:none;background:linear-gradient(135deg,#1b1533 0%,#2d1e59 55%,#431d4c 100%);" class="w-full h-full items-center justify-center flex-col gap-2">
+            <span class="grid size-16 place-items-center rounded-full text-xl font-bold text-white shadow-lg" style="background:linear-gradient(135deg,#6b36c8,#c22d86);border:2px solid rgba(255,255,255,0.25);">${initials}</span>
           </div>
-          <div class="mt-6 pt-4 border-t border-line/60 flex items-center justify-between text-xs text-muted">
-            <span class="font-medium">Vyaaptam Growth Team</span>
-            <span class="font-semibold text-brand flex items-center gap-1">View Face Photo ↗</span>
-          </div>
+          <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm" style="background:rgba(27,21,51,0.78);backdrop-filter:blur(6px);">
+            <span class="size-2 rounded-full" style="background:#34d399;"></span> ${tag.label}
+          </span>
         </div>
+      ` : `
+        <div class="relative w-full aspect-[4/3] overflow-hidden rounded-2xl border border-line/70 flex flex-col items-center justify-center p-5 text-center" style="background:radial-gradient(circle at 20% 20%, rgba(107,54,200,0.34), transparent 55%), radial-gradient(circle at 85% 80%, rgba(239,122,45,0.24), transparent 55%), linear-gradient(145deg,#1b1533 0%,#251c48 60%,#331b47 100%);">
+          <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider mb-3" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.88);border:1px solid rgba(255,255,255,0.15);">
+            <span class="size-2 rounded-full" style="background:#ef7a2d;"></span> ${tag.label}
+          </span>
+          <div class="relative grid size-16 place-items-center rounded-full text-2xl font-display font-bold text-white shadow-xl transition-transform duration-300 group-hover:scale-105" style="width:5rem;height:5rem;background:linear-gradient(135deg,#6b36c8 0%,#c22d86 60%,#ef7a2d 100%);border:3px solid rgba(255,255,255,0.22);">
+            ${initials}
+          </div>
+          <span class="mt-3 text-[11px] font-medium" style="color:rgba(255,255,255,0.68);">Vyaaptam Specialist Team</span>
+        </div>
+      `;
 
-        <!-- Back: Face Photo & Full Bio (Revealed on Tap) -->
-        <div class="team-back hidden opacity-0 transition-all duration-500">
-          ${m.image ? `
-            <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-sand/40 border border-line mb-4 shadow-md">
-              <img src="${m.image}" alt="${m.name}" class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105" onerror="this.src='/img/vyaaptam-logo.png'; this.className='w-full h-full object-contain p-6 bg-sand/30';"/>
-              <div class="absolute inset-0" style="display:flex;align-items:flex-end;padding:14px;background:linear-gradient(to top,rgba(27,21,51,0.88) 0%,rgba(27,21,51,0.3) 55%,transparent 100%);">
-                <div>
-                  <span class="block text-xs font-bold text-white">${m.name}</span>
-                  <span class="block text-[11px]" style="color:rgba(255,255,255,0.85);">${m.role}</span>
-                </div>
-              </div>
-            </div>
-          ` : `
-            <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-sand/40 border border-line mb-4">
-              <span class="grid size-14 shrink-0 place-items-center rounded-2xl text-lg font-bold text-white shadow-sm" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">${m.initials || 'VK'}</span>
+      return `
+        <li class="team-card group flex flex-col justify-between rounded-3xl border border-line bg-white p-5 transition-all duration-300 hover:shadow-xl">
+          <div>
+            ${visualHeader}
+            <div class="mt-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <span class="block text-sm font-bold text-ink truncate">${m.name}</span>
-                <span class="block text-xs font-semibold text-brand truncate">${m.role}</span>
+                <h3 class="text-lg font-bold text-ink truncate">${m.name}</h3>
+                <p class="text-xs font-semibold mt-0.5" style="color:${tag.color};">${m.role}</p>
               </div>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style="background:${tag.bg};color:${tag.color};">Verified</span>
             </div>
-          `}
-          <p class="text-xs text-ink/85 leading-relaxed bg-sand/30 p-3 rounded-xl border border-line/60">${m.bio || 'Core growth strategist driving business performance at Vyaaptam.'}</p>
-          <div class="mt-4 pt-3 border-t border-line flex items-center justify-between">
-            <a href="${m.linkedin || 'https://www.linkedin.com/company/vyaaptam/'}" target="_blank" rel="noreferrer" onclick="event.stopPropagation()" class="text-xs font-semibold text-violet hover:underline flex items-center gap-1">
+            <p class="mt-3 text-xs sm:text-[13px] text-muted leading-relaxed">${m.bio || 'Core growth strategist driving measurable client ROI at Vyaaptam.'}</p>
+          </div>
+
+          <div class="mt-5 pt-3.5 border-t border-line/70 flex items-center justify-between text-xs">
+            <span class="text-[11px] font-medium text-muted">Ahmedabad · Delhi · Amroha</span>
+            <a href="${m.linkedin || 'https://www.linkedin.com/company/vyaaptam/'}" target="_blank" rel="noreferrer" class="font-semibold text-brand hover:underline inline-flex items-center gap-1">
               LinkedIn ↗
             </a>
-            <button type="button" class="text-xs font-semibold text-muted hover:text-ink">✕ Flip back</button>
           </div>
+        </li>
+      `;
+    }).join('');
+
+    const balanceCardHtml = (team.length % 3 === 2) ? `
+      <li class="team-card team-cta-card group flex flex-col justify-between rounded-3xl p-6 text-paper shadow-lg transition-all duration-300" style="background:radial-gradient(circle at 85% 15%, rgba(239,122,45,0.28), transparent 50%), radial-gradient(circle at 15% 90%, rgba(194,45,134,0.28), transparent 55%), #1b1533; border: 1px solid rgba(255,255,255,0.12);">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider" style="background:rgba(255,255,255,0.12);color:#ef7a2d;">
+            One Integrated Pod
+          </span>
+          <h3 class="mt-4 font-display text-2xl font-bold text-white leading-snug">Want this entire growth squad working on your brand?</h3>
+          <p class="mt-3 text-xs sm:text-[13px] leading-relaxed" style="color:rgba(250,247,242,0.78);">Skip coordinating separate SEO agencies, web freelancers, paid media buyers, and CA/legal consultants. Work with one unified team across India.</p>
+        </div>
+        <div class="mt-6 flex flex-col gap-2.5 pt-4" style="border-top:1px solid rgba(255,255,255,0.14);">
+          <a href="/contact" class="btn-brand w-full py-2.5 text-center text-xs font-semibold">Book Free 30-Min Strategy Audit ↗</a>
+          <a href="/career" class="text-center text-xs font-semibold hover:underline" style="color:rgba(250,247,242,0.85);">Or join our team — view open roles →</a>
         </div>
       </li>
-    `).join('');
+    ` : '';
+
+    grid.innerHTML = memberCardsHtml + balanceCardHtml;
   } catch(e) {
     console.error('Error loading team:', e);
   }
