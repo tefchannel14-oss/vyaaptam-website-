@@ -2,17 +2,30 @@ const crypto = require('crypto');
 try { require('dotenv').config(); } catch (e) {}
 
 const {
+  TOKEN_TTL_SECONDS,
   isAuthorizedAdminEmail,
   getSessionSecret,
   timingSafeEqualStrings,
-  signAdminToken
+  signAdminToken,
+  revokeToken,
+  extractAdminToken,
+  verifyAdminRequest
 } = require('./_auth');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
-const { getSmtpFrom, createSmtpTransporter } = require('./_mailer');
+const { getSmtpFrom, createSmtpTransporter, escapeHtml } = require('./_mailer');
+const {
+  getClientIp,
+  isHttpsRequest,
+  buildAdminSessionCookie,
+  buildClearAdminCookie
+} = require('./_request');
+const { safeJsonParse } = require('./_sanitize');
 
-// In-Memory Storage for Rate Limiting & OTPs
+// Rate Limiting & OTP Stores
 const rateLimitStore = new Map(); // ip -> { count: number, resetAt: number }
+const emailFailLimitStore = new Map(); // email -> { count: number, resetAt: number }
 const otpSendLimitStore = new Map(); // ip -> { count: number, resetAt: number }
+const emailSendLimitStore = new Map(); // email -> { count: number, resetAt: number }
 const otpStore = new Map(); // email -> { otp: string, expiresAt: number, tries: number, lastSentAt: number }
 
 const MAX_ATTEMPTS = 5;
@@ -21,19 +34,18 @@ const LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes
 const OTP_EXPIRY_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 45 * 1000; // 45 seconds
 
-function getClientIp(event) {
-  const h = event.headers || {};
-  return (
-    h['x-forwarded-for']?.split(',')[0].trim() ||
-    h['client-ip'] ||
-    h['x-real-ip'] ||
-    event.ip ||
-    'unknown-ip'
-  );
+function pruneExpiredMap(store, now = Date.now()) {
+  if (store.size < 500) return;
+  for (const [k, v] of store.entries()) {
+    if ((v.resetAt && now > v.resetAt) || (v.expiresAt && now > v.expiresAt)) {
+      store.delete(k);
+    }
+  }
 }
 
 function checkRateLimit(store, key, maxCount) {
   const now = Date.now();
+  pruneExpiredMap(store, now);
   const record = store.get(key);
   if (!record) return { allowed: true, remaining: maxCount };
 
@@ -43,7 +55,7 @@ function checkRateLimit(store, key, maxCount) {
   }
 
   if (record.count >= maxCount) {
-    const minutesLeft = Math.ceil((record.resetAt - now) / 60000);
+    const minutesLeft = Math.max(1, Math.ceil((record.resetAt - now) / 60000));
     return { allowed: false, minutesLeft };
   }
 
@@ -52,6 +64,7 @@ function checkRateLimit(store, key, maxCount) {
 
 function recordAttempt(store, key, maxCount) {
   const now = Date.now();
+  pruneExpiredMap(store, now);
   const existing = store.get(key);
   const record = (!existing || now > existing.resetAt)
     ? { count: 0, resetAt: now + LOCKOUT_MS }
@@ -61,11 +74,29 @@ function recordAttempt(store, key, maxCount) {
   return Math.max(0, maxCount - record.count);
 }
 
-function clearRateLimit(ip) {
-  rateLimitStore.delete(ip);
+function clearRateLimits(ip, email) {
+  if (ip) {
+    rateLimitStore.delete(ip);
+    otpSendLimitStore.delete(ip);
+  }
+  if (email) {
+    emailFailLimitStore.delete(email);
+    emailSendLimitStore.delete(email);
+  }
+}
+
+function maskEmailAddress(email) {
+  const parts = String(email || '').split('@');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return '***';
+  return parts[0][0] + '***@' + parts[1];
 }
 
 function generateOtpEmailHtml(otp, clientIp, email) {
+  const safeOtp = escapeHtml(otp);
+  const safeEmail = escapeHtml(email);
+  const safeIp = escapeHtml(clientIp);
+  const safeTimestamp = escapeHtml(new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
+
   return `
   <!DOCTYPE html>
   <html>
@@ -82,16 +113,16 @@ function generateOtpEmailHtml(otp, clientIp, email) {
       <div style="padding: 32px 28px;">
         <h2 style="font-size: 18px; color: #1b1533; margin: 0 0 12px; font-weight: 700;">Admin Verification Code</h2>
         <p style="font-size: 14px; line-height: 1.6; color: #5d586c; margin: 0 0 24px;">
-          A login attempt for <strong>${email}</strong> was requested on Vyaaptam Admin Studio. Use the one-time code below to authenticate:
+          A login attempt for <strong>${safeEmail}</strong> was requested on Vyaaptam Admin Studio. Use the one-time code below to authenticate:
         </p>
         <div style="background: #faf8f5; border: 2px dashed #ef7a2d; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 24px;">
-          <span style="font-family: monospace; font-size: 38px; font-weight: 800; letter-spacing: 8px; color: #1b1533;">${otp}</span>
+          <span style="font-family: monospace; font-size: 38px; font-weight: 800; letter-spacing: 8px; color: #1b1533;">${safeOtp}</span>
           <p style="font-size: 12px; color: #7f7a8c; margin: 8px 0 0;">Valid for 10 minutes · Single use only</p>
         </div>
         <div style="border-top: 1px solid #f0ecdf; padding-top: 20px; font-size: 12px; color: #7f7a8c; line-height: 1.6;">
           <p style="margin: 0 0 6px;"><strong>Request Details:</strong></p>
-          <p style="margin: 0;">• Timestamp: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
-          <p style="margin: 0;">• Device IP: ${clientIp}</p>
+          <p style="margin: 0;">• Timestamp: ${safeTimestamp} IST</p>
+          <p style="margin: 0;">• Device IP: ${safeIp}</p>
           <p style="margin: 14px 0 0; color: #ef4444; font-weight: 600;">
             ⚠️ If you did not initiate this login, someone may know your password. Rotate your admin passcode immediately.
           </p>
@@ -107,38 +138,88 @@ function generateOtpEmailHtml(otp, clientIp, email) {
 }
 
 exports.handler = async (event) => {
-  const corsHeaders = getCorsHeaders(event, 'POST, OPTIONS');
+  const corsHeaders = {
+    ...getCorsHeaders(event, 'GET, POST, OPTIONS'),
+    'Cache-Control': 'no-store'
+  };
 
   if (event.httpMethod === 'OPTIONS') {
-    return handlePreflight(event, 'POST, OPTIONS');
+    return handlePreflight(event, 'GET, POST, OPTIONS');
+  }
+
+  // Session inspection endpoint (returns 200 with authenticated:false so unauth /admin load logs zero console errors)
+  if (event.httpMethod === 'GET') {
+    const auth = await verifyAdminRequest(event, null);
+    return {
+      statusCode: 200,
+      headers: corsHeaders,
+      body: JSON.stringify(
+        auth.authenticated
+          ? { authenticated: true, user: auth.user }
+          : { authenticated: false, user: null }
+      )
+    };
   }
 
   if (event.httpMethod !== 'POST') {
     return { statusCode: 405, headers: corsHeaders, body: JSON.stringify({ error: 'Method Not Allowed' }) };
   }
 
-  const clientIp = getClientIp(event);
-  const rateLimit = checkRateLimit(rateLimitStore, clientIp, MAX_ATTEMPTS);
-
-  if (!rateLimit.allowed) {
-    return {
-      statusCode: 429,
-      headers: corsHeaders,
-      body: JSON.stringify({
-        error: `Security Lockout Active: Too many failed login attempts. Please wait ${rateLimit.minutesLeft} minutes before trying again.`
-      })
-    };
-  }
-
   let body = {};
   try {
-    body = JSON.parse(event.body || '{}');
+    body = safeJsonParse(event.body || '{}');
   } catch (e) {
     return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Invalid JSON request payload' }) };
   }
 
-  const action = body.action; // 'send_otp' | 'forgot_password' | 'verify_otp'
-  const email = (body.email || '').trim().toLowerCase();
+  const action = body.action; // 'send_otp' | 'forgot_password' | 'verify_otp' | 'session' | 'logout'
+  const secureCookie = isHttpsRequest(event);
+
+  if (action === 'session') {
+    const auth = await verifyAdminRequest(event, null);
+    return {
+      statusCode: auth.authenticated ? 200 : 401,
+      headers: corsHeaders,
+      body: JSON.stringify(
+        auth.authenticated
+          ? { authenticated: true, user: auth.user }
+          : { authenticated: false }
+      )
+    };
+  }
+
+  if (action === 'logout') {
+    const existingToken = extractAdminToken(event);
+    if (existingToken) {
+      revokeToken(existingToken);
+    }
+    return {
+      statusCode: 200,
+      headers: {
+        ...corsHeaders,
+        'Set-Cookie': buildClearAdminCookie(secureCookie)
+      },
+      body: JSON.stringify({ success: true })
+    };
+  }
+
+  const clientIp = getClientIp(event);
+  const email = String(body.email || '').trim().toLowerCase();
+
+  // Enforce BOTH IP-level and email-level lockout against credential/OTP brute force
+  const ipRateLimit = checkRateLimit(rateLimitStore, clientIp, MAX_ATTEMPTS);
+  const emailRateLimit = email ? checkRateLimit(emailFailLimitStore, email, MAX_ATTEMPTS) : { allowed: true };
+
+  if (!ipRateLimit.allowed || !emailRateLimit.allowed) {
+    const waitMinutes = Math.max(ipRateLimit.minutesLeft || 1, emailRateLimit.minutesLeft || 1);
+    return {
+      statusCode: 429,
+      headers: corsHeaders,
+      body: JSON.stringify({
+        error: `Security Lockout Active: Too many failed login attempts. Please wait ${waitMinutes} minutes before trying again.`
+      })
+    };
+  }
 
   // Fail closed if server auth secrets are not configured
   if (!getSessionSecret()) {
@@ -146,7 +227,7 @@ exports.handler = async (event) => {
       statusCode: 500,
       headers: corsHeaders,
       body: JSON.stringify({
-        error: 'Server authentication configuration incomplete: SESSION_SECRET must be set in environment variables.'
+        error: 'Server authentication configuration is incomplete.'
       })
     };
   }
@@ -156,17 +237,7 @@ exports.handler = async (event) => {
   // --------------------------------------------------------------------------
   if (action === 'send_otp' || action === 'forgot_password') {
     const password = String(body.password || '');
-
-    if (!isAuthorizedAdminEmail(email)) {
-      const remaining = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
-      return {
-        statusCode: 401,
-        headers: corsHeaders,
-        body: JSON.stringify({
-          error: `Unauthorized email address. Access is restricted to authorized administrators. (${remaining} attempts remaining)`
-        })
-      };
-    }
+    const emailAuthorized = isAuthorizedAdminEmail(email);
 
     if (action === 'send_otp') {
       const configuredPasscode = process.env.ADMIN_PASSCODE || '';
@@ -175,31 +246,57 @@ exports.handler = async (event) => {
           statusCode: 500,
           headers: corsHeaders,
           body: JSON.stringify({
-            error: 'Server authentication configuration incomplete: ADMIN_PASSCODE must be set in environment variables.'
+            error: 'Server authentication configuration is incomplete.'
           })
         };
       }
 
-      if (!timingSafeEqualStrings(password, configuredPasscode)) {
-        const remaining = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
+      if (!emailAuthorized || !timingSafeEqualStrings(password, configuredPasscode)) {
+        const ipRem = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
+        if (email) recordAttempt(emailFailLimitStore, email, MAX_ATTEMPTS);
         return {
           statusCode: 401,
           headers: corsHeaders,
           body: JSON.stringify({
-            error: `Invalid admin credentials. Please verify your password. (${remaining} attempts remaining)`
+            error: `Invalid email or passcode. Please check your credentials. (${ipRem} attempts remaining)`
           })
         };
       }
     }
 
-    // Limit OTP generation frequency per IP to prevent inbox flooding
-    const sendLimit = checkRateLimit(otpSendLimitStore, clientIp, MAX_OTP_SENDS_PER_WINDOW);
-    if (!sendLimit.allowed) {
+    // Check IP + email OTP send caps to prevent inbox flooding & enumeration
+    const ipSendLimit = checkRateLimit(otpSendLimitStore, clientIp, MAX_OTP_SENDS_PER_WINDOW);
+    const emailSendLimit = email ? checkRateLimit(emailSendLimitStore, email, MAX_OTP_SENDS_PER_WINDOW) : { allowed: true };
+    if (!ipSendLimit.allowed || !emailSendLimit.allowed) {
+      const waitMinutes = Math.max(ipSendLimit.minutesLeft || 1, emailSendLimit.minutesLeft || 1);
       return {
         statusCode: 429,
         headers: corsHeaders,
         body: JSON.stringify({
-          error: `Too many verification code requests. Please wait ${sendLimit.minutesLeft} minutes before requesting another code.`
+          error: `Too many verification code requests. Please wait ${waitMinutes} minutes before requesting another code.`
+        })
+      };
+    }
+
+    if (action === 'forgot_password' && !emailAuthorized) {
+      // Prevent admin email enumeration while blocking unauthenticated email spam
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return {
+          statusCode: 400,
+          headers: corsHeaders,
+          body: JSON.stringify({ error: 'Please enter a valid email address.' })
+        };
+      }
+      recordAttempt(otpSendLimitStore, clientIp, MAX_OTP_SENDS_PER_WINDOW);
+      recordAttempt(emailSendLimitStore, email, MAX_OTP_SENDS_PER_WINDOW);
+      return {
+        statusCode: 200,
+        headers: corsHeaders,
+        body: JSON.stringify({
+          success: true,
+          message: `If this email is authorized, a verification code has been sent.`,
+          maskedEmail: maskEmailAddress(email),
+          emailSent: true
         })
       };
     }
@@ -223,12 +320,12 @@ exports.handler = async (event) => {
         statusCode: 500,
         headers: corsHeaders,
         body: JSON.stringify({
-          error: 'SMTP credentials missing. Configure SMTP_PASS in Hostinger Environment Variables to dispatch OTP emails.'
+          error: 'Email verification service is temporarily unavailable.'
         })
       };
     }
 
-    const otp = Math.floor(100000 + crypto.randomInt(0, 900000)).toString();
+    const otp = crypto.randomInt(100000, 1000000).toString();
     otpStore.set(email, {
       otp,
       expiresAt: now + OTP_EXPIRY_MS,
@@ -236,6 +333,7 @@ exports.handler = async (event) => {
       lastSentAt: now
     });
     recordAttempt(otpSendLimitStore, clientIp, MAX_OTP_SENDS_PER_WINDOW);
+    recordAttempt(emailSendLimitStore, email, MAX_OTP_SENDS_PER_WINDOW);
 
     const smtpFrom = getSmtpFrom();
     try {
@@ -252,20 +350,19 @@ exports.handler = async (event) => {
         statusCode: 500,
         headers: corsHeaders,
         body: JSON.stringify({
-          error: 'Failed to dispatch OTP email via Hostinger SMTP. Please verify SMTP_PASS in Hostinger.'
+          error: 'Failed to dispatch OTP email. Please try again shortly.'
         })
       };
     }
 
-    const parts = email.split('@');
-    const masked = parts[0][0] + '***@' + parts[1];
+    const masked = maskEmailAddress(email);
 
     return {
       statusCode: 200,
       headers: corsHeaders,
       body: JSON.stringify({
         success: true,
-        message: `Verification code sent from ${smtpFrom} to ${masked}`,
+        message: `Verification code sent to ${masked}`,
         maskedEmail: masked,
         emailSent: true
       })
@@ -276,18 +373,20 @@ exports.handler = async (event) => {
   // ACTION 2: VERIFY OTP
   // --------------------------------------------------------------------------
   if (action === 'verify_otp') {
+    const inputOtp = String(body.otp || '').trim();
+
     if (!isAuthorizedAdminEmail(email)) {
-      const remaining = recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
+      recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
+      if (email) recordAttempt(emailFailLimitStore, email, MAX_ATTEMPTS);
       return {
         statusCode: 401,
         headers: corsHeaders,
         body: JSON.stringify({
-          error: `Unauthorized email address. (${remaining} attempts remaining)`
+          error: 'Invalid or expired verification code.'
         })
       };
     }
 
-    const inputOtp = (body.otp || '').trim();
     const record = otpStore.get(email);
     const now = Date.now();
 
@@ -309,9 +408,10 @@ exports.handler = async (event) => {
     }
 
     record.tries += 1;
-    if (record.tries > 5) {
+    if (record.tries > MAX_ATTEMPTS) {
       otpStore.delete(email);
       recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
+      recordAttempt(emailFailLimitStore, email, MAX_ATTEMPTS);
       return {
         statusCode: 429,
         headers: corsHeaders,
@@ -319,9 +419,10 @@ exports.handler = async (event) => {
       };
     }
 
-    if (!inputOtp || !timingSafeEqualStrings(record.otp, inputOtp)) {
-      const remainingTries = 5 - record.tries;
+    if (!/^\d{6}$/.test(inputOtp) || !timingSafeEqualStrings(record.otp, inputOtp)) {
+      const remainingTries = Math.max(0, MAX_ATTEMPTS - record.tries);
       recordAttempt(rateLimitStore, clientIp, MAX_ATTEMPTS);
+      recordAttempt(emailFailLimitStore, email, MAX_ATTEMPTS);
       return {
         statusCode: 401,
         headers: corsHeaders,
@@ -331,20 +432,21 @@ exports.handler = async (event) => {
       };
     }
 
-    // Success! Clear OTP and Rate Limits and mint signed session token
+    // Success! Clear OTP and Rate Limits and mint signed session token + HttpOnly cookie
     otpStore.delete(email);
-    clearRateLimit(clientIp);
-    otpSendLimitStore.delete(clientIp);
+    clearRateLimits(clientIp, email);
 
     const displayName = email === 'hello@vyaaptam.com' ? 'Vyaaptam Agency Admin' : 'Admin';
     const token = signAdminToken({ email, name: displayName });
 
     return {
       statusCode: 200,
-      headers: corsHeaders,
+      headers: {
+        ...corsHeaders,
+        'Set-Cookie': buildAdminSessionCookie(token, TOKEN_TTL_SECONDS, secureCookie)
+      },
       body: JSON.stringify({
         success: true,
-        token,
         user: {
           email,
           role: 'admin',
@@ -357,6 +459,6 @@ exports.handler = async (event) => {
   return {
     statusCode: 400,
     headers: corsHeaders,
-    body: JSON.stringify({ error: 'Invalid action specified. Must be send_otp, forgot_password, or verify_otp.' })
+    body: JSON.stringify({ error: 'Invalid action specified.' })
   };
 };

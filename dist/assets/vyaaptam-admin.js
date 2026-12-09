@@ -10,8 +10,44 @@ let leadsList = [];
 let statsData = null;
 let currentFilter = 'all';
 let searchQuery = '';
-let authToken = localStorage.getItem('vyaaptam_admin_token') || '';
-let currentUser = JSON.parse(localStorage.getItem('vyaaptam_admin_user') || 'null');
+let authToken = '';
+let currentUser = null;
+
+// Purge any legacy client-side tokens so credentials are never left in localStorage
+try {
+  localStorage.removeItem('vyaaptam_admin_token');
+  localStorage.removeItem('vyaaptam_admin_passcode');
+} catch (e) {}
+
+function sanitizeAdminUrl(raw, fallback = '#') {
+  const val = String(raw || '').trim();
+  if (!val) return fallback;
+  if (val.startsWith('/') && !val.startsWith('//')) return val;
+  if (val.startsWith('#')) return val;
+  try {
+    const parsed = new URL(val, window.location.origin);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:' || parsed.protocol === 'tel:') {
+      return val;
+    }
+  } catch (e) {}
+  return fallback;
+}
+
+function safeJsIdArg(id) {
+  return String(id || '').replace(/[^a-zA-Z0-9._:/-]/g, '');
+}
+
+function adminFetch(url, options = {}) {
+  const headers = new Headers(options.headers || {});
+  if (authToken && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${authToken}`);
+  }
+  return fetch(url, {
+    ...options,
+    headers,
+    credentials: 'same-origin'
+  });
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initAuth();
@@ -22,22 +58,32 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ==========================================================================
    1. AUTHENTICATION & SESSION MANAGEMENT
    ========================================================================== */
-function initAuth() {
+async function initAuth() {
   const loginModal = document.getElementById('login-modal');
   const adminMain = document.getElementById('admin-content');
   const loginForm = document.getElementById('admin-login-form');
   const demoLoginBtn = document.getElementById('demo-login-btn');
   const logoutBtn = document.getElementById('logout-btn');
 
-  // Check existing session
-  if (authToken || currentUser) {
-    if (loginModal) loginModal.style.display = 'none';
-    if (adminMain) adminMain.style.display = 'flex';
-    refreshDashboard();
-  } else {
-    if (loginModal) loginModal.style.display = 'flex';
-    if (adminMain) adminMain.style.display = 'none';
-  }
+  // Deny by default until server verifies the HttpOnly session cookie
+  if (loginModal) loginModal.style.display = 'flex';
+  if (adminMain) adminMain.style.display = 'none';
+
+  try {
+    const sessionRes = await adminFetch('/api/auth-otp', { method: 'GET' });
+    if (sessionRes.ok) {
+      const sessionData = await sessionRes.json();
+      if (sessionData.authenticated && sessionData.user) {
+        currentUser = sessionData.user;
+        localStorage.setItem('vyaaptam_admin_user', JSON.stringify(currentUser));
+        if (loginModal) loginModal.style.display = 'none';
+        if (adminMain) adminMain.style.display = 'flex';
+        refreshDashboard();
+      }
+    } else {
+      localStorage.removeItem('vyaaptam_admin_user');
+    }
+  } catch (e) {}
 
   // Handle Step 1: Credentials Submission & Trigger 2FA OTP
   const otpForm = document.getElementById('admin-otp-form');
@@ -96,7 +142,7 @@ function initAuth() {
 
       forgotPassLink.textContent = 'Sending code...';
       try {
-        const res = await fetch('/api/auth-otp', {
+        const res = await adminFetch('/api/auth-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -110,7 +156,7 @@ function initAuth() {
           loginForm.classList.add('hidden');
           if (otpForm) otpForm.classList.remove('hidden');
           if (otpDestinationText) {
-            otpDestinationText.innerHTML = `Password recovery code sent to <strong class="text-brand">${data.maskedEmail || email}</strong> from <strong class="text-ink">hello@vyaaptam.com</strong>. Check your inbox.`;
+            otpDestinationText.innerHTML = `Password recovery code sent to <strong class="text-brand">${escapeHTML(data.maskedEmail || email)}</strong> from <strong class="text-ink">hello@vyaaptam.com</strong>. Check your inbox.`;
           }
           if (otpInput) {
             otpInput.value = '';
@@ -149,7 +195,7 @@ function initAuth() {
       currentAuthPassword = password;
 
       try {
-        const res = await fetch('/api/auth-otp', {
+        const res = await adminFetch('/api/auth-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -166,7 +212,7 @@ function initAuth() {
           loginForm.classList.add('hidden');
           if (otpForm) otpForm.classList.remove('hidden');
           if (otpDestinationText) {
-            otpDestinationText.innerHTML = `A 6-digit verification code has been sent to <strong class="text-brand">${data.maskedEmail || email}</strong> from <strong class="text-ink">hello@vyaaptam.com</strong>. Please check your email inbox.`;
+            otpDestinationText.innerHTML = `A 6-digit verification code has been sent to <strong class="text-brand">${escapeHTML(data.maskedEmail || email)}</strong> from <strong class="text-ink">hello@vyaaptam.com</strong>. Please check your email inbox.`;
           }
           if (otpInput) {
             otpInput.value = '';
@@ -206,7 +252,7 @@ function initAuth() {
       }
 
       try {
-        const res = await fetch('/api/auth-otp', {
+        const res = await adminFetch('/api/auth-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -219,9 +265,9 @@ function initAuth() {
         const data = await res.json();
 
         if (res.ok && data.success) {
-          authToken = data.token;
+          authToken = '';
           currentUser = data.user;
-          localStorage.setItem('vyaaptam_admin_token', authToken);
+          localStorage.removeItem('vyaaptam_admin_token');
           localStorage.setItem('vyaaptam_admin_user', JSON.stringify(currentUser));
 
           if (loginModal) loginModal.style.display = 'none';
@@ -266,7 +312,7 @@ function initAuth() {
       resendOtpBtn.textContent = 'Sending…';
 
       try {
-        const res = await fetch('/api/auth-otp', {
+        const res = await adminFetch('/api/auth-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -294,9 +340,16 @@ function initAuth() {
   }
 
 
-  // Logout
+  // Logout (server-side revocation + clear HttpOnly cookie)
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
+    logoutBtn.addEventListener('click', async () => {
+      try {
+        await adminFetch('/api/auth-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'logout' })
+        });
+      } catch (e) {}
       localStorage.removeItem('vyaaptam_admin_token');
       localStorage.removeItem('vyaaptam_admin_user');
       authToken = '';
@@ -408,9 +461,7 @@ function handleUnauthorizedSession(message = 'Session expired. Please sign in to
 async function refreshDashboard() {
   try {
     // 1. Fetch Stats
-    const statsRes = await fetch('/api/admin-stats', {
-      headers: { 'Authorization': `Bearer ${authToken}` }
-    });
+    const statsRes = await adminFetch('/api/admin-stats');
     if (statsRes.status === 401) {
       handleUnauthorizedSession();
       return;
@@ -422,9 +473,7 @@ async function refreshDashboard() {
     }
 
     // 2. Fetch All Leads
-    const leadsRes = await fetch('/api/admin-leads', {
-      headers: { 'Authorization': `Bearer ${authToken}` }
-    });
+    const leadsRes = await adminFetch('/api/admin-leads');
     if (leadsRes.status === 401) {
       handleUnauthorizedSession();
       return;
@@ -552,7 +601,7 @@ function renderRecentEnquiries(leads) {
   listEl.innerHTML = leads.map(l => {
     const badge = getStatusBadge(l.status);
     return `
-      <li class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-sand/30 px-2 rounded-xl transition" onclick="openLeadModal('${l.id}')">
+      <li class="flex items-center justify-between gap-4 py-3 cursor-pointer hover:bg-sand/30 px-2 rounded-xl transition" onclick="openLeadModal('${safeJsIdArg(l.id)}')">
         <div class="min-w-0">
           <p class="truncate font-semibold text-ink">${escapeHTML(l.name)} <span class="font-normal text-muted">· ${escapeHTML(l.company || 'Individual')}</span></p>
           <p class="truncate text-sm text-muted">${escapeHTML(l.service || 'General Enquiry')}</p>
@@ -851,12 +900,9 @@ async function updateLeadStatus(id, newStatus) {
 
 async function updateLeadDetails(id, newStatus, notes) {
   try {
-    const res = await fetch('/api/admin-leads', {
+    const res = await adminFetch('/api/admin-leads', {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, status: newStatus, notes })
     });
 
@@ -875,9 +921,8 @@ async function deleteLead(id) {
   if (!confirm('Are you sure you want to permanently delete this enquiry?')) return;
 
   try {
-    const res = await fetch(`/api/admin-leads?id=${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${authToken}` }
+    const res = await adminFetch(`/api/admin-leads?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE'
     });
 
     if (res.ok) {
@@ -1015,12 +1060,9 @@ function initCmsForms() {
       const method = id ? 'PATCH' : 'POST';
 
       try {
-        const res = await fetch('/api/content?type=services', {
+        const res = await adminFetch('/api/content?type=services', {
           method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${authToken}`
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         if (res.ok) {
@@ -1078,12 +1120,9 @@ function initCmsForms() {
       const method = id ? 'PATCH' : 'POST';
 
       try {
-        const res = await fetch('/api/content?type=blogs', {
+        const res = await adminFetch('/api/content?type=blogs', {
           method,
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${authToken}`
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
         if (res.ok) {
@@ -1209,7 +1248,7 @@ function renderAdminServices() {
           <a href="/services/${escapeHTML(s.slug)}" target="_blank" class="text-xs text-muted hover:text-ink font-semibold flex items-center gap-1">
             Live Page ↗
           </a>
-          <button type="button" onclick="openServiceModal('${s.id}')" class="btn-brand py-1.5 px-3 text-xs">
+          <button type="button" onclick="openServiceModal('${safeJsIdArg(s.id)}')" class="btn-brand py-1.5 px-3 text-xs">
             ✏️ Edit Service
           </button>
         </div>
@@ -1301,9 +1340,8 @@ async function deleteCurrentService() {
   if (!confirm('Are you sure you want to delete this service?')) return;
 
   try {
-    const res = await fetch(`/api/content?type=services&id=${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${authToken}` }
+    const res = await adminFetch(`/api/content?type=services&id=${encodeURIComponent(id)}`, {
+      method: 'DELETE'
     });
     if (res.ok) {
       showToast('Service deleted successfully.');
@@ -1364,7 +1402,7 @@ function renderAdminBlogs() {
         <a href="/blog/${escapeHTML(b.slug)}" target="_blank" class="btn-ghost py-2 px-3 text-xs">
           View ↗
         </a>
-        <button type="button" onclick="openBlogModal('${b.id}')" class="btn-brand py-2 px-4 text-xs">
+        <button type="button" onclick="openBlogModal('${safeJsIdArg(b.id)}')" class="btn-brand py-2 px-4 text-xs">
           ✏️ Edit Article
         </button>
       </div>
@@ -1528,12 +1566,9 @@ async function autoSyncExistingTeamPhoto(imageUrl) {
   const statusEl = document.getElementById('team-upload-status');
   if (editId && imageUrl) {
     try {
-      const res = await fetch('/api/content?type=team', {
+      const res = await adminFetch('/api/content?type=team', {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${authToken}`
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: editId, image: imageUrl })
       });
       if (res.ok) {
@@ -1567,12 +1602,9 @@ async function uploadImageFromAdmin(event, targetInputId) {
 
   try {
     const { filename, dataUrl } = await compressImageDataUrl(file);
-    const res = await fetch('/api/upload', {
+    const res = await adminFetch('/api/upload', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         filename,
         dataUrl,
@@ -1623,9 +1655,7 @@ async function toggleMediaGallery(targetInputId, forceShowAll = false) {
   grid.innerHTML = `<p class="col-span-full text-xs text-muted p-2">Loading ${isTeamPicker ? 'team photos' : 'brand gallery'}...</p>`;
 
   try {
-    const res = await fetch('/api/upload', {
-      headers: { 'Authorization': `Bearer ${authToken}` }
-    });
+    const res = await adminFetch('/api/upload');
     if (res.status === 401) {
       handleUnauthorizedSession();
       return;
@@ -1649,12 +1679,15 @@ async function toggleMediaGallery(targetInputId, forceShowAll = false) {
     const currentUrl = (document.getElementById(targetInputId)?.value || '').trim();
 
     let html = images.map(img => {
-      const isSelected = currentUrl === img.url;
+      const safeUrl = sanitizeAdminUrl(img.url, '');
+      if (!safeUrl) return '';
+      const isSelected = currentUrl === safeUrl;
+      const safeName = escapeHTML(img.name || '');
       return `
-        <div onclick="selectGalleryImage('${img.url}', '${targetInputId}')" 
+        <div onclick="selectGalleryImage('${escapeHTML(safeUrl)}', '${safeJsIdArg(targetInputId)}')" 
              class="group cursor-pointer p-1.5 rounded-xl border ${isSelected ? 'border-brand ring-2 ring-brand/30 bg-white' : 'border-line/70 hover:border-brand/60 bg-white'} transition-all text-center">
-          <img src="${img.url}" alt="${img.name}" class="w-full h-14 object-cover rounded-lg bg-sand/30 mb-1"/>
-          <p class="text-[10px] font-medium text-ink truncate">${img.name}</p>
+          <img src="${escapeHTML(safeUrl)}" alt="${safeName}" class="w-full h-14 object-cover rounded-lg bg-sand/30 mb-1"/>
+          <p class="text-[10px] font-medium text-ink truncate">${safeName}</p>
         </div>
       `;
     }).join('');
@@ -1663,7 +1696,7 @@ async function toggleMediaGallery(targetInputId, forceShowAll = false) {
       html += `
         <div class="col-span-full flex items-center justify-between pt-2 text-[11px] text-muted border-t border-line/60 mt-1">
           <span>Use <b>📁 Upload Photo</b> above to add new team portraits into Team Gallery.</span>
-          ${!forceShowAll ? `<button type="button" onclick="toggleMediaGallery('${targetInputId}', true)" class="text-brand font-semibold hover:underline shrink-0 ml-2">Show Blog Assets</button>` : ''}
+          ${!forceShowAll ? `<button type="button" onclick="toggleMediaGallery('${safeJsIdArg(targetInputId)}', true)" class="text-brand font-semibold hover:underline shrink-0 ml-2">Show Blog Assets</button>` : ''}
         </div>
       `;
     }
@@ -1775,30 +1808,37 @@ function updateBlogPreview() {
   }
 
   if (prevBody) {
-    let html = escapeHTML(content);
+    let html = escapeHTML(String(content || '').slice(0, 100000));
 
     // Headings
-    html = html.replace(/^### (.*$)/gim, '<h3 class="font-display text-xl font-semibold text-ink mt-6 mb-2">$1</h3>');
-    html = html.replace(/^## (.*$)/gim, '<h2 class="font-display text-2xl font-semibold text-ink mt-8 mb-3 pb-2 border-b border-line">$1</h2>');
+    html = html.replace(/^### ([^\n]+)$/gim, '<h3 class="font-display text-xl font-semibold text-ink mt-6 mb-2">$1</h3>');
+    html = html.replace(/^## ([^\n]+)$/gim, '<h2 class="font-display text-2xl font-semibold text-ink mt-8 mb-3 pb-2 border-b border-line">$1</h2>');
 
-    // Bold & Italic
-    html = html.replace(/\*\*(.*?)\*\*/gim, '<strong class="font-semibold text-ink">$1</strong>');
-    html = html.replace(/\*(.*?)\*/gim, '<em class="italic">$1</em>');
+    // Bold & Italic (non-backtracking negated character classes to prevent ReDoS)
+    html = html.replace(/\*\*([^*\n]{1,500})\*\*/g, '<strong class="font-semibold text-ink">$1</strong>');
+    html = html.replace(/\*([^*\n]{1,500})\*/g, '<em class="italic">$1</em>');
 
     // Tips and Callouts
-    html = html.replace(/^&gt; 💡 \*\*Tip:\*\* (.*$)/gim, '<div class="my-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">💡 <strong>Strategic Tip:</strong> $1</div>');
-    html = html.replace(/^&gt; (.*$)/gim, '<blockquote class="border-l-4 border-magenta pl-4 py-1 italic text-ink/80 my-4">$1</blockquote>');
+    html = html.replace(/^&gt; 💡 \*\*Tip:\*\* ([^\n]+)$/gim, '<div class="my-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">💡 <strong>Strategic Tip:</strong> $1</div>');
+    html = html.replace(/^&gt; ([^\n]+)$/gim, '<blockquote class="border-l-4 border-magenta pl-4 py-1 italic text-ink/80 my-4">$1</blockquote>');
 
     // Horizontal Rule
     html = html.replace(/^---$/gim, '<hr class="my-6 border-line"/>');
 
     // Lists
-    html = html.replace(/^\- (.*$)/gim, '<li class="flex items-start gap-2 mb-1.5"><span class="text-magenta font-bold shrink-0">•</span><span>$1</span></li>');
-    html = html.replace(/^\d+\. (.*$)/gim, '<li class="list-decimal ml-6 mb-1.5 text-ink">$1</li>');
+    html = html.replace(/^- ([^\n]+)$/gim, '<li class="flex items-start gap-2 mb-1.5"><span class="text-magenta font-bold shrink-0">•</span><span>$1</span></li>');
+    html = html.replace(/^\d+\. ([^\n]+)$/gim, '<li class="list-decimal ml-6 mb-1.5 text-ink">$1</li>');
 
-    // Links & Images
-    html = html.replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" target="_blank" class="text-violet font-semibold underline underline-offset-2 hover:text-ink">$1 ↗</a>');
-    html = html.replace(/!\[(.*?)\]\((.*?)\)/gim, '<div class="my-4 rounded-xl overflow-hidden border border-line"><img src="$2" alt="$1" class="w-full h-auto"/><p class="p-2 text-xs text-muted text-center italic bg-sand/30">$1</p></div>');
+    // Images & Links (validate protocols against javascript:/data: XSS + non-backtracking regex)
+    html = html.replace(/!\[([^\]\n]{0,300})\]\(([^)\s]{1,1000})\)/g, (_m, alt, rawUrl) => {
+      const safeSrc = escapeHTML(sanitizeAdminUrl(rawUrl.replace(/&amp;/g, '&'), ''));
+      if (!safeSrc) return '';
+      return `<div class="my-4 rounded-xl overflow-hidden border border-line"><img src="${safeSrc}" alt="${alt}" class="w-full h-auto"/><p class="p-2 text-xs text-muted text-center italic bg-sand/30">${alt}</p></div>`;
+    });
+    html = html.replace(/\[([^\]\n]{1,300})\]\(([^)\s]{1,1000})\)/g, (_m, text, rawUrl) => {
+      const safeHref = escapeHTML(sanitizeAdminUrl(rawUrl.replace(/&amp;/g, '&'), '#'));
+      return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="text-violet font-semibold underline underline-offset-2 hover:text-ink">${text} ↗</a>`;
+    });
 
     // Paragraphs
     const paragraphs = html.split(/\n{2,}/).map(p => {
@@ -1864,9 +1904,8 @@ async function deleteCurrentBlog() {
   if (!confirm('Are you sure you want to delete this article?')) return;
 
   try {
-    const res = await fetch(`/api/content?type=blogs&id=${id}`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${authToken}` }
+    const res = await adminFetch(`/api/content?type=blogs&id=${encodeURIComponent(id)}`, {
+      method: 'DELETE'
     });
     if (res.ok) {
       showToast('Article deleted successfully.');
@@ -1928,7 +1967,7 @@ function renderAdminSEO() {
           </p>
           <div class="space-y-1">
             <p class="text-xs text-[#202124] flex items-center gap-1 truncate font-mono">
-              https://vyaaptam.com<span class="text-muted">${p.route === '/' ? '' : p.route}</span>
+              https://vyaaptam.com<span class="text-muted">${p.route === '/' ? '' : escapeHTML(p.route)}</span>
             </p>
             <h4 id="serp-title-${routeSafe}" class="text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer truncate">
               ${titleVal || 'Page Title'}
@@ -1964,7 +2003,7 @@ function renderAdminSEO() {
         </div>
 
         <div class="pt-2 flex justify-end">
-          <button type="button" id="btn-save-seo-${routeSafe}" onclick="savePageSEO('${p.route}', '${routeSafe}')" class="btn-brand py-2.5 px-6 text-xs flex items-center gap-1.5 transition-all">
+          <button type="button" id="btn-save-seo-${routeSafe}" onclick="savePageSEO('${escapeHTML(p.route)}', '${routeSafe}')" class="btn-brand py-2.5 px-6 text-xs flex items-center gap-1.5 transition-all">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
             Save ${escapeHTML(p.page_name)} SEO
           </button>
@@ -2014,12 +2053,9 @@ async function savePageSEO(route, routeSafe) {
   };
 
   try {
-    const res = await fetch('/api/content?type=seo', {
+    const res = await adminFetch('/api/content?type=seo', {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
@@ -2135,12 +2171,9 @@ async function saveAdminSettings() {
   };
 
   try {
-    const res = await fetch('/api/content?type=settings', {
+    const res = await adminFetch('/api/content?type=settings', {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
@@ -2259,32 +2292,42 @@ function renderAdminTeam() {
     return;
   }
 
-  grid.innerHTML = adminTeamList.map(m => `
+  grid.innerHTML = adminTeamList.map(m => {
+    const safeName = escapeHTML(m.name);
+    const safeRole = escapeHTML(m.role);
+    const safeBio = escapeHTML(m.bio || 'No bio specified.');
+    const safeInitials = escapeHTML(m.initials || 'VP');
+    const safeImg = sanitizeAdminUrl(m.image, '');
+    const safeLinkedin = m.linkedin ? sanitizeAdminUrl(m.linkedin, '') : '';
+    const safeId = safeJsIdArg(m.id);
+
+    return `
     <div class="card p-5 flex flex-col justify-between border border-line hover:shadow-md transition">
       <div>
         <div class="flex items-center gap-3.5 mb-3.5">
           <div class="relative size-14 shrink-0 rounded-2xl overflow-hidden bg-sand border border-line">
-            ${m.image ? `<img src="${m.image}" alt="${m.name}" class="size-full object-cover"/>` : `<div class="size-full grid place-items-center font-bold text-sm" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">${m.initials || 'VP'}</div>`}
+            ${safeImg ? `<img src="${escapeHTML(safeImg)}" alt="${safeName}" class="size-full object-cover"/>` : `<div class="size-full grid place-items-center font-bold text-sm" style="background:linear-gradient(135deg,#6b36c8,#c22d86);color:#ffffff;">${safeInitials}</div>`}
           </div>
           <div class="min-w-0">
-            <h3 class="font-semibold text-sm text-ink truncate">${m.name}</h3>
-            <p class="text-xs text-brand font-medium truncate">${m.role}</p>
-            ${m.linkedin ? `<a href="${m.linkedin}" target="_blank" class="text-[11px] text-muted hover:text-ink transition inline-flex items-center gap-1 mt-0.5">LinkedIn ↗</a>` : ''}
+            <h3 class="font-semibold text-sm text-ink truncate">${safeName}</h3>
+            <p class="text-xs text-brand font-medium truncate">${safeRole}</p>
+            ${safeLinkedin ? `<a href="${escapeHTML(safeLinkedin)}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-muted hover:text-ink transition inline-flex items-center gap-1 mt-0.5">LinkedIn ↗</a>` : ''}
           </div>
         </div>
-        <p class="text-xs text-muted line-clamp-2 leading-relaxed mb-4">${m.bio || 'No bio specified.'}</p>
+        <p class="text-xs text-muted line-clamp-2 leading-relaxed mb-4">${safeBio}</p>
       </div>
 
       <div class="pt-3 border-t border-line flex items-center justify-between">
-        <button type="button" onclick="openTeamModal('${m.id}')" class="btn-ghost py-1.5 px-3 text-xs flex items-center gap-1 hover:bg-sand transition">
+        <button type="button" onclick="openTeamModal('${safeId}')" class="btn-ghost py-1.5 px-3 text-xs flex items-center gap-1 hover:bg-sand transition">
           ✏️ Edit Member
         </button>
-        <button type="button" onclick="deleteCurrentTeamMember('${m.id}')" class="text-xs text-red-600 hover:underline px-2 py-1">
+        <button type="button" onclick="deleteCurrentTeamMember('${safeId}')" class="text-xs text-red-600 hover:underline px-2 py-1">
           Delete
         </button>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function openTeamModal(id) {
@@ -2376,12 +2419,9 @@ async function saveTeamMember() {
   const method = id ? 'PATCH' : 'POST';
 
   try {
-    const res = await fetch('/api/content?type=team', {
+    const res = await adminFetch('/api/content?type=team', {
       method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
@@ -2414,12 +2454,9 @@ async function deleteCurrentTeamMember(optionalId) {
   if (!confirm(`Are you sure you want to delete ${memberName} from the team?`)) return;
 
   try {
-    const res = await fetch('/api/content?type=team', {
+    const res = await adminFetch(`/api/content?type=team&id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id })
     });
 
@@ -2451,12 +2488,9 @@ async function saveAboutMedia() {
   }
 
   try {
-    const res = await fetch('/api/content?type=settings', {
+    const res = await adminFetch('/api/content?type=settings', {
       method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ about_image: imageUrl, about_founder_image: founderImageUrl })
     });
 
@@ -2557,35 +2591,37 @@ function renderAdminBrands(brands) {
   container.innerHTML = brands.map(b => {
     const badgeCls = getBadgeColor(b.color);
     const isFeatured = b.show_in_transformations !== false;
+    const safeId = safeJsIdArg(b.id);
+    const safeUrl = sanitizeAdminUrl(b.url, '#');
     return `
       <div class="card p-5 bg-white border border-line shadow-sm hover:shadow-md transition flex flex-col justify-between group">
         <div>
           <div class="flex items-start justify-between gap-2 mb-3">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${badgeCls}">
-                ${b.color || 'brand'}
+                ${escapeHTML(b.color || 'brand')}
               </span>
               ${isFeatured ? `<span class="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">★ Featured Card</span>` : ''}
             </div>
             <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition">
-              <button type="button" onclick="openBrandModal('${b.id}')" class="p-1.5 rounded-lg hover:bg-sand text-xs text-muted hover:text-ink" title="Edit Project">
+              <button type="button" onclick="openBrandModal('${safeId}')" class="p-1.5 rounded-lg hover:bg-sand text-xs text-muted hover:text-ink" title="Edit Project">
                 ✏️
               </button>
-              <button type="button" onclick="deleteBrandById('${b.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-xs text-red-500 hover:text-red-700" title="Delete Project">
+              <button type="button" onclick="deleteBrandById('${safeId}')" class="p-1.5 rounded-lg hover:bg-red-50 text-xs text-red-500 hover:text-red-700" title="Delete Project">
                 🗑️
               </button>
             </div>
           </div>
-          <h4 class="font-display text-base font-bold text-ink">${b.name}</h4>
-          <p class="text-xs text-muted mt-0.5">${b.category}${b.badge_metric ? ` · <span class="text-emerald-700 font-semibold">${b.badge_metric}</span>` : ''}</p>
-          ${b.description ? `<p class="text-[11px] text-muted mt-2 line-clamp-2 leading-relaxed">${b.description}</p>` : ''}
-          <a href="${b.url || '#'}" target="_blank" rel="noopener noreferrer" class="mt-3 text-[11px] text-brand hover:underline block truncate">
-            🔗 ${b.url || 'No URL configured'}
+          <h4 class="font-display text-base font-bold text-ink">${escapeHTML(b.name)}</h4>
+          <p class="text-xs text-muted mt-0.5">${escapeHTML(b.category)}${b.badge_metric ? ` · <span class="text-emerald-700 font-semibold">${escapeHTML(b.badge_metric)}</span>` : ''}</p>
+          ${b.description ? `<p class="text-[11px] text-muted mt-2 line-clamp-2 leading-relaxed">${escapeHTML(b.description)}</p>` : ''}
+          <a href="${escapeHTML(safeUrl)}" target="_blank" rel="noopener noreferrer" class="mt-3 text-[11px] text-brand hover:underline block truncate">
+            🔗 ${escapeHTML(b.url || 'No URL configured')}
           </a>
         </div>
         <div class="mt-4 pt-3 border-t border-line flex items-center justify-between text-[11px] text-muted">
           <span>${isFeatured ? 'Live in Featured Transformations' : 'Logo Strip Only'}</span>
-          <button type="button" onclick="openBrandModal('${b.id}')" class="text-xs font-semibold text-ink hover:underline">
+          <button type="button" onclick="openBrandModal('${safeId}')" class="text-xs font-semibold text-ink hover:underline">
             Edit →
           </button>
         </div>
@@ -2708,12 +2744,9 @@ async function saveBrand(e) {
   }
 
   try {
-    const res = await fetch('/api/content?type=brands', {
+    const res = await adminFetch('/api/content?type=brands', {
       method: method,
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${authToken}`
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(brandData)
     });
 
@@ -2750,11 +2783,8 @@ async function deleteBrandById(brandId) {
   }
 
   try {
-    const res = await fetch(`/api/content?type=brands&id=${encodeURIComponent(brandId)}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${authToken}`
-      }
+    const res = await adminFetch(`/api/content?type=brands&id=${encodeURIComponent(brandId)}`, {
+      method: 'DELETE'
     });
 
     if (res.ok) {

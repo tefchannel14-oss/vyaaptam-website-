@@ -1,5 +1,6 @@
 // netlify/functions/_auth.js - Shared Cryptographic Admin Session Signer & Verifier
 const crypto = require('crypto');
+const { ADMIN_SESSION_COOKIE, parseCookies } = require('./_request');
 
 const DEFAULT_AUTHORIZED_EMAILS = [
   'hello@vyaaptam.com',
@@ -8,6 +9,25 @@ const DEFAULT_AUTHORIZED_EMAILS = [
 ];
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60; // 12 hours
+const revokedTokens = new Map(); // jti -> expiresAtMs
+
+function pruneRevokedTokens(now = Date.now()) {
+  if (revokedTokens.size < 200) return;
+  for (const [jti, expMs] of revokedTokens.entries()) {
+    if (now >= expMs) revokedTokens.delete(jti);
+  }
+}
+
+function isTokenRevoked(jti) {
+  if (!jti) return false;
+  const expMs = revokedTokens.get(jti);
+  if (!expMs) return false;
+  if (Date.now() >= expMs) {
+    revokedTokens.delete(jti);
+    return false;
+  }
+  return true;
+}
 
 function getAuthorizedAdminEmails() {
   const configured = (process.env.AUTHORIZED_ADMIN_EMAILS || '').trim();
@@ -49,6 +69,7 @@ function signAdminToken({ email, name }) {
 
   const now = Math.floor(Date.now() / 1000);
   const payload = {
+    jti: crypto.randomBytes(16).toString('hex'),
     sub: normalizedEmail,
     role: 'admin',
     name: name || (normalizedEmail === 'hello@vyaaptam.com' ? 'Vyaaptam Agency Admin' : 'Admin'),
@@ -101,9 +122,14 @@ function verifySignedToken(token) {
     if (payload.role !== 'admin' || !isAuthorizedAdminEmail(payload.sub)) {
       return { valid: false, reason: 'FORBIDDEN_CLAIMS' };
     }
+    if (payload.jti && isTokenRevoked(payload.jti)) {
+      return { valid: false, reason: 'TOKEN_REVOKED' };
+    }
 
     return {
       valid: true,
+      jti: payload.jti || null,
+      exp: payload.exp,
       user: {
         email: payload.sub,
         role: 'admin',
@@ -115,17 +141,35 @@ function verifySignedToken(token) {
   }
 }
 
-async function verifyAdminRequest(event, supabase = null) {
+function revokeToken(token) {
+  const check = verifySignedToken(token);
+  if (check.valid && check.jti) {
+    pruneRevokedTokens();
+    revokedTokens.set(check.jti, (check.exp || Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS) * 1000);
+    return true;
+  }
+  return false;
+}
+
+function extractAdminToken(event) {
   const headers = event?.headers || {};
   const authHeader = headers.authorization || headers.Authorization || '';
   const match = String(authHeader).match(/^Bearer\s+(.+)$/i);
-  const token = match ? match[1].trim() : '';
+  if (match && match[1]) {
+    return match[1].trim();
+  }
+  const cookies = parseCookies(event);
+  return cookies[ADMIN_SESSION_COOKIE] ? String(cookies[ADMIN_SESSION_COOKIE]).trim() : '';
+}
+
+async function verifyAdminRequest(event, supabase = null) {
+  const token = extractAdminToken(event);
 
   if (!token) {
     return {
       authenticated: false,
       statusCode: 401,
-      error: 'Unauthorized. Missing Bearer token.'
+      error: 'Unauthorized. Missing session token.'
     };
   }
 
@@ -165,11 +209,14 @@ async function verifyAdminRequest(event, supabase = null) {
 }
 
 module.exports = {
+  TOKEN_TTL_SECONDS,
   getAuthorizedAdminEmails,
   isAuthorizedAdminEmail,
   getSessionSecret,
   timingSafeEqualStrings,
   signAdminToken,
   verifySignedToken,
+  revokeToken,
+  extractAdminToken,
   verifyAdminRequest
 };

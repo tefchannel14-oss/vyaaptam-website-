@@ -93,7 +93,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 500,
       headers: corsHeaders,
-      body: JSON.stringify({ error: err.message || 'Failed to aggregate statistics.' })
+      body: JSON.stringify({ error: 'Failed to aggregate analytics statistics.' })
     };
   }
 };

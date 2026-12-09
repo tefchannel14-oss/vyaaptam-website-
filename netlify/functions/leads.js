@@ -1,21 +1,12 @@
 const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_supabase');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
 const { getSmtpFrom, createSmtpTransporter, escapeHtml, sanitizeHeaderText } = require('./_mailer');
+const { getClientIp } = require('./_request');
+const { safeJsonParse } = require('./_sanitize');
 
 const leadRateLimitStore = new Map();
 const MAX_LEAD_REQUESTS = 8;
 const LEAD_WINDOW_MS = 15 * 60 * 1000;
-
-function getClientIp(event) {
-  const h = event.headers || {};
-  return (
-    h['client-ip'] ||
-    h['x-forwarded-for']?.split(',')[0].trim() ||
-    h['x-real-ip'] ||
-    event.ip ||
-    'unknown-ip'
-  );
-}
 
 function checkLeadRateLimit(ip) {
   const now = Date.now();
@@ -165,12 +156,15 @@ exports.handler = async (event) => {
     const contentType = event.headers['content-type'] || '';
 
     if (contentType.includes('application/json')) {
-      data = JSON.parse(event.body || '{}');
+      data = safeJsonParse(event.body || '{}');
     } else {
-      // URL-encoded form data
+      // URL-encoded form data (block prototype-pollution keys)
       const params = new URLSearchParams(event.body || '');
-      data = {};
-      params.forEach((value, key) => { data[key] = value; });
+      data = Object.create(null);
+      params.forEach((value, key) => {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+        data[key] = value;
+      });
     }
 
     // 1. Honeypot Anti-Spam Check

@@ -29,6 +29,29 @@ document.addEventListener('DOMContentLoaded', () => {
   initFooterContrast();
 });
 
+function escapeClientHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeClientUrl(raw, fallback = '#') {
+  const val = String(raw || '').trim();
+  if (!val) return fallback;
+  if (val.startsWith('/') && !val.startsWith('//')) return val;
+  if (val.startsWith('#')) return val;
+  try {
+    const parsed = new URL(val, window.location.origin);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:' || parsed.protocol === 'tel:') {
+      return val;
+    }
+  } catch (e) {}
+  return fallback;
+}
+
 /* ==========================================================================
    0. IMAGE FALLBACK CONTROLLER (Ensures images load locally & in production)
    ========================================================================== */
@@ -886,7 +909,7 @@ async function initDynamicSettingsSync() {
         banner.id = 'vyaaptam-top-announcement';
         banner.style.cssText = 'width: 100%; background-color: #1b1533 !important; color: #ffffff !important; padding: 10px 16px; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; border-bottom: 1px solid #2d2252; position: relative; z-index: 40;';
         banner.innerHTML = `
-          <span style="color: #ffffff !important; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">${settings.announcement_text}</span>
+          <span style="color: #ffffff !important; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;">${escapeClientHtml(settings.announcement_text)}</span>
           <a href="/contact" style="color: #ef7a2d !important; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; margin-left: 6px; transition: color 0.2s;" onmouseover="this.style.color='#ffffff'" onmouseout="this.style.color='#ef7a2d'">
             Book Call ↗
           </a>
@@ -972,21 +995,27 @@ async function initAboutTeamSection() {
 
     const memberCardsHtml = team.map(m => {
       const tag = getPracticeTag(m.role || '');
-      const initials = (m.initials || 'VK').toUpperCase();
-      const visualHeader = m.image ? `
+      const initials = escapeClientHtml((m.initials || 'VK').toUpperCase());
+      const safeName = escapeClientHtml(m.name);
+      const safeRole = escapeClientHtml(m.role);
+      const safeBio = escapeClientHtml(m.bio || 'Core growth strategist driving measurable client ROI at Vyaaptam.');
+      const safeImg = sanitizeClientUrl(m.image, '');
+      const safeLinkedin = escapeClientHtml(sanitizeClientUrl(m.linkedin, 'https://www.linkedin.com/company/vyaaptam/'));
+
+      const visualHeader = safeImg ? `
         <div class="relative w-full aspect-[4/3] overflow-hidden rounded-2xl bg-ink/5 border border-line/70">
-          <img src="${m.image}" alt="${m.name} — ${m.role}" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+          <img src="${escapeClientHtml(safeImg)}" alt="${safeName} — ${safeRole}" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
           <div style="display:none;background:linear-gradient(135deg,#1b1533 0%,#2d1e59 55%,#431d4c 100%);" class="w-full h-full items-center justify-center flex-col gap-2">
             <span class="grid size-16 place-items-center rounded-full text-xl font-bold text-white shadow-lg" style="background:linear-gradient(135deg,#6b36c8,#c22d86);border:2px solid rgba(255,255,255,0.25);">${initials}</span>
           </div>
           <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm" style="background:rgba(27,21,51,0.78);backdrop-filter:blur(6px);">
-            <span class="size-2 rounded-full" style="background:#34d399;"></span> ${tag.label}
+            <span class="size-2 rounded-full" style="background:#34d399;"></span> ${escapeClientHtml(tag.label)}
           </span>
         </div>
       ` : `
         <div class="relative w-full aspect-[4/3] overflow-hidden rounded-2xl border border-line/70 flex flex-col items-center justify-center p-5 text-center" style="background:radial-gradient(circle at 20% 20%, rgba(107,54,200,0.34), transparent 55%), radial-gradient(circle at 85% 80%, rgba(239,122,45,0.24), transparent 55%), linear-gradient(145deg,#1b1533 0%,#251c48 60%,#331b47 100%);">
           <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider mb-3" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.88);border:1px solid rgba(255,255,255,0.15);">
-            <span class="size-2 rounded-full" style="background:#ef7a2d;"></span> ${tag.label}
+            <span class="size-2 rounded-full" style="background:#ef7a2d;"></span> ${escapeClientHtml(tag.label)}
           </span>
           <div class="relative grid size-16 place-items-center rounded-full text-2xl font-display font-bold text-white shadow-xl transition-transform duration-300 group-hover:scale-105" style="width:5rem;height:5rem;background:linear-gradient(135deg,#6b36c8 0%,#c22d86 60%,#ef7a2d 100%);border:3px solid rgba(255,255,255,0.22);">
             ${initials}
@@ -1001,17 +1030,17 @@ async function initAboutTeamSection() {
             ${visualHeader}
             <div class="mt-4 flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="text-lg font-bold text-ink truncate">${m.name}</h3>
-                <p class="text-xs font-semibold mt-0.5" style="color:${tag.color};">${m.role}</p>
+                <h3 class="text-lg font-bold text-ink truncate">${safeName}</h3>
+                <p class="text-xs font-semibold mt-0.5" style="color:${tag.color};">${safeRole}</p>
               </div>
               <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style="background:${tag.bg};color:${tag.color};">Verified</span>
             </div>
-            <p class="mt-3 text-xs sm:text-[13px] text-muted leading-relaxed">${m.bio || 'Core growth strategist driving measurable client ROI at Vyaaptam.'}</p>
+            <p class="mt-3 text-xs sm:text-[13px] text-muted leading-relaxed">${safeBio}</p>
           </div>
 
           <div class="mt-5 pt-3.5 border-t border-line/70 flex items-center justify-between text-xs">
             <span class="text-[11px] font-medium text-muted">Ahmedabad · Delhi · Amroha</span>
-            <a href="${m.linkedin || 'https://www.linkedin.com/company/vyaaptam/'}" target="_blank" rel="noreferrer" class="font-semibold text-brand hover:underline inline-flex items-center gap-1">
+            <a href="${safeLinkedin}" target="_blank" rel="noreferrer" class="font-semibold text-brand hover:underline inline-flex items-center gap-1">
               LinkedIn ↗
             </a>
           </div>
@@ -1340,32 +1369,37 @@ function activateAllowedTrackingScripts(s = {}, pageCategory = getPageCategory()
   const allowAnalytics = isAnalyticsConsentGranted();
   const allowMarketing = isMarketingConsentGranted();
 
+  const gtmId = /^GTM-[A-Z0-9]{4,16}$/i.test(String(s.gtm_id || '').trim()) ? String(s.gtm_id).trim() : '';
+  const ga4Id = /^G-[A-Z0-9]{4,20}$/i.test(String(s.ga4_id || '').trim()) ? String(s.ga4_id).trim() : '';
+  const fbPixelId = /^\d{6,20}$/.test(String(s.meta_pixel_id || '').trim()) ? String(s.meta_pixel_id).trim() : '';
+  const clarityId = /^[a-z0-9]{6,20}$/i.test(String(s.clarity_id || '').trim()) ? String(s.clarity_id).trim() : '';
+
   // 1. Google Tag Manager (GTM)
-  if (allowAnalytics && s.gtm_id && s.gtm_id.startsWith('GTM-') && !document.getElementById('gtm-script')) {
+  if (allowAnalytics && gtmId && !document.getElementById('gtm-script')) {
     const gtmScript = document.createElement('script');
     gtmScript.id = 'gtm-script';
     gtmScript.text = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${s.gtm_id}');`;
+})(window,document,'script','dataLayer','${gtmId}');`;
     document.head.appendChild(gtmScript);
   }
 
   // 2. Google Analytics 4 (GA4 - respects Consent Mode v2)
-  if (s.ga4_id && s.ga4_id.startsWith('G-') && !document.getElementById('ga4-script')) {
+  if (ga4Id && !document.getElementById('ga4-script')) {
     const gaScript = document.createElement('script');
     gaScript.id = 'ga4-script';
     gaScript.async = true;
-    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${s.ga4_id}`;
+    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`;
     document.head.appendChild(gaScript);
 
     window.gtag('js', new Date());
-    window.gtag('config', s.ga4_id, { send_page_view: true, page_category: pageCategory });
+    window.gtag('config', ga4Id, { send_page_view: true, page_category: pageCategory });
   }
 
   // 3. Meta (Facebook) Pixel
-  if (allowMarketing && s.meta_pixel_id && !document.getElementById('fb-pixel-script')) {
+  if (allowMarketing && fbPixelId && !document.getElementById('fb-pixel-script')) {
     const fbScript = document.createElement('script');
     fbScript.id = 'fb-pixel-script';
     fbScript.text = `!function(f,b,e,v,n,t,s)
@@ -1376,17 +1410,17 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '${s.meta_pixel_id}');
+fbq('init', '${fbPixelId}');
 fbq('track', 'PageView');`;
     document.head.appendChild(fbScript);
   }
 
   // 4. Microsoft Clarity (Heatmaps & Session Replays)
-  if (allowAnalytics && s.clarity_id && !document.getElementById('clarity-script')) {
+  if (allowAnalytics && clarityId && !document.getElementById('clarity-script')) {
     const cScript = document.createElement('script');
     cScript.id = 'clarity-script';
     cScript.type = 'text/javascript';
-    cScript.text = `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${s.clarity_id}");`;
+    cScript.text = `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${clarityId}");`;
     document.head.appendChild(cScript);
     if (typeof window.clarity === 'function') {
       window.clarity('consent', true);
@@ -1887,12 +1921,12 @@ async function initPortfolioBrandsSync() {
     if (grid) {
       grid.innerHTML = items.map(b => {
         const cls = getColorTokens(b.color);
-        const url = b.url || '#';
+        const url = sanitizeClientUrl(b.url, '#');
         const targetAttr = (url && url.startsWith('http')) ? 'target="_blank" rel="noopener noreferrer"' : '';
         return `
-          <a href="${url}" ${targetAttr} class="group card p-3.5 sm:p-4 bg-white border border-line rounded-2xl ${cls.border} hover:shadow-md transition text-center flex flex-col justify-center">
-            <span class="text-xs sm:text-sm font-bold text-ink ${cls.text} transition block truncate">${b.name}</span>
-            <span class="text-[10px] sm:text-[11px] text-muted block mt-0.5 truncate">${b.category || 'Growth Client'}</span>
+          <a href="${escapeClientHtml(url)}" ${targetAttr} class="group card p-3.5 sm:p-4 bg-white border border-line rounded-2xl ${cls.border} hover:shadow-md transition text-center flex flex-col justify-center">
+            <span class="text-xs sm:text-sm font-bold text-ink ${cls.text} transition block truncate">${escapeClientHtml(b.name)}</span>
+            <span class="text-[10px] sm:text-[11px] text-muted block mt-0.5 truncate">${escapeClientHtml(b.category || 'Growth Client')}</span>
           </a>
         `;
       }).join('');
@@ -1905,29 +1939,29 @@ async function initPortfolioBrandsSync() {
 
       caseGrid.innerHTML = featured.map(b => {
         const cls = getColorTokens(b.color);
-        const cat = b.filter_cat || 'web';
-        const url = b.url || '#';
-        const domain = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '') || b.name;
+        const cat = escapeClientHtml(b.filter_cat || 'web');
+        const url = sanitizeClientUrl(b.url, '#');
+        const domain = escapeClientHtml(url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '') || b.name);
         const targetAttr = (url && url.startsWith('http')) ? 'target="_blank" rel="noopener noreferrer"' : '';
-        const shouldHide = activeFilter !== 'all' && cat !== activeFilter;
-        const badgeMetric = b.badge_metric || b.category || 'Verified';
-        const desc = b.description || `Engineered custom growth architecture, digital positioning, and conversion infrastructure for ${b.name}.`;
-        const m1Val = b.metric1_value || 'Live';
-        const m1Lbl = b.metric1_label || 'Production Project';
-        const m2Val = b.metric2_value || '100%';
-        const m2Lbl = b.metric2_label || 'Verified Delivery';
-        const ctaLbl = b.cta_label || 'Explore Work →';
-        const ctaUrl = b.cta_url || '/services';
+        const shouldHide = activeFilter !== 'all' && (b.filter_cat || 'web') !== activeFilter;
+        const badgeMetric = escapeClientHtml(b.badge_metric || b.category || 'Verified');
+        const desc = escapeClientHtml(b.description || `Engineered custom growth architecture, digital positioning, and conversion infrastructure for ${b.name}.`);
+        const m1Val = escapeClientHtml(b.metric1_value || 'Live');
+        const m1Lbl = escapeClientHtml(b.metric1_label || 'Production Project');
+        const m2Val = escapeClientHtml(b.metric2_value || '100%');
+        const m2Lbl = escapeClientHtml(b.metric2_label || 'Verified Delivery');
+        const ctaLbl = escapeClientHtml(b.cta_label || 'Explore Work →');
+        const ctaUrl = escapeClientHtml(sanitizeClientUrl(b.cta_url, '/services'));
 
         return `
           <div class="portfolio-card card overflow-hidden border border-line bg-white flex flex-col justify-between group hover:shadow-2xl ${cls.border} transition-all duration-300" data-cat="${cat}" style="display:${shouldHide ? 'none' : 'flex'};">
             <div class="p-6 sm:p-7">
               <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="color:${cls.accent};background:${cls.tint};">${b.category || 'Growth Client'}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="color:${cls.accent};background:${cls.tint};">${escapeClientHtml(b.category || 'Growth Client')}</span>
                 <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md shrink-0">${badgeMetric}</span>
               </div>
               <h3 class="font-display text-xl font-bold text-ink transition flex items-center justify-between gap-2">
-                <span>${b.name}</span>
+                <span>${escapeClientHtml(b.name)}</span>
                 <span class="text-xs font-medium text-muted bg-sand px-2 py-0.5 rounded shrink-0">Verified</span>
               </h3>
               <p class="text-xs text-muted mt-2 leading-relaxed">${desc}</p>
@@ -1943,7 +1977,7 @@ async function initPortfolioBrandsSync() {
               </div>
             </div>
             <div class="bg-sand/40 p-4 border-t border-line flex items-center justify-between gap-2">
-              <a href="${url}" ${targetAttr} class="text-xs font-bold text-ink hover:underline flex items-center gap-1 truncate">🌐 ${domain} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a href="${escapeClientHtml(url)}" ${targetAttr} class="text-xs font-bold text-ink hover:underline flex items-center gap-1 truncate">🌐 ${domain} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
               <a href="${ctaUrl}" class="text-xs font-bold hover:underline shrink-0" style="color:${cls.accent};">${ctaLbl}</a>
             </div>
           </div>

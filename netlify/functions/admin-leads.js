@@ -1,6 +1,9 @@
 const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_supabase');
 const { verifyAdminRequest } = require('./_auth');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
+const { safeJsonParse, sanitizePostgrestSearch } = require('./_sanitize');
+
+const ALLOWED_LEAD_STATUSES = new Set(['new', 'contacted', 'proposal_sent', 'won', 'lost']);
 
 exports.handler = async (event) => {
   const corsHeaders = getCorsHeaders(event, 'GET, PATCH, DELETE, OPTIONS');
@@ -41,12 +44,13 @@ exports.handler = async (event) => {
       if (supabase) {
         let query = supabase.from('leads').select('*').order('created_at', { ascending: false });
 
-        if (status && status !== 'all') {
+        if (status && status !== 'all' && ALLOWED_LEAD_STATUSES.has(status)) {
           query = query.eq('status', status);
         }
 
-        if (search) {
-          query = query.or(`name.ilike.%${search}%,company.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%,service.ilike.%${search}%`);
+        const safeSearch = sanitizePostgrestSearch(search);
+        if (safeSearch) {
+          query = query.or(`name.ilike.%${safeSearch}%,company.ilike.%${safeSearch}%,email.ilike.%${safeSearch}%,phone.ilike.%${safeSearch}%,service.ilike.%${safeSearch}%`);
         }
 
         const { data: leads, error } = await query;
@@ -85,7 +89,7 @@ exports.handler = async (event) => {
     // PATCH: Update Status / Notes
     // -------------------------------------------------------------
     if (event.httpMethod === 'PATCH') {
-      const body = JSON.parse(event.body || '{}');
+      const body = safeJsonParse(event.body || '{}');
       const { id, status, notes } = body;
 
       if (!id) {
@@ -97,8 +101,17 @@ exports.handler = async (event) => {
       }
 
       const updates = {};
-      if (status !== undefined) updates.status = status;
-      if (notes !== undefined) updates.notes = notes;
+      if (status !== undefined) {
+        if (!ALLOWED_LEAD_STATUSES.has(String(status))) {
+          return {
+            statusCode: 400,
+            headers: corsHeaders,
+            body: JSON.stringify({ error: 'Invalid lead status value.' })
+          };
+        }
+        updates.status = String(status);
+      }
+      if (notes !== undefined) updates.notes = String(notes).slice(0, 5000);
       updates.updated_at = new Date().toISOString();
 
       if (supabase) {
@@ -198,7 +211,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 500,
       headers: corsHeaders,
-      body: JSON.stringify({ error: err.message || 'Internal server error.' })
+      body: JSON.stringify({ error: 'Internal server error processing leads request.' })
     };
   }
 };

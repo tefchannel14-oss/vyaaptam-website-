@@ -34,7 +34,24 @@ const SITE_DIR = fs.existsSync(path.join(__dirname, 'dist')) ? path.join(__dirna
 
 const RESOLVED_SITE_DIR = path.resolve(SITE_DIR) + path.sep;
 
+const CSP_DIRECTIVES = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://*.clarity.ms https://connect.facebook.net",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://stats.g.doubleclick.net https://*.doubleclick.net https://www.google.com https://*.clarity.ms https://c.clarity.ms https://www.facebook.com https://*.supabase.co",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "form-action 'self'"
+];
+if (process.env.NODE_ENV === 'production') {
+  CSP_DIRECTIVES.push('upgrade-insecure-requests');
+}
+
 const SECURITY_HEADERS = {
+  'Content-Security-Policy': CSP_DIRECTIVES.join('; '),
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -78,7 +95,7 @@ async function handleApi(req, res, handler) {
     receivedBytes += chunk.length;
     if (receivedBytes > maxBytes) {
       aborted = true;
-      res.writeHead(413, { 'Content-Type': 'application/json' });
+      res.writeHead(413, { ...SECURITY_HEADERS, 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Request payload exceeds maximum allowed size.' }));
       req.destroy();
       return;
@@ -106,7 +123,7 @@ async function handleApi(req, res, handler) {
     } catch (err) {
       console.error('API Error:', err);
       res.writeHead(500, { ...SECURITY_HEADERS, 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: err.message }));
+      res.end(JSON.stringify({ error: 'Internal server error.' }));
     }
   });
 }
@@ -430,6 +447,7 @@ const server = http.createServer((req, res) => {
       // Fallback for any missing legacy JS module chunk
       if (pathname.startsWith('/assets/') && pathname.endsWith('.js')) {
         res.writeHead(200, {
+          ...SECURITY_HEADERS,
           'Content-Type': 'application/javascript; charset=utf-8',
           'Cache-Control': 'no-cache'
         });
@@ -459,11 +477,13 @@ const server = http.createServer((req, res) => {
     if (ext === '.html') {
       fs.readFile(filePath, 'utf8', async (readErr, html) => {
         if (readErr) {
-          res.writeHead(500, { 'Content-Type': 'text/plain' });
+          res.writeHead(500, { ...SECURITY_HEADERS, 'Content-Type': 'text/plain' });
           return res.end('Internal Server Error');
         }
         const isPublic = !String(pathname || '').toLowerCase().includes('admin');
-        const extraHeaders = isPublic ? { 'Link': AGENT_LINK_HEADER, 'Vary': 'Accept' } : {};
+        const extraHeaders = isPublic
+          ? { 'Link': AGENT_LINK_HEADER, 'Vary': 'Accept' }
+          : { 'Cache-Control': 'no-store' };
 
         if (wantsMarkdown(req, pathname)) {
           const md = htmlToAgentMarkdown(html, pathname);
@@ -472,7 +492,7 @@ const server = http.createServer((req, res) => {
             ...extraHeaders,
             'Content-Type': 'text/markdown; charset=utf-8',
             'Content-Length': Buffer.byteLength(md, 'utf8'),
-            'Cache-Control': 'no-cache'
+            'Cache-Control': isPublic ? 'no-cache' : 'no-store'
           });
           if (req.method === 'HEAD') return res.end();
           return res.end(md);
@@ -486,7 +506,7 @@ const server = http.createServer((req, res) => {
             ...extraHeaders,
             'Content-Type': contentType,
             'Content-Length': Buffer.byteLength(finalHtml, 'utf8'),
-            'Cache-Control': 'no-cache'
+            'Cache-Control': isPublic ? 'no-cache' : 'no-store'
           });
           if (req.method === 'HEAD') return res.end();
           return res.end(finalHtml);
@@ -496,7 +516,7 @@ const server = http.createServer((req, res) => {
             ...extraHeaders,
             'Content-Type': contentType,
             'Content-Length': Buffer.byteLength(html, 'utf8'),
-            'Cache-Control': 'no-cache'
+            'Cache-Control': isPublic ? 'no-cache' : 'no-store'
           });
           if (req.method === 'HEAD') return res.end();
           return res.end(html);

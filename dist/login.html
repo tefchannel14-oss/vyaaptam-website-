@@ -60,20 +60,12 @@
         <p class="mt-2 text-sm text-muted">View live analytics, active sprint deliverables, and campaign reports.</p>
       </div>
 
-      <form class="space-y-5" onsubmit="event.preventDefault(); window.location.href='/admin';">
-        <div>
-          <label for="login-email" class="form-label block text-sm font-semibold mb-1.5">Business Email</label>
-          <input id="login-email" type="email" required placeholder="you@company.com" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
+      <div class="space-y-4">
+        <div class="p-4 rounded-2xl bg-sand/40 border border-line text-sm text-ink/80 leading-relaxed">
+          All portal &amp; Admin Studio sessions are protected by server-side passcode verification and 2FA email OTP.
         </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="login-password" class="form-label block text-sm font-semibold">Password</label>
-            <a href="/contact" class="text-xs text-brand hover:underline font-medium">Forgot password?</a>
-          </div>
-          <input id="login-password" type="password" required placeholder="••••••••" class="form-input w-full p-3 rounded-xl border border-line focus:outline-none focus:border-brand"/>
-        </div>
-        <button type="submit" class="btn-brand w-full py-3.5 text-base font-semibold rounded-xl">Sign in to Dashboard</button>
-      </form>
+        <a href="/admin" class="btn-brand w-full py-3.5 text-base font-semibold rounded-xl text-center block">Continue to Secure 2FA Portal →</a>
+      </div>
 
       <div class="mt-8 pt-6 border-t border-line text-center text-sm text-muted">
         <p>Don't have an account yet? <a href="/register" class="text-brand font-semibold hover:underline">Register for onboarding</a></p>

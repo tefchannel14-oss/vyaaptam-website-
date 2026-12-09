@@ -34,10 +34,9 @@ function getCorsHeaders(event, allowedMethods = 'GET, POST, OPTIONS') {
     'Vary': 'Origin'
   };
 
-  if (!origin) {
-    cors['Access-Control-Allow-Origin'] = 'https://vyaaptam.com';
-  } else if (allowed.has(origin)) {
+  if (origin && allowed.has(origin)) {
     cors['Access-Control-Allow-Origin'] = origin;
+    cors['Access-Control-Allow-Credentials'] = 'true';
   }
 
   return cors;
