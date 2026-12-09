@@ -2556,30 +2556,35 @@ function renderAdminBrands(brands) {
 
   container.innerHTML = brands.map(b => {
     const badgeCls = getBadgeColor(b.color);
+    const isFeatured = b.show_in_transformations !== false;
     return `
       <div class="card p-5 bg-white border border-line shadow-sm hover:shadow-md transition flex flex-col justify-between group">
         <div>
           <div class="flex items-start justify-between gap-2 mb-3">
-            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${badgeCls}">
-              ${b.color || 'brand'}
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${badgeCls}">
+                ${b.color || 'brand'}
+              </span>
+              ${isFeatured ? `<span class="rounded-full px-2 py-0.5 text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">★ Featured Card</span>` : ''}
+            </div>
             <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition">
-              <button type="button" onclick="openBrandModal('${b.id}')" class="p-1.5 rounded-lg hover:bg-sand text-xs text-muted hover:text-ink" title="Edit Brand">
+              <button type="button" onclick="openBrandModal('${b.id}')" class="p-1.5 rounded-lg hover:bg-sand text-xs text-muted hover:text-ink" title="Edit Project">
                 ✏️
               </button>
-              <button type="button" onclick="deleteBrandById('${b.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-xs text-red-500 hover:text-red-700" title="Delete Brand">
+              <button type="button" onclick="deleteBrandById('${b.id}')" class="p-1.5 rounded-lg hover:bg-red-50 text-xs text-red-500 hover:text-red-700" title="Delete Project">
                 🗑️
               </button>
             </div>
           </div>
           <h4 class="font-display text-base font-bold text-ink">${b.name}</h4>
-          <p class="text-xs text-muted mt-0.5">${b.category}</p>
+          <p class="text-xs text-muted mt-0.5">${b.category}${b.badge_metric ? ` · <span class="text-emerald-700 font-semibold">${b.badge_metric}</span>` : ''}</p>
+          ${b.description ? `<p class="text-[11px] text-muted mt-2 line-clamp-2 leading-relaxed">${b.description}</p>` : ''}
           <a href="${b.url || '#'}" target="_blank" rel="noopener noreferrer" class="mt-3 text-[11px] text-brand hover:underline block truncate">
             🔗 ${b.url || 'No URL configured'}
           </a>
         </div>
         <div class="mt-4 pt-3 border-t border-line flex items-center justify-between text-[11px] text-muted">
-          <span>Live on /portfolio</span>
+          <span>${isFeatured ? 'Live in Featured Transformations' : 'Logo Strip Only'}</span>
           <button type="button" onclick="openBrandModal('${b.id}')" class="text-xs font-semibold text-ink hover:underline">
             Edit →
           </button>
@@ -2597,6 +2602,16 @@ function openBrandModal(brandId) {
   const catInput = document.getElementById('brand-category');
   const urlInput = document.getElementById('brand-url');
   const colorInput = document.getElementById('brand-color');
+  const showInput = document.getElementById('brand-show-transformations');
+  const filterCatInput = document.getElementById('brand-filter-cat');
+  const badgeMetricInput = document.getElementById('brand-badge-metric');
+  const descInput = document.getElementById('brand-description');
+  const m1ValInput = document.getElementById('brand-m1-val');
+  const m1LblInput = document.getElementById('brand-m1-lbl');
+  const m2ValInput = document.getElementById('brand-m2-val');
+  const m2LblInput = document.getElementById('brand-m2-lbl');
+  const ctaLabelInput = document.getElementById('brand-cta-label');
+  const ctaUrlInput = document.getElementById('brand-cta-url');
   const deleteBtn = document.getElementById('brand-delete-btn');
 
   if (!modal) return;
@@ -2604,20 +2619,40 @@ function openBrandModal(brandId) {
   if (brandId) {
     const brand = adminBrandsList.find(b => String(b.id) === String(brandId));
     if (!brand) return;
-    if (title) title.textContent = 'Edit Portfolio Brand';
+    if (title) title.textContent = 'Edit Portfolio Project';
     if (idInput) idInput.value = brand.id;
     if (nameInput) nameInput.value = brand.name || '';
     if (catInput) catInput.value = brand.category || '';
     if (urlInput) urlInput.value = brand.url || '';
     if (colorInput) colorInput.value = brand.color || 'brand';
+    if (showInput) showInput.checked = brand.show_in_transformations !== false;
+    if (filterCatInput) filterCatInput.value = brand.filter_cat || 'web';
+    if (badgeMetricInput) badgeMetricInput.value = brand.badge_metric || '';
+    if (descInput) descInput.value = brand.description || '';
+    if (m1ValInput) m1ValInput.value = brand.metric1_value || '';
+    if (m1LblInput) m1LblInput.value = brand.metric1_label || '';
+    if (m2ValInput) m2ValInput.value = brand.metric2_value || '';
+    if (m2LblInput) m2LblInput.value = brand.metric2_label || '';
+    if (ctaLabelInput) ctaLabelInput.value = brand.cta_label || '';
+    if (ctaUrlInput) ctaUrlInput.value = brand.cta_url || '/services/custom-web-development';
     if (deleteBtn) deleteBtn.style.display = 'block';
   } else {
-    if (title) title.textContent = 'Add Portfolio Brand';
+    if (title) title.textContent = 'Add Portfolio Project';
     if (idInput) idInput.value = '';
     if (nameInput) nameInput.value = '';
     if (catInput) catInput.value = '';
     if (urlInput) urlInput.value = '';
     if (colorInput) colorInput.value = 'brand';
+    if (showInput) showInput.checked = true;
+    if (filterCatInput) filterCatInput.value = 'web';
+    if (badgeMetricInput) badgeMetricInput.value = '';
+    if (descInput) descInput.value = '';
+    if (m1ValInput) m1ValInput.value = 'Live';
+    if (m1LblInput) m1LblInput.value = 'Production Site';
+    if (m2ValInput) m2ValInput.value = '100%';
+    if (m2LblInput) m2LblInput.value = 'Custom Growth Build';
+    if (ctaLabelInput) ctaLabelInput.value = 'Explore Web →';
+    if (ctaUrlInput) ctaUrlInput.value = '/services/custom-web-development';
     if (deleteBtn) deleteBtn.style.display = 'none';
   }
 
@@ -2632,23 +2667,34 @@ function closeBrandModal() {
 async function saveBrand(e) {
   if (e && e.preventDefault) e.preventDefault();
 
+  const getVal = (id) => document.getElementById(id)?.value?.trim() || '';
   const idInput = document.getElementById('brand-edit-id');
-  const nameInput = document.getElementById('brand-name');
-  const catInput = document.getElementById('brand-category');
-  const urlInput = document.getElementById('brand-url');
-  const colorInput = document.getElementById('brand-color');
+  const showInput = document.getElementById('brand-show-transformations');
   const saveBtn = document.getElementById('brand-save-btn');
 
   const brandId = idInput ? idInput.value.trim() : '';
+  const name = getVal('brand-name');
+  const category = getVal('brand-category');
+
   const brandData = {
-    name: nameInput ? nameInput.value.trim() : '',
-    category: catInput ? catInput.value.trim() : '',
-    url: urlInput ? urlInput.value.trim() : '',
-    color: colorInput ? colorInput.value : 'brand'
+    name,
+    category,
+    url: getVal('brand-url'),
+    color: document.getElementById('brand-color')?.value || 'brand',
+    show_in_transformations: showInput ? showInput.checked : true,
+    filter_cat: document.getElementById('brand-filter-cat')?.value || 'web',
+    badge_metric: getVal('brand-badge-metric') || category || 'Verified Project',
+    description: getVal('brand-description') || `Engineered custom growth architecture, digital positioning, and conversion infrastructure for ${name}.`,
+    metric1_value: getVal('brand-m1-val') || 'Live',
+    metric1_label: getVal('brand-m1-lbl') || 'Production Project',
+    metric2_value: getVal('brand-m2-val') || '100%',
+    metric2_label: getVal('brand-m2-lbl') || 'Verified Delivery',
+    cta_label: getVal('brand-cta-label') || 'Explore Work →',
+    cta_url: getVal('brand-cta-url') || '/services/custom-web-development'
   };
 
   if (!brandData.name || !brandData.category) {
-    alert('Brand Name and Category are required.');
+    alert('Brand / Project Name and Tag are required.');
     return;
   }
 
@@ -2672,20 +2718,20 @@ async function saveBrand(e) {
     });
 
     if (res.ok) {
-      showToast(isEdit ? 'Brand updated successfully!' : 'New brand added to portfolio!');
+      showToast(isEdit ? 'Project updated on /portfolio!' : 'New project published to Featured Transformations!');
       closeBrandModal();
       await loadAdminBrands();
     } else {
       const err = await res.json();
-      alert('Failed to save brand: ' + (err.error || res.statusText));
+      alert('Failed to save project: ' + (err.error || res.statusText));
     }
   } catch (err) {
     console.error('Error saving brand:', err);
-    alert('Error saving brand: ' + err.message);
+    alert('Error saving project: ' + err.message);
   } finally {
     if (saveBtn) {
       saveBtn.disabled = false;
-      saveBtn.textContent = 'Save Brand';
+      saveBtn.textContent = 'Save Project';
     }
   }
 }

@@ -1856,7 +1856,8 @@ function initServicesMegaDropdown() {
    ========================================================================== */
 async function initPortfolioBrandsSync() {
   const grid = document.getElementById('portfolio-brands-grid');
-  if (!grid) return;
+  const caseGrid = document.getElementById('case-studies-grid');
+  if (!grid && !caseGrid) return;
 
   try {
     const res = await fetch('/api/content?type=brands');
@@ -1865,37 +1866,92 @@ async function initPortfolioBrandsSync() {
     const items = data.items;
     if (!items || !items.length) return;
 
-    function getColorClasses(color) {
+    function getColorTokens(color) {
       switch (color) {
         case 'orange':
-          return { border: 'hover:border-orange/40', text: 'group-hover:text-orange' };
+          return { border: 'hover:border-orange/40', text: 'group-hover:text-orange', accent: '#ef7a2d', tint: 'rgba(239,122,45,0.12)' };
         case 'purple':
-          return { border: 'hover:border-purple-600/40', text: 'group-hover:text-purple-700' };
+          return { border: 'hover:border-purple-600/40', text: 'group-hover:text-purple-700', accent: '#7e22ce', tint: 'rgba(126,34,206,0.12)' };
         case 'magenta':
-          return { border: 'hover:border-magenta/40', text: 'group-hover:text-magenta' };
+          return { border: 'hover:border-magenta/40', text: 'group-hover:text-magenta', accent: '#c22d86', tint: 'rgba(194,45,134,0.12)' };
         case 'emerald':
-          return { border: 'hover:border-emerald-600/40', text: 'group-hover:text-emerald-700' };
+          return { border: 'hover:border-emerald-600/40', text: 'group-hover:text-emerald-700', accent: '#059669', tint: 'rgba(5,150,105,0.12)' };
         case 'cyan':
-          return { border: 'hover:border-cyan-500/40', text: 'group-hover:text-cyan-600' };
+          return { border: 'hover:border-brand/40', text: 'group-hover:text-brand', accent: '#0891b2', tint: 'rgba(8,145,178,0.12)' };
         case 'brand':
         default:
-          return { border: 'hover:border-brand/40', text: 'group-hover:text-brand' };
+          return { border: 'hover:border-brand/40', text: 'group-hover:text-brand', accent: '#6b36c8', tint: 'rgba(107,54,200,0.12)' };
       }
     }
 
-    grid.innerHTML = items.map(b => {
-      const cls = getColorClasses(b.color);
-      const url = b.url || '#';
-      const targetAttr = (url && url.startsWith('http')) ? 'target="_blank" rel="noopener noreferrer"' : '';
-      return `
-        <a href="${url}" ${targetAttr} class="group card p-3.5 sm:p-4 bg-white border border-line rounded-2xl ${cls.border} hover:shadow-md transition text-center flex flex-col justify-center">
-          <span class="text-xs sm:text-sm font-bold text-ink ${cls.text} transition block truncate">${b.name}</span>
-          <span class="text-[10px] sm:text-[11px] text-muted block mt-0.5 truncate">${b.category || 'Growth Client'}</span>
-        </a>
-      `;
-    }).join('');
+    if (grid) {
+      grid.innerHTML = items.map(b => {
+        const cls = getColorTokens(b.color);
+        const url = b.url || '#';
+        const targetAttr = (url && url.startsWith('http')) ? 'target="_blank" rel="noopener noreferrer"' : '';
+        return `
+          <a href="${url}" ${targetAttr} class="group card p-3.5 sm:p-4 bg-white border border-line rounded-2xl ${cls.border} hover:shadow-md transition text-center flex flex-col justify-center">
+            <span class="text-xs sm:text-sm font-bold text-ink ${cls.text} transition block truncate">${b.name}</span>
+            <span class="text-[10px] sm:text-[11px] text-muted block mt-0.5 truncate">${b.category || 'Growth Client'}</span>
+          </a>
+        `;
+      }).join('');
+    }
+
+    if (caseGrid) {
+      const featured = items.filter(b => b.show_in_transformations !== false);
+      const activeBtn = document.querySelector('#portfolio-filter-buttons .filter-btn.active');
+      const activeFilter = activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
+
+      caseGrid.innerHTML = featured.map(b => {
+        const cls = getColorTokens(b.color);
+        const cat = b.filter_cat || 'web';
+        const url = b.url || '#';
+        const domain = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '') || b.name;
+        const targetAttr = (url && url.startsWith('http')) ? 'target="_blank" rel="noopener noreferrer"' : '';
+        const shouldHide = activeFilter !== 'all' && cat !== activeFilter;
+        const badgeMetric = b.badge_metric || b.category || 'Verified';
+        const desc = b.description || `Engineered custom growth architecture, digital positioning, and conversion infrastructure for ${b.name}.`;
+        const m1Val = b.metric1_value || 'Live';
+        const m1Lbl = b.metric1_label || 'Production Project';
+        const m2Val = b.metric2_value || '100%';
+        const m2Lbl = b.metric2_label || 'Verified Delivery';
+        const ctaLbl = b.cta_label || 'Explore Work →';
+        const ctaUrl = b.cta_url || '/services';
+
+        return `
+          <div class="portfolio-card card overflow-hidden border border-line bg-white flex flex-col justify-between group hover:shadow-2xl ${cls.border} transition-all duration-300" data-cat="${cat}" style="display:${shouldHide ? 'none' : 'flex'};">
+            <div class="p-6 sm:p-7">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full" style="color:${cls.accent};background:${cls.tint};">${b.category || 'Growth Client'}</span>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md shrink-0">${badgeMetric}</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-ink transition flex items-center justify-between gap-2">
+                <span>${b.name}</span>
+                <span class="text-xs font-medium text-muted bg-sand px-2 py-0.5 rounded shrink-0">Verified</span>
+              </h3>
+              <p class="text-xs text-muted mt-2 leading-relaxed">${desc}</p>
+              <div class="mt-6 pt-5 border-t border-line grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <p class="text-2xl font-bold text-ink">${m1Val}</p>
+                  <p class="text-[11px] text-muted">${m1Lbl}</p>
+                </div>
+                <div>
+                  <p class="text-2xl font-bold" style="color:${cls.accent};">${m2Val}</p>
+                  <p class="text-[11px] text-muted">${m2Lbl}</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-sand/40 p-4 border-t border-line flex items-center justify-between gap-2">
+              <a href="${url}" ${targetAttr} class="text-xs font-bold text-ink hover:underline flex items-center gap-1 truncate">🌐 ${domain} <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a href="${ctaUrl}" class="text-xs font-bold hover:underline shrink-0" style="color:${cls.accent};">${ctaLbl}</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   } catch (err) {
-    // Keep server-rendered static brands as graceful fallback
+    // Keep server-rendered static brands/case-studies as graceful fallback
   }
 }
 

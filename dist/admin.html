@@ -738,8 +738,8 @@
         <section id="tab-brands" style="display:none;">
           <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 class="text-3xl font-semibold">Portfolio Partner Brands</h2>
-              <p class="text-sm text-muted">Manage the high-performance client brands and portal logos showcased on your /portfolio page.</p>
+              <h2 class="text-3xl font-semibold">Portfolio Projects &amp; Featured Transformations</h2>
+              <p class="text-sm text-muted">Manage client partner logos and Featured Transformations case studies showcased on /portfolio.</p>
             </div>
             <div class="flex items-center gap-2">
               <a href="/portfolio" target="_blank" class="btn-ghost text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0 bg-sand hover:bg-line">
@@ -747,7 +747,7 @@
               </a>
               <button type="button" onclick="openBrandModal()" class="btn-brand text-xs py-2.5 px-4 w-fit flex items-center gap-1.5 shrink-0">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
-                Add New Brand
+                Add Project / Brand
               </button>
             </div>
           </div>
@@ -1218,12 +1218,12 @@
   <!-- =========================================================================
        MODAL: ADD / EDIT PORTFOLIO BRAND
        ========================================================================= -->
-  <div id="brand-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 backdrop-blur-sm p-4" style="display:none;">
-    <div class="card w-full max-w-md p-6 sm:p-8 bg-white shadow-2xl relative animate-rise">
+  <div id="brand-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 backdrop-blur-sm p-4 overflow-y-auto" style="display:none;">
+    <div class="card w-full max-w-xl p-6 sm:p-8 bg-white shadow-2xl relative my-8 animate-rise">
       <div class="flex items-center justify-between mb-5 pb-3 border-b border-line">
         <div>
-          <h3 class="text-xl font-bold" id="brand-modal-title">Add Portfolio Brand</h3>
-          <p class="text-xs text-muted mt-0.5">Showcase client partner or high-scale portal on /portfolio.</p>
+          <h3 class="text-xl font-bold" id="brand-modal-title">Add Portfolio Project</h3>
+          <p class="text-xs text-muted mt-0.5">Showcases in Selected Clients AND Featured Transformations on /portfolio.</p>
         </div>
         <button type="button" onclick="closeBrandModal()" class="grid size-8 place-items-center rounded-full hover:bg-sand transition text-muted hover:text-ink">
           ✕
@@ -1232,37 +1232,113 @@
 
       <form id="brand-form" onsubmit="event.preventDefault(); saveBrand();" class="space-y-4">
         <input type="hidden" id="brand-edit-id"/>
-        <div>
-          <label for="brand-name" class="form-label text-xs font-semibold">Brand / Client Name *</label>
-          <input type="text" id="brand-name" required placeholder="e.g. GI Education" class="form-input text-sm"/>
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="brand-name" class="form-label text-xs font-semibold">Brand / Project Name *</label>
+            <input type="text" id="brand-name" required placeholder="e.g. Intivorex" class="form-input text-sm"/>
+          </div>
+          <div>
+            <label for="brand-category" class="form-label text-xs font-semibold">Tag / Industry *</label>
+            <input type="text" id="brand-category" required placeholder="e.g. Healthcare or Study Abroad" class="form-input text-sm"/>
+          </div>
         </div>
-        <div>
-          <label for="brand-category" class="form-label text-xs font-semibold">Category / Subtitle *</label>
-          <input type="text" id="brand-category" required placeholder="e.g. Study Abroad &amp; Visa or 10k+ Student Portal" class="form-input text-sm"/>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="brand-url" class="form-label text-xs font-semibold">Target Website URL *</label>
+            <input type="url" id="brand-url" required placeholder="https://www.example.com" class="form-input text-sm"/>
+          </div>
+          <div>
+            <label for="brand-color" class="form-label text-xs font-semibold">Accent Theme Color</label>
+            <select id="brand-color" class="form-input text-sm">
+              <option value="brand">Brand Indigo (Default)</option>
+              <option value="orange">Sunset Orange</option>
+              <option value="purple">Royal Purple</option>
+              <option value="magenta">Bold Magenta</option>
+              <option value="emerald">Emerald Growth Green</option>
+              <option value="cyan">Tech Cyan</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="brand-url" class="form-label text-xs font-semibold">Target Website URL *</label>
-          <input type="url" id="brand-url" required placeholder="https://www.example.com" class="form-input text-sm"/>
+
+        <div class="p-4 rounded-2xl bg-sand/40 border border-line space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-ink">Featured Transformations Card Settings</span>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+              <input type="checkbox" id="brand-show-transformations" checked class="size-4 accent-brand"/>
+              <span>Show in Featured Transformations</span>
+            </label>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="brand-filter-cat" class="form-label text-xs font-semibold">Filter Tab Category</label>
+              <select id="brand-filter-cat" class="form-input text-xs">
+                <option value="web">Web &amp; Shopify</option>
+                <option value="seo">SEO &amp; Local Rankings</option>
+                <option value="ads">Performance Ads &amp; ROAS</option>
+                <option value="legal">Corporate Compliance</option>
+              </select>
+            </div>
+            <div>
+              <label for="brand-badge-metric" class="form-label text-xs font-semibold">Result Pill (Top-Right)</label>
+              <input type="text" id="brand-badge-metric" placeholder="e.g. Healthcare D2C or +380% Leads" class="form-input text-xs"/>
+            </div>
+          </div>
+
+          <div>
+            <label for="brand-description" class="form-label text-xs font-semibold">Case Study Description</label>
+            <textarea id="brand-description" rows="2" placeholder="What we built/grew for this project in 2 lines..." class="form-input text-xs"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label for="brand-m1-val" class="form-label text-[11px]">Stat 1 Value</label>
+              <input type="text" id="brand-m1-val" placeholder="e.g. Live / #1" class="form-input text-xs"/>
+            </div>
+            <div>
+              <label for="brand-m1-lbl" class="form-label text-[11px]">Stat 1 Label</label>
+              <input type="text" id="brand-m1-lbl" placeholder="e.g. Production Store" class="form-input text-xs"/>
+            </div>
+            <div>
+              <label for="brand-m2-val" class="form-label text-[11px]">Stat 2 Value</label>
+              <input type="text" id="brand-m2-val" placeholder="e.g. +380% / 0.6s" class="form-input text-xs"/>
+            </div>
+            <div>
+              <label for="brand-m2-lbl" class="form-label text-[11px]">Stat 2 Label</label>
+              <input type="text" id="brand-m2-lbl" placeholder="e.g. Monthly Growth" class="form-input text-xs"/>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label for="brand-cta-label" class="form-label text-[11px]">Explore Link Text</label>
+              <input type="text" id="brand-cta-label" placeholder="e.g. Explore Web →" class="form-input text-xs"/>
+            </div>
+            <div>
+              <label for="brand-cta-url" class="form-label text-[11px]">Related Service Page</label>
+              <select id="brand-cta-url" class="form-input text-xs">
+                <option value="/services/custom-web-development">Custom Web Development</option>
+                <option value="/services/seo">SEO &amp; Local Rankings</option>
+                <option value="/services/performance-marketing">Performance Marketing / Ads</option>
+                <option value="/services/shopify-store">Shopify E-Commerce</option>
+                <option value="/services/marketing-automation">Marketing Automation</option>
+                <option value="/services/company-registration">Corporate &amp; Legal Compliance</option>
+                <option value="/services/meme-marketing">Meme &amp; Viral Marketing</option>
+                <option value="/services">All Services</option>
+              </select>
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="brand-color" class="form-label text-xs font-semibold">Accent / Hover Theme Color</label>
-          <select id="brand-color" class="form-input text-sm">
-            <option value="brand">Brand Indigo (Default)</option>
-            <option value="orange">Sunset Orange</option>
-            <option value="purple">Royal Purple</option>
-            <option value="magenta">Bold Magenta</option>
-            <option value="emerald">Emerald Growth Green</option>
-            <option value="cyan">Tech Cyan</option>
-          </select>
-        </div>
-        <div class="flex items-center justify-between pt-4 border-t border-line mt-6">
+
+        <div class="flex items-center justify-between pt-4 border-t border-line mt-4">
           <button type="button" id="brand-delete-btn" onclick="deleteCurrentBrand()" class="text-xs font-semibold text-red-600 hover:underline" style="display:none;">
-            Delete Brand
+            Delete Project
           </button>
           <div class="flex items-center gap-2 ml-auto">
             <button type="button" onclick="closeBrandModal()" class="btn-ghost py-2 px-4 text-xs">Cancel</button>
             <button type="submit" id="brand-save-btn" class="btn-brand py-2.5 px-6 text-xs flex items-center gap-1.5 font-semibold">
-              Save Brand
+              Save Project
             </button>
           </div>
         </div>
@@ -1277,6 +1353,6 @@
   </div>
 
   <!-- Client Script for Admin Studio with 2FA & Rate Limiting -->
-  <script src="/assets/vyaaptam-admin.js?v=20261208_2"></script>
+  <script src="/assets/vyaaptam-admin.js?v=20261209"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ const TEAM_FILE = path.join(__dirname, '../../site/data/team.json');
 const SETTINGS_FILE = path.join(__dirname, '../../site/data/settings.json');
 const BRANDS_FILE = path.join(__dirname, '../../site/data/brands.json');
 const TEAM_ROW_ID = '00000000-0000-0000-0000-000000000098';
+const BRANDS_ROW_ID = '00000000-0000-0000-0000-000000000097';
 
 const DIST_ROOT = path.join(__dirname, '../../dist');
 
@@ -56,31 +57,47 @@ function saveTeamStore(data) {
   saveJsonSync(TEAM_FILE, 'data/team.json', data, 'team');
 }
 
-async function loadTeamList(supabase) {
-  const diskTeam = getTeamStore();
+async function loadConfigList(supabase, rowId, getFallback) {
+  const diskList = getFallback();
   if (supabase) {
     try {
-      const { data } = await supabase.from('site_settings').select('announcement_text').eq('id', TEAM_ROW_ID).single();
+      const { data } = await supabase.from('site_settings').select('announcement_text').eq('id', rowId).single();
       if (data && data.announcement_text) {
         const parsed = JSON.parse(data.announcement_text);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch (e) { }
   }
-  return diskTeam;
+  return diskList;
 }
 
-async function persistTeamList(supabase, team) {
-  saveTeamStore(team);
+async function persistConfigList(supabase, rowId, tagName, saveFn, list) {
+  saveFn(list);
   if (supabase) {
     try {
       await supabase.from('site_settings').upsert({
-        id: TEAM_ROW_ID,
-        agency_name: '__TEAM_CONFIG__',
-        announcement_text: JSON.stringify(team)
+        id: rowId,
+        agency_name: tagName,
+        announcement_text: JSON.stringify(list)
       });
     } catch (e) { }
   }
+}
+
+function loadTeamList(supabase) {
+  return loadConfigList(supabase, TEAM_ROW_ID, getTeamStore);
+}
+
+function persistTeamList(supabase, team) {
+  return persistConfigList(supabase, TEAM_ROW_ID, '__TEAM_CONFIG__', saveTeamStore, team);
+}
+
+function loadBrandsList(supabase) {
+  return loadConfigList(supabase, BRANDS_ROW_ID, getBrandsStore);
+}
+
+function persistBrandsList(supabase, brands) {
+  return persistConfigList(supabase, BRANDS_ROW_ID, '__BRANDS_CONFIG__', saveBrandsStore, brands);
 }
 
 function getDiskSettingsStore() {
@@ -181,7 +198,7 @@ exports.handler = async (event) => {
 
         if (supabase) {
           try {
-            const { data: mainData } = await supabase.from('site_settings').select('*').neq('id', TRACKING_ID).limit(1).single();
+            const { data: mainData } = await supabase.from('site_settings').select('*').neq('id', TRACKING_ID).neq('id', TEAM_ROW_ID).neq('id', BRANDS_ROW_ID).limit(1).single();
             if (mainData) {
               const nonTrackingMain = { ...mainData };
               TRACKING_KEYS.forEach(k => delete nonTrackingMain[k]);
@@ -207,7 +224,7 @@ exports.handler = async (event) => {
       }
 
       if (type === 'brands') {
-        const brands = getBrandsStore();
+        const brands = await loadBrandsList(supabase);
         return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ items: brands }) };
       }
 
@@ -306,16 +323,26 @@ exports.handler = async (event) => {
       }
 
       if (type === 'brands') {
-        const brands = getBrandsStore();
+        const brands = await loadBrandsList(supabase);
         const newBrand = {
           id: 'brand-' + Date.now(),
           name: data.name || 'New Brand',
           category: data.category || 'Growth Client',
           url: data.url || '',
-          color: data.color || 'brand'
+          color: data.color || 'brand',
+          show_in_transformations: data.show_in_transformations !== false,
+          filter_cat: data.filter_cat || 'web',
+          badge_metric: data.badge_metric || data.category || 'Verified Growth',
+          description: data.description || `Engineered custom growth architecture, digital positioning, and conversion infrastructure for ${data.name || 'this brand'}.`,
+          metric1_value: data.metric1_value || 'Live',
+          metric1_label: data.metric1_label || 'Production Project',
+          metric2_value: data.metric2_value || '100%',
+          metric2_label: data.metric2_label || 'Verified Delivery',
+          cta_label: data.cta_label || 'Explore Work →',
+          cta_url: data.cta_url || '/services'
         };
         brands.push(newBrand);
-        saveBrandsStore(brands);
+        await persistBrandsList(supabase, brands);
         return { statusCode: 201, headers: corsHeaders, body: JSON.stringify({ success: true, item: newBrand }) };
       }
     }
@@ -404,7 +431,7 @@ exports.handler = async (event) => {
         if (supabase) {
           if (Object.keys(mainPayload).length > 0) {
             try {
-              await supabase.from('site_settings').update(mainPayload).neq('id', TRACKING_ID);
+              await supabase.from('site_settings').update(mainPayload).neq('id', TRACKING_ID).neq('id', TEAM_ROW_ID).neq('id', BRANDS_ROW_ID);
             } catch (e) { }
           }
 
@@ -442,11 +469,11 @@ exports.handler = async (event) => {
       }
 
       if (type === 'brands') {
-        const brands = getBrandsStore();
-        const idx = brands.findIndex(b => b.id === data.id);
+        const brands = await loadBrandsList(supabase);
+        const idx = brands.findIndex(b => String(b.id) === String(data.id));
         if (idx !== -1) {
           brands[idx] = { ...brands[idx], ...data };
-          saveBrandsStore(brands);
+          await persistBrandsList(supabase, brands);
           return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, item: brands[idx] }) };
         }
         return { statusCode: 404, headers: corsHeaders, body: JSON.stringify({ error: 'Brand not found.' }) };
@@ -464,9 +491,9 @@ exports.handler = async (event) => {
 
       if (type === 'brands') {
         const targetId = id || (event.body ? (typeof event.body === 'string' ? JSON.parse(event.body).id : event.body.id) : null);
-        let brands = getBrandsStore();
+        let brands = await loadBrandsList(supabase);
         brands = brands.filter(b => String(b.id) !== String(targetId));
-        saveBrandsStore(brands);
+        await persistBrandsList(supabase, brands);
         return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true, message: 'Brand removed.' }) };
       }
 
