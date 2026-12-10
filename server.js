@@ -41,6 +41,7 @@ const CSP_DIRECTIVES = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.google-analytics.com https://stats.g.doubleclick.net https://*.doubleclick.net https://www.google.com https://*.clarity.ms https://c.clarity.ms https://www.facebook.com https://*.supabase.co",
+  "frame-src 'self' https://maps.google.com https://www.google.com https://*.google.com https://www.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
