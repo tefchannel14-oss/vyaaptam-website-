@@ -271,18 +271,108 @@ function handleMcp(req, res) {
   });
 }
 
+const LEGACY_301_MAP = {
+  '/about-us': '/about',
+  '/about-us.html': '/about',
+  '/about-us.php': '/about',
+  '/contact-us': '/contact',
+  '/contact-us.html': '/contact',
+  '/contact-us.php': '/contact',
+  '/our-services': '/services',
+  '/our-services.html': '/services',
+  '/our-team': '/about',
+  '/team': '/about',
+  '/case-studies': '/portfolio',
+  '/work': '/portfolio',
+  '/careers': '/career',
+  '/jobs': '/career',
+  '/seo-calculator': '/portfolio',
+  '/digital-marketing': '/services/seo',
+  '/digital-marketing-services': '/services',
+  '/seo-services': '/services/seo',
+  '/social-media-marketing-agency': '/services/social-media-marketing',
+  '/web-development': '/services/custom-web-development',
+  '/website-development': '/services/custom-web-development',
+  '/gst-filing': '/services/gst-itr',
+  '/company-incorporation': '/services/company-registration',
+  '/feed': '/blog',
+  '/rss': '/blog',
+  '/blog/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
+  '/ahmedabad': '/digital-marketing-agency-in-ahmedabad',
+  '/ahmedabad.html': '/digital-marketing-agency-in-ahmedabad',
+  '/delhi': '/digital-marketing-agency-in-delhi',
+  '/delhi.html': '/digital-marketing-agency-in-delhi',
+  '/amroha': '/digital-marketing-agency-in-amroha',
+  '/amroha.html': '/digital-marketing-agency-in-amroha',
+  '/services/marketing-automation': '/services/marketing-automation-services',
+  '/services/marketing-automation.html': '/services/marketing-automation-services',
+  '/marketing-automation': '/services/marketing-automation-services',
+  '/automation': '/services/marketing-automation-services',
+  '/privacy': '/privacy-policy',
+  '/terms-and-conditions': '/terms',
+  '/terms-of-service': '/terms',
+  '/refund-policy': '/terms#refund',
+  '/disclaimer': '/terms#disclaimer',
+  '/home': '/',
+  '/private-limited-registration': '/services/company-registration',
+  '/legal-drafting-compliance': '/services/business-licences',
+  '/ngo-society-registration': '/services/ngo-registration',
+  '/iso-trademark-registration': '/services/trademark-iso',
+  '/itr-filing': '/services/gst-itr',
+  '/digital-tech-insider-blog': '/blog',
+  '/web-app-development': '/services/custom-web-development',
+  '/legal-solution': '/services/business-licences',
+  '/our-services/digital-marketing': '/services/seo',
+  '/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
+  '/local-seo-india-2026': '/blog/local-seo-checklist-for-small-businesses',
+  '/google-ads-costs-2026': '/services/performance-marketing',
+  '/whatsapp-marketing-for-businesses-in-india': '/blog/whatsapp-marketing-india-guide',
+  '/meta-click-to-whatsapp-ads-india-2027': '/blog/meta-click-to-whatsapp-ads-india-2027',
+  '/seo-checklist-2025-free-download': '/resources/seo-checklist-2027',
+  '/resources/seo-checklist-2026': '/resources/seo-checklist-2027',
+  '/downloads/vyaaptam-seo-checklist-2026.xlsx': '/downloads/vyaaptam-seo-checklist-2027.xlsx',
+  '/how-to-rank-in-google-sge-seo-tips-for-2026': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
+  '/seo-in-2026-new-google-ranking-factors-explained': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
+  '/b2b-lead-generation-strategies': '/services/performance-marketing',
+  '/2026-ai-powered-digital-marketing-glossary': '/blog',
+  '/2025-digital-marketing-trends-to-act-upon-today': '/blog',
+  '/digital-marketing-not-working-7-reasons-agencies-fail-businesses': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
+  '/end-user-license-agreement': '/eula',
+  '/dpdp': '/privacy-policy',
+  '/gdpr': '/privacy-policy',
+  '/cookies': '/privacy-policy#cookies'
+};
+
+const CANONICAL_ORIGIN = 'https://vyaaptam.com';
+
 const server = http.createServer((req, res) => {
-  const host = req.headers['host'] || '';
-  if (host.startsWith('www.')) {
+  const parsedUrl = url.parse(req.url, true);
+  const host = String(req.headers['host'] || '').trim();
+  let pathname = (parsedUrl.pathname || '/').replace(/^\/{2,}/, '/');
+  const cleanPath = (pathname.length > 1 && pathname.endsWith('/'))
+    ? (pathname.replace(/\/+$/, '') || '/')
+    : pathname;
+  const lowerPath = cleanPath.toLowerCase();
+  const search = parsedUrl.search || '';
+  const isWwwHost = /^www\.vyaaptam\.com(?::\d+)?$/i.test(host);
+
+  let redirectTargetPath = null;
+  if (LEGACY_301_MAP[lowerPath]) {
+    const [destPath, destHash] = LEGACY_301_MAP[lowerPath].split('#');
+    redirectTargetPath = destPath + search + (destHash ? '#' + destHash : '');
+  } else if (pathname.length > 1 && pathname.endsWith('/') && !pathname.startsWith('/api/')) {
+    redirectTargetPath = cleanPath + search;
+  }
+
+  if (isWwwHost || redirectTargetPath) {
+    const finalPath = redirectTargetPath || ((pathname.startsWith('/api/') ? pathname : cleanPath) + search);
+    const location = isWwwHost ? `${CANONICAL_ORIGIN}${finalPath}` : redirectTargetPath;
     res.writeHead(301, {
-      'Location': 'https://' + host.replace(/^www\./i, '') + req.url,
+      'Location': location,
       'Cache-Control': 'public, max-age=31536000'
     });
     return res.end();
   }
-
-  const parsedUrl = url.parse(req.url, true);
-  let pathname = parsedUrl.pathname;
 
   // 1. API Route Handling
   if (pathname === '/api/leads' || pathname === '/.netlify/functions/leads') {
@@ -330,94 +420,6 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  // 1c. 301 Permanent Redirects for Legacy URLs & SEO Link Juice Preservation
-  const LEGACY_301_MAP = {
-    '/about-us': '/about',
-    '/about-us.html': '/about',
-    '/about-us.php': '/about',
-    '/contact-us': '/contact',
-    '/contact-us.html': '/contact',
-    '/contact-us.php': '/contact',
-    '/our-services': '/services',
-    '/our-services.html': '/services',
-    '/our-team': '/about',
-    '/team': '/about',
-    '/case-studies': '/portfolio',
-    '/work': '/portfolio',
-    '/careers': '/career',
-    '/jobs': '/career',
-    '/seo-calculator': '/portfolio',
-    '/digital-marketing': '/services/seo',
-    '/digital-marketing-services': '/services',
-    '/seo-services': '/services/seo',
-    '/social-media-marketing-agency': '/services/social-media-marketing',
-    '/web-development': '/services/custom-web-development',
-    '/website-development': '/services/custom-web-development',
-    '/gst-filing': '/services/gst-itr',
-    '/company-incorporation': '/services/company-registration',
-    '/feed': '/blog',
-    '/rss': '/blog',
-    '/blog/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
-    '/ahmedabad': '/digital-marketing-agency-in-ahmedabad',
-    '/delhi': '/digital-marketing-agency-in-delhi',
-    '/amroha': '/digital-marketing-agency-in-amroha',
-    '/services/marketing-automation': '/services/marketing-automation-services',
-    '/marketing-automation': '/services/marketing-automation-services',
-    '/automation': '/services/marketing-automation-services',
-    '/privacy': '/privacy-policy',
-    '/terms-and-conditions': '/terms',
-    '/terms-of-service': '/terms',
-    '/refund-policy': '/terms#refund',
-    '/disclaimer': '/terms#disclaimer',
-    '/home': '/',
-    '/private-limited-registration': '/services/company-registration',
-    '/legal-drafting-compliance': '/services/business-licences',
-    '/ngo-society-registration': '/services/ngo-registration',
-    '/iso-trademark-registration': '/services/trademark-iso',
-    '/itr-filing': '/services/gst-itr',
-    '/digital-tech-insider-blog': '/blog',
-    '/web-app-development': '/services/custom-web-development',
-    '/legal-solution': '/services/business-licences',
-    '/our-services/digital-marketing': '/services/seo',
-    '/7-proven-secrets-to-hiring-the-right-marketing-agency': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
-    '/local-seo-india-2026': '/blog/local-seo-checklist-for-small-businesses',
-    '/google-ads-costs-2026': '/services/performance-marketing',
-    '/whatsapp-marketing-for-businesses-in-india': '/blog/whatsapp-marketing-india-guide',
-    '/meta-click-to-whatsapp-ads-india-2027': '/blog/meta-click-to-whatsapp-ads-india-2027',
-    '/seo-checklist-2025-free-download': '/resources/seo-checklist-2027',
-    '/resources/seo-checklist-2026': '/resources/seo-checklist-2027',
-    '/downloads/vyaaptam-seo-checklist-2026.xlsx': '/downloads/vyaaptam-seo-checklist-2027.xlsx',
-    '/how-to-rank-in-google-sge-seo-tips-for-2026': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
-    '/seo-in-2026-new-google-ranking-factors-explained': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
-    '/b2b-lead-generation-strategies': '/services/performance-marketing',
-    '/2026-ai-powered-digital-marketing-glossary': '/blog',
-    '/2025-digital-marketing-trends-to-act-upon-today': '/blog',
-    '/digital-marketing-not-working-7-reasons-agencies-fail-businesses': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
-    '/end-user-license-agreement': '/eula',
-    '/dpdp': '/privacy-policy',
-    '/gdpr': '/privacy-policy',
-    '/cookies': '/privacy-policy#cookies'
-  };
-
-  const cleanPath = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;
-  const lowerPath = cleanPath.toLowerCase();
-
-  if (LEGACY_301_MAP[lowerPath]) {
-    res.writeHead(301, {
-      'Location': LEGACY_301_MAP[lowerPath] + (parsedUrl.search || ''),
-      'Cache-Control': 'public, max-age=31536000'
-    });
-    return res.end();
-  }
-
-  if (pathname.length > 1 && pathname.endsWith('/') && !pathname.startsWith('/api/')) {
-    res.writeHead(301, {
-      'Location': cleanPath + (parsedUrl.search || ''),
-      'Cache-Control': 'public, max-age=31536000'
-    });
-    return res.end();
-  }
-
   // 2. Static File Resolution with Clean URLs
   if (pathname === '/') {
     pathname = '/index.html';
@@ -429,9 +431,6 @@ const server = http.createServer((req, res) => {
       pathname = pathname + '.html';
     } else if (fs.existsSync(indexHtml)) {
       pathname = path.join(pathname, 'index.html');
-    } else if (pathname.startsWith('/blog/')) {
-      // Dynamic fallback for any blog slug so no blog article ever 404s
-      pathname = '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad.html';
     }
   }
 
