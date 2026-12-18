@@ -292,7 +292,7 @@ async function sendVisitorAutoReply({ transporter, smtpFrom, leadRecord, isNewsl
     return { skipped: true, reason: '24h cooldown active' };
   }
 
-  const bookingUrl = validateSafeHttpsUrl(process.env.BOOKING_URL) || 'https://vyaaptam.com/contact';
+  const bookingUrl = validateSafeHttpsUrl(process.env.BOOKING_URL) || 'https://cal.com/vyaaptam/15min';
   const checklistUrl = 'https://vyaaptam.com/resources/seo-checklist-2027';
   const safeFirstName = escapeHtml(
     sanitizeHeaderText(

@@ -700,10 +700,13 @@ function initForms() {
             <h3 class="text-2xl font-semibold">${downloadUrl ? 'Unlocked! Your download is ready.' : 'Thank you — we have your enquiry.'}</h3>
             <p class="text-muted leading-relaxed">
               ${downloadUrl
-                ? 'Click below to save your 2027 Excel workbook (licensed under Vyaaptam EULA for internal business use). A strategist can also walk you through it on a free audit call.'
-                : 'A strategist will call or WhatsApp you within 24 hours on working days to book your free 30-minute strategy call.'}
+                ? 'Click below to save your 2027 Excel workbook (licensed under Vyaaptam EULA for internal business use). You can also lock in your free 15-minute strategy slot right now.'
+                : 'A strategist will call or WhatsApp you within 24 hours on working days—or you can pick your preferred 15-minute slot directly on our calendar now.'}
             </p>
-            ${downloadUrl ? `<a href="${downloadUrl}" download class="btn-brand px-6 py-3 text-sm font-semibold">${downloadLabel}</a>` : ''}
+            <div class="flex flex-wrap items-center gap-3">
+              ${downloadUrl ? `<a href="${downloadUrl}" download class="btn-brand px-6 py-3 text-sm font-semibold">${downloadLabel}</a>` : ''}
+              <a href="https://cal.com/vyaaptam/15min" target="_blank" rel="noopener noreferrer" class="${downloadUrl ? 'btn-ghost px-5 py-3 text-sm font-semibold' : 'btn-brand px-6 py-3 text-sm font-semibold'}">Book 15-Min Strategy Call ↗</a>
+            </div>
             <button type="button" class="reset-enquiry-btn text-sm font-semibold text-violet underline underline-offset-4 hover:text-ink transition">
               Send another enquiry
             </button>
@@ -723,14 +726,18 @@ function initForms() {
             form.style.display = '';
           });
         } else {
-          throw new Error(result.error || 'Server rejected submission');
+          const valErr = new Error(result.error || 'Server rejected submission');
+          valErr.isValidation = response.status === 400 || response.status === 429;
+          throw valErr;
         }
       } catch (err) {
         console.error('Submission error:', err);
         const errorAlert = document.createElement('p');
         errorAlert.setAttribute('role', 'alert');
         errorAlert.className = 'lead-alert mt-4 rounded-xl bg-orange-soft px-4 py-3 text-sm text-ink border border-orange/30';
-        errorAlert.textContent = "We couldn't send that just now. Your details are preserved — please try again, or call us directly at +91 63967 16516.";
+        errorAlert.textContent = err.isValidation
+          ? err.message
+          : "We couldn't send that just now. Your details are preserved — please try again, or call us directly at +91 63967 16516.";
 
         form.appendChild(errorAlert);
 
