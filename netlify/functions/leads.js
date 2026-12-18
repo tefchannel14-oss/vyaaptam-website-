@@ -3,6 +3,14 @@ const { getCorsHeaders, handlePreflight } = require('./_cors');
 const { getSmtpFrom, createSmtpTransporter, escapeHtml, sanitizeHeaderText } = require('./_mailer');
 const { getClientIp } = require('./_request');
 const { safeJsonParse } = require('./_sanitize');
+const {
+  validateEmailSecurity,
+  assessLeadSpamAndTiming,
+  computeLeadPriority,
+  sendVisitorAutoReply,
+  syncToBrevo,
+  dispatchCrmWebhook
+} = require('./_automation');
 
 const leadRateLimitStore = new Map();
 const MAX_LEAD_REQUESTS = 8;
@@ -49,7 +57,7 @@ function getLeadNotificationRecipients() {
   return Array.from(recipients).join(', ');
 }
 
-async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary }) {
+async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary, priority }) {
   if (String(process.env.NOTIFY_NEW_LEADS || 'true').toLowerCase() !== 'true') {
     return { skipped: true, reason: 'NOTIFY_NEW_LEADS disabled' };
   }
@@ -62,6 +70,7 @@ async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary 
 
   const safeName = sanitizeHeaderText(leadRecord.name, 80);
   const safeService = sanitizeHeaderText(leadRecord.service || 'General Enquiry', 60);
+  const priorityLabel = priority ? `${priority.tier} (${priority.score})` : 'WARM';
   const cleanDigits = String(leadRecord.phone || '').replace(/[^0-9]/g, '');
   const waNumber = cleanDigits.length === 10 ? `91${cleanDigits}` : cleanDigits;
   const smtpFrom = getSmtpFrom();
@@ -88,6 +97,7 @@ async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary 
           <tr><td style="padding:6px 0; color:#7f7a8c;">Phone / WA</td><td style="padding:6px 0;"><a href="tel:${escapeHtml(leadRecord.phone)}" style="color:#1b1533; font-weight:600;">${escapeHtml(leadRecord.phone)}</a>${waNumber ? ` · <a href="https://wa.me/${waNumber}" style="color:#059669; font-weight:600;">WhatsApp Chat ↗</a>` : ''}</td></tr>
           <tr><td style="padding:6px 0; color:#7f7a8c;">Service</td><td style="padding:6px 0;">${escapeHtml(leadRecord.service || 'General Enquiry')}</td></tr>
           ${leadRecord.budget ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Budget</td><td style="padding:6px 0;">${escapeHtml(leadRecord.budget)}</td></tr>` : ''}
+          <tr><td style="padding:6px 0; color:#7f7a8c;">Priority</td><td style="padding:6px 0; font-weight:700;">${escapeHtml(priorityLabel)}</td></tr>
           <tr><td style="padding:6px 0; color:#7f7a8c;">Source Page</td><td style="padding:6px 0;"><code>${escapeHtml(leadRecord.source_page || '/')}</code></td></tr>
           <tr><td style="padding:6px 0; color:#7f7a8c;">DPDP Consent</td><td style="padding:6px 0; font-size:12px;">${escapeHtml(consentLabel)}</td></tr>
           ${attributionSummary ? `<tr><td style="padding:6px 0; color:#7f7a8c;">Attribution</td><td style="padding:6px 0; font-size:12px;">${escapeHtml(attributionSummary)}</td></tr>` : ''}
@@ -111,7 +121,7 @@ async function sendNewLeadNotification({ leadId, leadRecord, attributionSummary 
     from: `"Vyaaptam Lead Alerts" <${smtpFrom}>`,
     to: toRecipients,
     replyTo: sanitizeHeaderText(leadRecord.email, 120),
-    subject: `🔔 New Lead: ${safeName} (${safeService}) — Vyaaptam`,
+    subject: `[${priority ? priority.tier : 'WARM'}] New Lead: ${safeName} (${safeService}) — Vyaaptam`,
     html
   });
 
@@ -195,12 +205,12 @@ exports.handler = async (event) => {
       };
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) {
+    const emailCheck = await validateEmailSecurity(email);
+    if (!emailCheck.valid) {
       return {
         statusCode: 400,
         headers: corsHeaders,
-        body: JSON.stringify({ error: 'Please enter a valid email address.' })
+        body: JSON.stringify({ error: emailCheck.error || 'Please enter a valid email address.' })
       };
     }
 
@@ -228,6 +238,27 @@ exports.handler = async (event) => {
       };
     }
 
+    // 2b. Multi-layer anti-spam & bot timing guard (silent drop so bots do not retry or abuse SMTP)
+    const spamCheck = assessLeadSpamAndTiming({
+      name,
+      company,
+      phone,
+      service,
+      message,
+      formLoadedAt: data.form_loaded_at
+    });
+    if (spamCheck.isSpam) {
+      console.warn('[LEADS] Spam submission silently dropped:', spamCheck.reasons.join(', '));
+      return {
+        statusCode: 200,
+        headers: corsHeaders,
+        body: JSON.stringify({ success: true, message: 'Received' })
+      };
+    }
+
+    const priority = computeLeadPriority({ company, service, budget, message, source_page });
+    const priorityTag = `[Priority: ${priority.tier} (${priority.score}/100)]`;
+
     const consentAccepted = data.consent_accepted === true || data.consent_accepted === 'true' || data.consent_accepted === 'on';
     const consentVersion = cleanAttr(data.consent_version, 40) || 'dpdp-gdpr-2026.12';
     const consentTimestamp = cleanAttr(data.consent_timestamp, 40) || new Date().toISOString();
@@ -245,19 +276,19 @@ exports.handler = async (event) => {
     };
     const hasAttribution = Object.values(attribution).some(Boolean);
     const attributionSummary = buildAttributionSummary(attribution);
-    const combinedNotes = [attributionSummary, consentSummary].filter(Boolean).join(' | ') || null;
+    const combinedNotes = [priorityTag, attributionSummary, consentSummary].filter(Boolean).join(' | ') || null;
 
     const baseLeadRecord = {
       name,
       company,
-      email,
+      email: emailCheck.email,
       phone,
       service,
       budget,
       message,
       status: 'new',
       source_page,
-      notes: consentSummary,
+      notes: [priorityTag, consentSummary].filter(Boolean).join(' | '),
       ip_address: clientIp !== 'unknown-ip' ? clientIp : null,
       user_agent: event.headers['user-agent'] || null
     };
@@ -335,16 +366,49 @@ exports.handler = async (event) => {
       };
     }
 
-    // Dispatch New Lead Email Notification (non-blocking fail-safe so saved leads always succeed)
+    // Dispatch Admin Email, Safe Visitor Auto-Reply & Optional Brevo/Webhook (all fail-safe non-blocking)
     try {
       await sendNewLeadNotification({
         leadId,
         leadRecord: { ...baseLeadRecord, consent_accepted: consentAccepted, consent_version: consentVersion },
-        attributionSummary
+        attributionSummary,
+        priority
       });
     } catch (notifyErr) {
       console.error('[LEADS] Notification email failed (lead still saved):', notifyErr.message || notifyErr);
     }
+
+    try {
+      const transporter = createSmtpTransporter();
+      await sendVisitorAutoReply({
+        transporter,
+        smtpFrom: getSmtpFrom(),
+        leadRecord: baseLeadRecord,
+        isNewsletter: spamCheck.isNewsletter,
+        isRoleAddress: Boolean(emailCheck.isRoleAddress)
+      });
+    } catch (autoErr) {
+      console.error('[LEADS] Visitor auto-reply failed (lead still saved):', autoErr.message || autoErr);
+    }
+
+    await Promise.allSettled([
+      syncToBrevo(baseLeadRecord, priority, spamCheck.isNewsletter),
+      dispatchCrmWebhook('lead.created', {
+        lead_id: leadId,
+        priority,
+        is_newsletter: spamCheck.isNewsletter,
+        lead: {
+          name: baseLeadRecord.name,
+          company: baseLeadRecord.company,
+          email: baseLeadRecord.email,
+          phone: baseLeadRecord.phone,
+          service: baseLeadRecord.service,
+          budget: baseLeadRecord.budget,
+          source_page: baseLeadRecord.source_page,
+          ...attribution
+        }
+      })
+    ]);
 
     return {
       statusCode: 200,

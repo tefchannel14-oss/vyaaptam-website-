@@ -7,6 +7,82 @@ const DIST_DIR = path.join(__dirname, 'dist');
 
 console.log('🚀 Starting Vyaaptam Production Build...\n');
 
+function decodeBasicEntities(s = '') {
+  return String(s)
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function escapeXml(s = '') {
+  return decodeBasicEntities(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function generateBlogRssFeed() {
+  const blogDir = path.join(SRC_DIR, 'blog');
+  if (!fs.existsSync(blogDir)) return;
+  const items = [];
+  for (const file of fs.readdirSync(blogDir)) {
+    if (!file.endsWith('.html')) continue;
+    const fullPath = path.join(blogDir, file);
+    const html = fs.readFileSync(fullPath, 'utf8');
+    const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+    const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i)
+      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']description["']/i);
+    const canonMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+    const dateMatch = html.match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"/);
+    const slug = file.replace(/\.html$/, '');
+    const link = canonMatch ? canonMatch[1] : `https://vyaaptam.com/blog/${slug}`;
+    const pubDate = dateMatch
+      ? new Date(`${dateMatch[1]}T09:00:00+05:30`)
+      : fs.statSync(fullPath).mtime;
+    items.push({
+      title: titleMatch ? titleMatch[1].trim() : slug,
+      description: descMatch ? descMatch[1].trim() : '',
+      link,
+      pubDate
+    });
+  }
+  items.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
+  const rssItemsXml = items.map(it => [
+    '    <item>',
+    `      <title>${escapeXml(it.title)}</title>`,
+    `      <link>${escapeXml(it.link)}</link>`,
+    `      <guid isPermaLink="true">${escapeXml(it.link)}</guid>`,
+    `      <pubDate>${it.pubDate.toUTCString()}</pubDate>`,
+    `      <description>${escapeXml(it.description)}</description>`,
+    '    </item>'
+  ].join('\n')).join('\n');
+
+  const rssXml = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    '    <title>Vyaaptam Insights — Digital Marketing, SEO &amp; Automation Blog</title>',
+    '    <link>https://vyaaptam.com/blog</link>',
+    '    <description>Practical SEO, WhatsApp Marketing, and Marketing Automation guides for Indian businesses.</description>',
+    '    <language>en-in</language>',
+    `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+    '    <atom:link href="https://vyaaptam.com/rss.xml" rel="self" type="application/rss+xml"/>',
+    rssItemsXml,
+    '  </channel>',
+    '</rss>',
+    ''
+  ].join('\n');
+
+  fs.writeFileSync(path.join(SRC_DIR, 'rss.xml'), rssXml, 'utf8');
+  console.log(`📰 Generated site/rss.xml with ${items.length} blog articles.`);
+}
+
+generateBlogRssFeed();
+
 // 1. Clean existing dist directory
 if (fs.existsSync(DIST_DIR)) {
   console.log('🧹 Cleaning existing dist/ directory...');
@@ -38,6 +114,7 @@ const checks = [
   { file: 'portfolio.html', desc: 'Portfolio page with responsive client brands showcase' },
   { file: 'robots.txt', desc: 'SEO Crawl directives & portal protections' },
   { file: 'sitemap.xml', desc: 'XML Sitemap with all prioritized public routes' },
+  { file: 'rss.xml', desc: 'RSS 2.0 blog feed for newsletter automation' },
   { file: 'login.html', desc: 'Public Client Portal Login' },
   { file: 'register.html', desc: 'Public Client Onboarding Registration' },
   { file: 'data/brands.json', desc: 'Portfolio partner brands data' },

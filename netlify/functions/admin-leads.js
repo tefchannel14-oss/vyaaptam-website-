@@ -2,6 +2,7 @@ const { getSupabaseClient, getMockStore, isMockFallbackAllowed } = require('./_s
 const { verifyAdminRequest } = require('./_auth');
 const { getCorsHeaders, handlePreflight } = require('./_cors');
 const { safeJsonParse, sanitizePostgrestSearch } = require('./_sanitize');
+const { dispatchCrmWebhook } = require('./_automation');
 
 const ALLOWED_LEAD_STATUSES = new Set(['new', 'contacted', 'proposal_sent', 'won', 'lost']);
 
@@ -133,6 +134,12 @@ exports.handler = async (event) => {
           if (logError) {
             console.error('[ADMIN-LEADS] Activity log insert error:', logError.code || '', logError.message || logError);
           }
+          await dispatchCrmWebhook('lead.status_updated', {
+            lead_id: id,
+            status,
+            updated_by: auth.user.email,
+            lead: updated
+          }).catch(() => {});
         }
 
         return {

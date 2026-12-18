@@ -4,6 +4,7 @@
  * testimonials, search filtering, and AJAX form submissions.
  * Preserves 100% of existing CSS styling, animations, and design tokens.
  */
+const VYAAPTAM_FORM_LOADED_AT = Date.now();
 document.addEventListener('DOMContentLoaded', () => {
   initImageFallbacks();
   initMobileNav();
@@ -628,6 +629,7 @@ function initForms() {
         consent_version: 'dpdp-gdpr-2026.12',
         consent_timestamp: new Date().toISOString(),
         source_page: window.location.pathname,
+        form_loaded_at: VYAAPTAM_FORM_LOADED_AT,
         utm_source: utmData.utm_source || '',
         utm_medium: utmData.utm_medium || '',
         utm_campaign: utmData.utm_campaign || '',
@@ -1179,7 +1181,7 @@ async function handlePopupSubscribe(e) {
 
   try {
     const utmData = getStoredUtmParams();
-    await fetch('/api/leads', {
+    const res = await fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1192,9 +1194,14 @@ async function handlePopupSubscribe(e) {
         consent_version: 'dpdp-gdpr-2026.12',
         consent_timestamp: new Date().toISOString(),
         source_page: window.location.pathname,
+        form_loaded_at: VYAAPTAM_FORM_LOADED_AT,
         ...utmData
       })
     });
+    const resData = await res.json().catch(() => ({}));
+    if (!res.ok || !resData.success) {
+      throw new Error(resData.error || 'Please enter a valid work or personal email address.');
+    }
 
     trackMarketingEvent(
       'newsletter_signup',
@@ -1216,6 +1223,16 @@ async function handlePopupSubscribe(e) {
       localStorage.setItem('vyaaptam_blog_popup_dismissed', String(Date.now() + 365 * 24 * 3600 * 1000));
     }
   } catch(err) {
+    const popupEl = document.getElementById('vyaaptam-smart-blog-popup');
+    if (popupEl) {
+      let errEl = popupEl.querySelector('.popup-sub-err');
+      if (!errEl) {
+        errEl = document.createElement('p');
+        errEl.className = 'popup-sub-err text-[11px] text-red-600 font-medium pt-1';
+        btn?.parentElement?.appendChild(errEl);
+      }
+      errEl.textContent = err.message || 'Please enter a valid email address.';
+    }
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = '<span>Send Me Daily Insights 🚀</span>';
@@ -1239,7 +1256,7 @@ async function handleBlogSubscribe(e) {
 
   try {
     const utmData = getStoredUtmParams();
-    await fetch('/api/leads', {
+    const res = await fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1252,9 +1269,14 @@ async function handleBlogSubscribe(e) {
         consent_version: 'dpdp-gdpr-2026.12',
         consent_timestamp: new Date().toISOString(),
         source_page: window.location.pathname,
+        form_loaded_at: VYAAPTAM_FORM_LOADED_AT,
         ...utmData
       })
     });
+    const resData = await res.json().catch(() => ({}));
+    if (!res.ok || !resData.success) {
+      throw new Error(resData.error || 'Please enter a valid work or personal email address.');
+    }
 
     trackMarketingEvent(
       'newsletter_signup',
@@ -1265,6 +1287,13 @@ async function handleBlogSubscribe(e) {
 
     form.innerHTML = '<p class="text-sm font-semibold text-emerald-300 py-2">✓ Success! You\'re subscribed to daily updates.</p>';
   } catch(err) {
+    let errEl = form.querySelector('.blog-sub-err');
+    if (!errEl) {
+      errEl = document.createElement('p');
+      errEl.className = 'blog-sub-err text-xs text-rose-400 font-medium pt-1';
+      form.appendChild(errEl);
+    }
+    errEl.textContent = err.message || 'Please enter a valid email address.';
     if (btn) {
       btn.disabled = false;
       btn.textContent = 'Subscribe Free 🚀';
