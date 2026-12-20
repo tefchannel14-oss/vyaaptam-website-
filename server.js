@@ -334,6 +334,7 @@ const LEGACY_301_MAP = {
   '/how-to-rank-in-google-sge-seo-tips-for-2026': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
   '/seo-in-2026-new-google-ranking-factors-explained': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
   '/b2b-lead-generation-strategies': '/services/performance-marketing',
+  '/ai-in-digital-marketing-india-2026': '/blog/how-to-rank-in-google-ai-overviews-sge-2026',
   '/2026-ai-powered-digital-marketing-glossary': '/blog',
   '/2025-digital-marketing-trends-to-act-upon-today': '/blog',
   '/digital-marketing-not-working-7-reasons-agencies-fail-businesses': '/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad',
