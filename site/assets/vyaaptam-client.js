@@ -2405,3 +2405,137 @@ if (document.readyState === 'loading') {
 } else {
   initFooterContrast();
 }
+
+// Blog Social Share Bar (CSP-safe, inline SVG, canonical URL, top + bottom)
+function initBlogShareBar() {
+  const path = (window.location.pathname || '').replace(/\/+$/, '');
+  if (!path.startsWith('/blog/') || path === '/blog') return;
+
+  const article = document.querySelector('article');
+  if (!article || article.querySelector('.vx-share-bar')) return;
+
+  const canonicalEl = document.querySelector('link[rel="canonical"]');
+  const shareUrl = canonicalEl && canonicalEl.href
+    ? canonicalEl.href
+    : window.location.origin + window.location.pathname;
+  const rawTitle = document.title || 'Vyaaptam Insights';
+  const shareTitle = rawTitle.replace(/\s*\|\s*Vyaaptam\s*$/i, '').trim() || rawTitle;
+
+  const encUrl = encodeURIComponent(shareUrl);
+  const encTitle = encodeURIComponent(shareTitle);
+  const encWa = encodeURIComponent(`${shareTitle} — ${shareUrl}`);
+
+  const networks = [
+    {
+      name: 'WhatsApp',
+      cls: 'vx-share-btn--wa',
+      href: `https://wa.me/?text=${encWa}`,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.46 0 .1 5.36.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.24-1.64a11.94 11.94 0 0 0 5.82 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.2-1.25-6.2-3.51-8.41ZM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.88 9.88 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.84-9.93 9.84Zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/></svg>'
+    },
+    {
+      name: 'LinkedIn',
+      cls: 'vx-share-btn--li',
+      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z"/></svg>'
+    },
+    {
+      name: 'X',
+      cls: 'vx-share-btn--x',
+      href: `https://twitter.com/intent/tweet?url=${encUrl}&text=${encTitle}`,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>'
+    },
+    {
+      name: 'Facebook',
+      cls: 'vx-share-btn--fb',
+      href: `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.08 24 18.09 24 12.07Z"/></svg>'
+    },
+    {
+      name: 'Reddit',
+      cls: 'vx-share-btn--rd',
+      href: `https://www.reddit.com/submit?url=${encUrl}&title=${encTitle}`,
+      svg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0Zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701ZM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249Zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249Zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095Z"/></svg>'
+    }
+  ];
+
+  function createShareBar(variant) {
+    const nav = document.createElement('nav');
+    nav.className = `vx-share-bar vx-share-bar--${variant}`;
+    nav.setAttribute('aria-label', variant === 'top' ? 'Share this article' : 'Share this article at end');
+
+    const label = document.createElement('span');
+    label.className = 'vx-share-label';
+    label.textContent = variant === 'top' ? 'Share:' : 'Found this helpful? Share it:';
+    nav.appendChild(label);
+
+    const actions = document.createElement('div');
+    actions.className = 'vx-share-actions';
+
+    for (const net of networks) {
+      const a = document.createElement('a');
+      a.className = `vx-share-btn ${net.cls}`;
+      a.href = net.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer nofollow';
+      a.setAttribute('aria-label', `Share on ${net.name}`);
+      a.title = `Share on ${net.name}`;
+      a.innerHTML = net.svg;
+      actions.appendChild(a);
+    }
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'vx-share-btn vx-share-btn--copy';
+    copyBtn.setAttribute('aria-label', 'Copy article link');
+    copyBtn.title = 'Copy link';
+    copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Copy link</span>';
+
+    copyBtn.addEventListener('click', () => {
+      const span = copyBtn.querySelector('span');
+      const markCopied = () => {
+        copyBtn.classList.add('is-copied');
+        if (span) span.textContent = 'Copied ✓';
+        window.setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          if (span) span.textContent = 'Copy link';
+        }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(markCopied).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); markCopied(); } catch (_) {}
+          document.body.removeChild(ta);
+        });
+      }
+    });
+
+    actions.appendChild(copyBtn);
+    nav.appendChild(actions);
+    return nav;
+  }
+
+  const h1 = article.querySelector('h1');
+  if (h1) {
+    h1.insertAdjacentElement('afterend', createShareBar('top'));
+  }
+
+  const subForm = article.querySelector('form[onsubmit*="handleBlogSubscribe"]');
+  const subCard = subForm ? (subForm.closest('section') || subForm.closest('div.card') || subForm.parentElement) : null;
+  if (subCard && subCard.parentNode) {
+    subCard.parentNode.insertBefore(createShareBar('bottom'), subCard);
+  } else {
+    article.appendChild(createShareBar('bottom'));
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initBlogShareBar);
+} else {
+  initBlogShareBar();
+}
