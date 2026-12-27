@@ -1,0 +1,1136 @@
+{
+  "generatedAt": "2026-12-27T09:41:54.005Z",
+  "maxHops": 5,
+  "summary": {
+    "sitemap": 49,
+    "legacy": 9,
+    "api": 10,
+    "total": 68
+  },
+  "entries": {
+    "sitemap": [
+      {
+        "path": "/",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/login",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/login",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/login",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/register",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/register",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/register",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/portfolio",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/portfolio",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/portfolio",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/about",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/about",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/about",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/career",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/career",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/career",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/contact",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/contact",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/contact",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/seo",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/seo",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/seo",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/social-media-marketing",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/social-media-marketing",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/social-media-marketing",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/performance-marketing",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/performance-marketing",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/performance-marketing",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/branding",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/branding",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/branding",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/meme-marketing",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/meme-marketing",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/meme-marketing",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/content-marketing",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/content-marketing",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/content-marketing",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/wordpress-development",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/wordpress-development",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/wordpress-development",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/shopify-store",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/shopify-store",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/shopify-store",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/custom-web-development",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/custom-web-development",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/custom-web-development",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/mobile-app-development",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/mobile-app-development",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/mobile-app-development",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/gst-itr",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/gst-itr",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/gst-itr",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/company-registration",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/company-registration",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/company-registration",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/ngo-registration",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/ngo-registration",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/ngo-registration",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/trademark-iso",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/trademark-iso",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/trademark-iso",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/business-licences",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/business-licences",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/business-licences",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/services/marketing-automation-services",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/services/marketing-automation-services",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/services/marketing-automation-services",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/digital-marketing-agency-in-ahmedabad",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/digital-marketing-agency-in-ahmedabad",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/digital-marketing-agency-in-ahmedabad",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/digital-marketing-agency-in-amroha",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/digital-marketing-agency-in-amroha",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/digital-marketing-agency-in-amroha",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/digital-marketing-agency-in-delhi",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/digital-marketing-agency-in-delhi",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/digital-marketing-agency-in-delhi",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/locations",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/locations",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/locations",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/how-to-choose-a-digital-marketing-company-in-ahmedabad",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/local-seo-checklist-for-small-businesses",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/local-seo-checklist-for-small-businesses",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/local-seo-checklist-for-small-businesses",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/gst-registration-checklist-for-new-businesses",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/gst-registration-checklist-for-new-businesses",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/gst-registration-checklist-for-new-businesses",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/private-limited-vs-llp-india",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/private-limited-vs-llp-india",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/private-limited-vs-llp-india",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/website-checklist-before-running-ads",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/website-checklist-before-running-ads",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/website-checklist-before-running-ads",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/wordpress-or-shopify-for-indian-d2c-brands",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/wordpress-or-shopify-for-indian-d2c-brands",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/wordpress-or-shopify-for-indian-d2c-brands",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/hospital-marketing-automation-workflows",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/hospital-marketing-automation-workflows",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/hospital-marketing-automation-workflows",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/gsc-regex-audit-untapped-traffic",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/gsc-regex-audit-untapped-traffic",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/gsc-regex-audit-untapped-traffic",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/whatsapp-marketing-india-guide",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/whatsapp-marketing-india-guide",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/whatsapp-marketing-india-guide",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/how-to-rank-in-google-ai-overviews-sge-2026",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/how-to-rank-in-google-ai-overviews-sge-2026",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/how-to-rank-in-google-ai-overviews-sge-2026",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/resources/seo-checklist-2027",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/resources/seo-checklist-2027",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/resources/seo-checklist-2027",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/doctor-clinic-website-design-india-nmc-guidelines",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/doctor-clinic-website-design-india-nmc-guidelines",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/doctor-clinic-website-design-india-nmc-guidelines",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/zoho-marketing-automation-guide-india",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/zoho-marketing-automation-guide-india",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/zoho-marketing-automation-guide-india",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/best-marketing-automation-tools-india",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/best-marketing-automation-tools-india",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/best-marketing-automation-tools-india",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/meta-click-to-whatsapp-ads-india-2027",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/blog/meta-click-to-whatsapp-ads-india-2027",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/meta-click-to-whatsapp-ads-india-2027",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/tools",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/tools",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/tools",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/tools/aeo-geo-checker",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/tools/aeo-geo-checker",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/tools/aeo-geo-checker",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/privacy-policy",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/privacy-policy",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/privacy-policy",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/terms",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/terms",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/terms",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/eula",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/eula",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/eula",
+            "status": 200,
+            "location": null
+          }
+        ]
+      }
+    ],
+    "legacy": [
+      {
+        "path": "/about-us",
+        "status": 301,
+        "location": "/about",
+        "finalStatus": 200,
+        "finalUrl": "/about",
+        "hopCount": 1,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/about-us",
+            "status": 301,
+            "location": "/about"
+          },
+          {
+            "url": "/about",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/contact-us",
+        "status": 301,
+        "location": "/contact",
+        "finalStatus": 200,
+        "finalUrl": "/contact",
+        "hopCount": 1,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/contact-us",
+            "status": 301,
+            "location": "/contact"
+          },
+          {
+            "url": "/contact",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/digital-tech-insider-blog",
+        "status": 301,
+        "location": "/blog",
+        "finalStatus": 200,
+        "finalUrl": "/blog",
+        "hopCount": 1,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/digital-tech-insider-blog",
+            "status": 301,
+            "location": "/blog"
+          },
+          {
+            "url": "/blog",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/whatsapp-marketing-for-businesses-in-india",
+        "status": 301,
+        "location": "/blog/whatsapp-marketing-india-guide",
+        "finalStatus": 200,
+        "finalUrl": "/blog/whatsapp-marketing-india-guide",
+        "hopCount": 1,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/whatsapp-marketing-for-businesses-in-india",
+            "status": 301,
+            "location": "/blog/whatsapp-marketing-india-guide"
+          },
+          {
+            "url": "/blog/whatsapp-marketing-india-guide",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/seo-checklist-2025-free-download",
+        "status": 301,
+        "location": "/resources/seo-checklist-2027",
+        "finalStatus": 200,
+        "finalUrl": "/resources/seo-checklist-2027",
+        "hopCount": 1,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/seo-checklist-2025-free-download",
+            "status": 301,
+            "location": "/resources/seo-checklist-2027"
+          },
+          {
+            "url": "/resources/seo-checklist-2027",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/how-to-rank-in-google-sge-seo-tips-for-2026",
+        "status": 301,
+        "location": "/blog/how-to-rank-in-google-ai-overviews-sge-2026",
+        "finalStatus": 200,
+        "finalUrl": "/blog/how-to-rank-in-google-ai-overviews-sge-2026",
+        "hopCount": 1,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/how-to-rank-in-google-sge-seo-tips-for-2026",
+            "status": 301,
+            "location": "/blog/how-to-rank-in-google-ai-overviews-sge-2026"
+          },
+          {
+            "url": "/blog/how-to-rank-in-google-ai-overviews-sge-2026",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/blog/fake-random-xyz",
+        "status": 404,
+        "location": null,
+        "finalStatus": 404,
+        "finalUrl": "/blog/fake-random-xyz",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/blog/fake-random-xyz",
+            "status": 404,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/about.html",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/about.html",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/about.html",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/?p=3685",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/?p=3685",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/?p=3685",
+            "status": 200,
+            "location": null
+          }
+        ]
+      }
+    ],
+    "api": [
+      {
+        "path": "/api/content?type=settings",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/api/content?type=settings",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/content?type=settings",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/content?type=team",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/api/content?type=team",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/content?type=team",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/content?type=brands",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/api/content?type=brands",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/content?type=brands",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/content?type=seo&route=/",
+        "status": 500,
+        "location": null,
+        "finalStatus": 500,
+        "finalUrl": "/api/content?type=seo&route=/",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/content?type=seo&route=/",
+            "status": 500,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/leads",
+        "status": 405,
+        "location": null,
+        "finalStatus": 405,
+        "finalUrl": "/api/leads",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/leads",
+            "status": 405,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/admin-leads",
+        "status": 401,
+        "location": null,
+        "finalStatus": 401,
+        "finalUrl": "/api/admin-leads",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/admin-leads",
+            "status": 401,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/admin-stats",
+        "status": 401,
+        "location": null,
+        "finalStatus": 401,
+        "finalUrl": "/api/admin-stats",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/admin-stats",
+            "status": 401,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/upload",
+        "status": 401,
+        "location": null,
+        "finalStatus": 401,
+        "finalUrl": "/api/upload",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/upload",
+            "status": 401,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/auth-otp",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/api/auth-otp",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/auth-otp",
+            "status": 200,
+            "location": null
+          }
+        ]
+      },
+      {
+        "path": "/api/mcp",
+        "status": 200,
+        "location": null,
+        "finalStatus": 200,
+        "finalUrl": "/api/mcp",
+        "hopCount": 0,
+        "loopDetected": false,
+        "hops": [
+          {
+            "url": "/api/mcp",
+            "status": 200,
+            "location": null
+          }
+        ]
+      }
+    ]
+  }
+}

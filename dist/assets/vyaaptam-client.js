@@ -659,11 +659,15 @@ function initForms() {
         const result = await response.json();
 
         if (response.ok && result.success) {
-          // Track Conversion Event across GA4 / GTM / Meta Pixel / Clarity
+          // Track Conversion Event across GA4 / GTM / Meta Pixel / Clarity (zero PII)
           const numericLeadValue = parseBudgetToInr(payload.budget);
+          const gaFormName = form.getAttribute('name') || 'contact';
+          const gaService = getAllowlistedServiceParam();
           trackMarketingEvent(
             'generate_lead',
             {
+              form_name: gaFormName,
+              service: gaService,
               service_category: payload.service || 'General Consultation',
               budget_tier: payload.budget || 'Unspecified',
               lead_source_page: payload.source_page,
@@ -759,7 +763,7 @@ async function initDynamicSeoSync() {
     let route = window.location.pathname;
     if (route.endsWith('.html')) route = route.replace(/\.html$/, '');
     if (route.endsWith('/') && route.length > 1) route = route.slice(0, -1);
-    if (!route) route = '/';
+    if (!route || route === '/index') route = '/';
 
     const fullCanonical = 'https://vyaaptam.com' + (route === '/' ? '/' : route);
 
@@ -1338,6 +1342,37 @@ function parseBudgetToInr(budgetStr) {
   return 5000;
 }
 
+const ALLOWED_SERVICE_PARAMS = new Set([
+  'seo',
+  'social-media-marketing',
+  'performance-marketing',
+  'branding',
+  'meme-marketing',
+  'content-marketing',
+  'wordpress-development',
+  'shopify-store',
+  'custom-web-development',
+  'mobile-app-development',
+  'marketing-automation',
+  'marketing-automation-services',
+  'website-design',
+  'gst-itr',
+  'company-registration',
+  'ngo-registration',
+  'trademark-iso',
+  'business-licences'
+]);
+
+function getAllowlistedServiceParam() {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('service') || '';
+    const normalized = raw.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return ALLOWED_SERVICE_PARAMS.has(normalized) ? normalized : 'unspecified';
+  } catch (_) {
+    return 'unspecified';
+  }
+}
+
 function getPageCategory() {
   const p = window.location.pathname.toLowerCase();
   if (p === '/' || p === '/index.html') return 'home';
@@ -1528,25 +1563,39 @@ function initGlobalConversionTrackers(pageCategory = getPageCategory()) {
       if (!link) return;
       const href = link.getAttribute('href') || '';
 
-      // 1. WhatsApp Clicks
-      if (href.includes('wa.me')) {
-        trackMarketingEvent(
-          'contact_whatsapp',
-          { method: 'WhatsApp', link_url: link.href, page_category: pageCategory },
-          { method: 'track', name: 'Contact', params: { content_name: 'WhatsApp Chat' } },
-          { key: 'intent_action', val: 'whatsapp' }
-        );
+      // 1. WhatsApp Clicks (wa.me + api.whatsapp.com, zero PII)
+      if (href.includes('wa.me') || href.includes('api.whatsapp.com')) {
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'click_whatsapp', {
+              link_location: window.location.pathname
+            });
+          }
+        } catch (_) {}
         return;
       }
 
-      // 2. Direct Phone Calls
+      // 2. Direct Phone Calls (zero PII — no phone_number sent)
       if (href.startsWith('tel:')) {
-        trackMarketingEvent(
-          'contact_phone',
-          { method: 'Phone', phone_number: href, page_category: pageCategory },
-          { method: 'track', name: 'Contact', params: { content_name: 'Phone Call' } },
-          { key: 'intent_action', val: 'phone_call' }
-        );
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'click_phone', {
+              link_location: window.location.pathname
+            });
+          }
+        } catch (_) {}
+        return;
+      }
+
+      // 2b. AEO / GEO Checker Chrome Web Store Install Click
+      if (href.includes('chromewebstore.google.com/detail/khjgadaobgbacncmfjpiaecgmfhagojg')) {
+        try {
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'aeo_checker_used', {
+              link_location: window.location.pathname
+            });
+          }
+        } catch (_) {}
         return;
       }
 

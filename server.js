@@ -341,7 +341,8 @@ const LEGACY_301_MAP = {
   '/end-user-license-agreement': '/eula',
   '/dpdp': '/privacy-policy',
   '/gdpr': '/privacy-policy',
-  '/cookies': '/privacy-policy#cookies'
+  '/cookies': '/privacy-policy#cookies',
+  '/index.html': '/'
 };
 
 const CANONICAL_ORIGIN = 'https://vyaaptam.com';
