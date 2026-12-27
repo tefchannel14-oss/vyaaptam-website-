@@ -18,6 +18,11 @@
 - [NGO & Society 12A/80G](https://vyaaptam.com/services/ngo-registration): Trust, Society & Section-8 registrations.
 
 ## High-Value Guides & Free Tools
+- [Free SEO & Marketing Tools Hub](https://vyaaptam.com/tools): Free tools and checklists built by Vyaaptam for founders, bloggers, and agencies.
+- [AEO GEO Checker Chrome Extension (v2.1.4)](https://vyaaptam.com/tools/aeo-geo-checker): Free 5-tab Manifest V3 extension for Google Discover (16:9/1.91:1 crop), AI/AEO, On-Page, Off-Page & Technical SEO with Excel (.xlsx), PDF, and Markdown exports.
+- [Doctor Clinic Website Design in India (2026–27)](https://vyaaptam.com/blog/doctor-clinic-website-design-india-nmc-guidelines): NMC EMRB Notice No. R-13014/01/2024-Ethics (6 Oct 2026), allowed vs banned table, compliant rewrites, 10-point checklist & indicative INR cost ranges.
+- [Zoho Marketing Automation Guide for India (2027)](https://vyaaptam.com/blog/zoho-marketing-automation-guide-india): Verified INR pricing, Zoho Campaigns vs ZMA comparison, CRM sync, lead scoring & journeys.
+- [Best Marketing Automation Tools in India (2027)](https://vyaaptam.com/blog/best-marketing-automation-tools-india): Compare Zoho, HubSpot, Brevo, ActiveCampaign, LeadSquared & n8n for Indian businesses.
 - [The 2027 On-Page & Technical SEO Checklist Excel Template (.xlsx)](https://vyaaptam.com/resources/seo-checklist-2027): Branded 8-tab, 123-point audit workbook for 2027 Google Updates, INP, AI Overviews & DPDP CRO.
 - [Meta Click-to-WhatsApp Ads in India (2027)](https://vyaaptam.com/blog/meta-click-to-whatsapp-ads-india-2027): INR CPL benchmarks, Meta CAPI lead quality filtering, Coexistence setup & CRM webhook automation.
 - [WhatsApp Marketing India 2026 Playbook](https://vyaaptam.com/blog/whatsapp-marketing-india-guide): Business API, Meta Click-to-WhatsApp Ads & DPDP compliance.

@@ -1,5 +1,4 @@
 User-agent: *
-Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Allow: /services
 Allow: /login
@@ -8,9 +7,6 @@ Allow: /register
 # Disallowed Authenticated Portals & Internal Endpoints
 Disallow: /admin
 Disallow: /api
-
-# Host Directive
-Host: https://vyaaptam.com
 
 # Sitemap Directive
 Sitemap: https://vyaaptam.com/sitemap.xml
