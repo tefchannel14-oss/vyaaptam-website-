@@ -117,5 +117,22 @@
     "metric2_label": "Custom UX & Funnel",
     "cta_label": "Explore Web →",
     "cta_url": "/services/custom-web-development"
+  },
+  {
+    "id": "brand-trendchaska",
+    "name": "TrendChaska",
+    "category": "Creative Agency",
+    "url": "https://trendchaska.com/",
+    "color": "brand",
+    "show_in_transformations": true,
+    "filter_cat": "web",
+    "badge_metric": "Agency Website",
+    "description": "Designed and built a modern editorial creative & digital marketing agency website showcasing brand identity, video editing, web design & development, motion graphics, and content strategy.",
+    "metric1_value": "Live",
+    "metric1_label": "Production Website",
+    "metric2_value": "Custom",
+    "metric2_label": "Editorial UX & UI",
+    "cta_label": "Explore Web →",
+    "cta_url": "/services/custom-web-development"
   }
 ]
